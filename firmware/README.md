@@ -64,7 +64,7 @@ Everything runs in one Docker image, so a Mac or Linux host needs only Docker. `
 | `tests/fw.sh` | `firmware/tests/fw.sh image` | Builds the Docker image once (about 10 minutes) |
 | | `firmware/tests/fw.sh test` | Runs the `check_version.py` self-test and every host test on `native_sim`, plus a build for `atrium_pod` |
 | | `firmware/tests/fw.sh build` | Writes `build/atrium_pod_merged.hex` (MCUboot + signed app) and `build/src/zephyr/zephyr.signed.bin` (the update image), then checks the image version with `check_version.py` |
-| | `firmware/tests/fw.sh debug` | Writes `build/debug/zephyr/zephyr.hex`: the bring-up image with RTT logs and no MCUboot |
+| | `firmware/tests/fw.sh debug` | Writes `build/debug/atrium_pod_debug.hex`: the bring-up image with RTT logs and no MCUboot, with the UICR word that keeps the debug port open (`tests/check_uicr.py`) |
 | | `firmware/tests/fw.sh bench` | Writes `build/vib_bench/zephyr/zephyr.hex`: the vibration bench rig for an nRF52 DK (`tests/vib_bench`, `docs/ble_gatt.md` 4.5), not a pod image |
 | | `firmware/tests/fw.sh shell` | Opens a shell in the image |
 | `tests/check_pins.py` | `python3 -I firmware/tests/check_pins.py [--netlist PATH]` | Checks the board files against the pod netlist (`hardware/design-data/netlist/atrium_nets.yaml` by default); exits 1 on a mismatch |

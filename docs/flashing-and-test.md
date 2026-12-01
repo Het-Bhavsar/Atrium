@@ -27,16 +27,38 @@ nRESET (P0.21, ball H1) goes to a test pad on the radio island only; `recover` a
 
 CAD in `mechanical/programming-jig/` (STEP, STL, drawings).
 
-- The nest is the pod outline + 0.10 mm, 2.0 mm deep. Put the pod in **window end toward the arrow**.
+- The nest is the pod outline + 0.20 mm, 2.0 mm deep. Put the pod in **window end toward the arrow**.
 - Four spring probes, P75 class (Ø1.02 mm plunger) in Ø1.7 mm receptacles [VERIFY with the probe you buy]. Bed-of-nails style: the probes come up from below, and a lid or a finger holds the pod down.
 - Wiring: VIN to 5 V through a 100 mA current limit; GND; SWDIO / SWDCLK to the probe; the jig's 1.8 V LDO to the probe's VTref.
+
+## Probe points
+
+The only dedicated test pads on the pod are the five base contacts, **TP1** (nRESET, Ø0.6 mm, radio island top) and **TP2** (MAXM86161 GPIO, 0.5 mm, radio island bottom). Every other net is probed on a part's pad. Positions are in the pod frame (top view, mm), read from the fabricated copper (IPC-D-356, 2026-12-01).
+
+| Net | Probe here | Side | Pad (mm) | Reachable |
+|---|---|---|---|---|
+| VIN | base contact P1 (10.45, 5.50) | base | Ø1.0 | always |
+| GND | base contacts P2 / P5 (8.25 / 12.65, 5.50) | base | Ø1.0 | always |
+| SWDIO, SWDCLK | base contacts P3 (6.70, 3.30), P4 (6.70, 7.70) | base | Ø1.0 | always |
+| VSYS | C30 pad 1 (16.57, 1.29), radio; C51 pad 1 (1.93, 7.03), power | top; bottom | 0.50 × 0.54 | shell off |
+| VDD_1V8 | C8 pad 1 (14.28, 4.15) or C5 pad 1 (14.22, 8.15), radio | top | 0.37 × 0.32 | shell off |
+| VDD_IMU | C60 pad 1 (1.92, 3.58), power | top | 0.37 × 0.32 | shell off |
+| BQ21061 VDD | C53 pad 1 (2.44, 3.44), power | bottom | 0.50 × 0.54 | before the flex is soldered |
+| Cell + / − | BT1 (3.46, 3.20), BT2 (3.46, 7.80), power | top | 1.0 × 1.2 | shell off |
+| nRESET | TP1 (17.05, 8.90), radio | top | Ø0.6 | shell off |
+| I2C SDA / SCL | U11 pins 14 / 13 (3.23, 6.00 / 5.50), power | top | 0.28 × 0.50 | shell off |
+| CHG_PG | R3 pad 2 (14.70, 8.40), radio | top | 0.30 × 0.32 | shell off |
+| Any jumper net | landing pads JR1-JR10, JP1-JP10 | island bottom | 0.45 × 0.50 | before the flex is soldered |
+
+- All of these are below the 0.8 mm that a production spring probe needs. They are bench points for a needle probe under a microscope; the end-of-line test uses only the five base contacts, and reads everything else through firmware.
+- **A radio island can be flashed on its own**, before the flex is soldered: 3.0-4.5 V on JR2 (VSYS), ground on JR1 / JR3 / JR6, SWDIO on JR9, SWDCLK on JR10 (island bottom, pads in the netlist). Use it to prove the nRF52832, crystal and radio before reflow to the flex.
 
 ## First power-up (EVT bring-up)
 
 1. Before power, measure resistance from VIN, VSYS and VDD_1V8 to GND. All should read > 1 kΩ.
 2. Put the pod in the jig on a current-limited 5 V supply (50 mA limit). VIN current should settle under 20 mA with the cell disconnected.
-3. Measure VSYS (4.5 V) and VDD_1V8 (1.80 V) at their test points (listed in the PCB rules in `hardware/design-data/`).
-4. Run `nrfutil device recover`, then flash the bring-up build of the pod firmware (`firmware/tests/fw.sh debug`, RTT logs, no MCUboot).
+3. Measure VSYS (4.5 V) and VDD_1V8 (1.80 V). The boards have no pads for these rails: probe the capacitor pads in [Probe points](#probe-points) with a fine needle probe, before the shell goes on.
+4. Run `nrfutil device recover`, then flash the bring-up build of the pod firmware (`firmware/tests/fw.sh debug` writes `firmware/build/debug/atrium_pod_debug.hex`: RTT logs, no MCUboot, debug port kept open).
 5. Watch RTT: all three I2C devices answer (the BQ21061 only while VIN is present), TH1 and TH4 read near room temperature, and VSYS is sensible.
 6. Connect the cell. Check that CHG_PG goes low on VIN, that the charge current is about 15 mA once the firmware sets ICHG, and that charging terminates.
 7. RF: a conducted test through a pigtail at the pi-match pads, then OTA RSSI with a phone (the pod advertises as "Atrium").
@@ -60,7 +82,8 @@ nrfutil device reset
 With nrfjprog the same steps are `nrfjprog --recover`, `nrfjprog --program firmware/build/atrium_pod_merged.hex --chiperase --verify` and `nrfjprog --reset`. `west flash` from the build directory also works. [VERIFY the option names with `nrfutil device --help` before scripting a jig.]
 
 - **Flash map** (512 KB): MCUboot 0x00000 (32 KB), slot 0 0x08000 (220 KB), slot 1 0x3F000 (220 KB), settings and bonds 0x76000 (8 KB), log 0x78000 (32 KB).
-- **Debug access.** The build uses `CONFIG_NRF_APPROTECT_USE_UICR` and the hex holds no UICR records, so a recovered chip stays open to the debugger after programming. The production lock (UICR.APPROTECT written at the end of the factory flash) is a DVT decision; `recover` always works, and wipes the chip.
+- **Debug access.** The pod's nRF52832 is build code Gx0 (revision 3): its debug port is locked unless UICR.APPROTECT (0x10001208) holds 0x5A and the firmware copies that into APPROTECT.DISABLE at start-up, which this build does (`CONFIG_NRF_APPROTECT_USE_UICR`). An erased UICR means locked, and a chip erase leaves it erased. So bench images carry the word themselves: `fw.sh build` (development key) and `fw.sh debug` merge `firmware/boards/atrium/atrium_pod/uicr_debug_open.hex`, and `firmware/tests/check_uicr.py` fails the build if it is missing. After programming, read it back once: `nrfjprog --memrd 0x10001208` (or `nrfutil device read --address 0x10001208`) should show `FFFFFF5A` [VERIFY on the first pod, with a power cycle and a second connect]. A build signed with a production key leaves the word out, so those pods lock at their first power cycle; `recover` always works, and wipes the chip. Whether shipped pods also set `CONFIG_NRF_APPROTECT_LOCK` is a DVT decision.
+- **Resets.** Use `nrfutil device reset` (a soft reset): it keeps the debug session. A pin reset, a power cycle, a brown-out or a watchdog reset re-locks a pod that has no 0x5A in UICR. Do not reset between `recover` and `program`.
 - **Signing key.** Production builds must be signed with your own ECDSA P-256 key: `ATRIUM_SIGNING_KEY=/path/to/atrium-ecdsa-p256.pem firmware/tests/fw.sh build`. Without it the build uses MCUboot's public development key, which is for bench units only. A pod accepts BLE updates signed with the key it was flashed with. Never commit a key.
 - **Version.** The image is 0.1.1 (`firmware/src/VERSION`); the DIS Firmware Revision reads `0.1.1+<commit>`.
 

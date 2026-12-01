@@ -23,6 +23,18 @@ if [ -n "${ATRIUM_SIGNING_KEY:-}" ]; then
 	keymount=(-v "$keyfile":/signing-key.pem:ro)
 	keyarg='-DSB_CONFIG_BOOT_SIGNATURE_KEY_FILE=\"/signing-key.pem\"'
 fi
+# The pod's nRF52832 (build code Gx0) keeps its debug port locked unless UICR.APPROTECT holds 0x5A,
+# and a chip erase leaves that word erased. Bench images therefore carry it (uicr_debug_open.hex),
+# so the SWD pads and the RTT log survive a power cycle. An image signed with a production key
+# leaves the word alone: locking or opening a shipped pod is a factory step (docs/flashing-and-test.md).
+uicr=boards/atrium/atrium_pod/uicr_debug_open.hex
+if [ -n "${ATRIUM_SIGNING_KEY:-}" ]; then
+	merge_uicr=''
+	uicr_check='--absent'
+else
+	merge_uicr=$uicr
+	uicr_check='--open'
+fi
 run() { docker run --rm -e ATRIUM_GIT_REV="$rev" ${keymount[@]+"${keymount[@]}"} -v "$repo":/atrium -w /atrium/firmware "$img" bash -c "$1"; }
 
 case "${1:-}" in
@@ -31,22 +43,26 @@ image)
 	;;
 test)
 	# host unit tests on native_sim, plus a build of the firmware for the board
-	run 'python3 -I tests/check_version.py --self-test && $ZEPHYR_BASE/scripts/twister -T . -A /atrium/firmware/boards \
+	run 'python3 -I tests/check_version.py --self-test && python3 -I tests/check_uicr.py --self-test && $ZEPHYR_BASE/scripts/twister -T . -A /atrium/firmware/boards \
 	     -p native_sim/native/64 -p atrium_pod -O /tmp/twister --inline-logs'
 	;;
 build)
 	[ -n "$keyarg" ] || echo "fw.sh: signing with MCUboot's DEVELOPMENT key (bench use only); set ATRIUM_SIGNING_KEY for production" >&2
 	run "west build -b atrium_pod --sysbuild -p -d build src -- -DBOARD_ROOT=/atrium/firmware $keyarg"' &&
 	     python3 $ZEPHYR_BASE/scripts/build/mergehex.py -o build/atrium_pod_merged.hex \
-	       build/mcuboot/zephyr/zephyr.hex build/src/zephyr/zephyr.signed.hex &&
+	       build/mcuboot/zephyr/zephyr.hex build/src/zephyr/zephyr.signed.hex '"$merge_uicr"' &&
 	     ls -l build/atrium_pod_merged.hex build/src/zephyr/zephyr.signed.bin &&
-	     python3 -I tests/check_version.py --rev "$ATRIUM_GIT_REV" build/src/zephyr/zephyr.signed.bin'
+	     python3 -I tests/check_version.py --rev "$ATRIUM_GIT_REV" build/src/zephyr/zephyr.signed.bin &&
+	     python3 -I tests/check_uicr.py '"$uicr_check"' build/atrium_pod_merged.hex'
 	;;
 debug)
 	# bring-up image with RTT logs, no MCUboot (src/debug.conf, src/debug.overlay)
 	run 'west build -b atrium_pod -p -d build/debug src -- -DBOARD_ROOT=/atrium/firmware \
 	       -DEXTRA_CONF_FILE=debug.conf -DEXTRA_DTC_OVERLAY_FILE=debug.overlay &&
-	     ls -l build/debug/zephyr/zephyr.hex'
+	     python3 $ZEPHYR_BASE/scripts/build/mergehex.py -o build/debug/atrium_pod_debug.hex \
+	       build/debug/zephyr/zephyr.hex '"$uicr"' &&
+	     python3 -I tests/check_uicr.py --open build/debug/atrium_pod_debug.hex &&
+	     ls -l build/debug/atrium_pod_debug.hex'
 	;;
 bench)
 	# vibration bench rig for the nRF52 DK (tests/vib_bench, docs/ble_gatt.md 4.5); no MCUboot

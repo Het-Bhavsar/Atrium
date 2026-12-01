@@ -108,7 +108,7 @@ CH32V003F4U6, QFN-20, ch32fun toolchain.
 | 10 | PC3 | BTN | To GND, internal pull-up, EXTI wake |
 | 11 | PC4 | NTC_ADC | A2 |
 | 12 | PC5 | SWDCLK_A | U5 A (DIR tied to VCCA) |
-| 13 | PC6 | SWDIO_A | U6 A |
+| 13 | PC6 | SWDIO_A | U6 A; internal pull-down while the case is not driving it |
 | 14 | PC7 | SWDIO_DIR | U6 DIR (high = MCU drives); R25 100 k holds it low until firmware sets it |
 | 15 | PD1 | SWIO | Case programming pad |
 | 16 | PD2 | BOOST_EN | TPS61023 EN, 1 M to GND |

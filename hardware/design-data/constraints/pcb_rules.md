@@ -60,5 +60,5 @@ L4, L4 0.15 mm over L5). L2 and L5 are the only planes and both are GND.
 
 - Solid L2 and L5 ground (R1); stitch GND around the perimeter at <= 1.0 mm (R8).
 - 0201 passives, consistent orientation, a 0.5 mm placement grid, silkscreen designators where they fit (otherwise the assembly drawing).
-- Test points (0.5 mm, bottom side where possible): VSYS, VDD_1V8, VDD_IMU, CELL+, SWDIO, SWDCLK, TP1 nRESET.
+- Test points as built: the five base contacts on the flex (VIN, GND x2, SWDIO, SWDCLK, Ø1.0 mm), TP1 nRESET (Ø0.6 mm, radio top), TP2 MAXM86161 GPIO (0.5 mm, radio bottom) and the cell pads BT1 / BT2. VSYS, VDD_1V8 and VDD_IMU have no pad of their own: probe the capacitor pads listed in docs/flashing-and-test.md (Probe points). Add Ø0.5 mm pads for the three rails in the next island revision if room allows.
 - Fillet the outline corners where the straight inner edge meets the arc (0.3 mm).

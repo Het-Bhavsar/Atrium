@@ -116,13 +116,14 @@ static void nap_until(uint32_t target)
 
 static void adc_init(void)
 {
-	RCC->CFGR0 &= ~(0x1Fu << 11); /* ADCCLK = HCLK / 2 = 12 MHz */
+	/* ADCCLK = HCLK / 4 = 6 MHz: the data sheet's limit below 3.2 V (board.h) */
+	RCC->CFGR0 = (RCC->CFGR0 & ~ADC_PRE_MASK) | ADC_PRE_BITS;
 	RCC->APB2PCENR |= RCC_APB2Periph_ADC1;
 	RCC->APB2PRSTR |= RCC_APB2Periph_ADC1;
 	RCC->APB2PRSTR &= ~RCC_APB2Periph_ADC1;
 	ADC1->RSQR1 = 0;
 	ADC1->RSQR2 = 0;
-	/* 241 cycles on channels 0-9: the NTC divider is a 50k source */
+	/* 241 cycles (40 us at 6 MHz) on channels 0-9: the NTC divider is a 50k source */
 	ADC1->SAMPTR2 = 0x3FFFFFFF;
 	ADC1->CTLR2 |= ADC_ADON | ADC_EXTSEL;
 	ADC1->CTLR2 |= ADC_RSTCAL;
@@ -217,6 +218,16 @@ static int sw_din(void *ctx)
 	return funDigitalRead(PIN_SWDIO);
 }
 
+_Static_assert(GPIO_CFGLR_IN_PUPD == SWDIO_LISTEN_CNF, "SWDIO must listen through a pull resistor");
+
+/* SWDIO as an input held by PC6's pull-down (board.h): never floating, whatever U6 does. The
+ * mode goes first, so the pin stops driving before OUTDR picks the pull-down. */
+static void swdio_listen(void)
+{
+	funPinMode(PIN_SWDIO, SWDIO_LISTEN_CNF);
+	funDigitalWrite(PIN_SWDIO, SWDIO_LISTEN_ODR);
+}
+
 /* Never both driving the A side: to drive, turn the translator first, then the pin; to
  * listen, release the pin first, then turn the translator. */
 static void sw_dir(void *ctx, int host)
@@ -226,7 +237,7 @@ static void sw_dir(void *ctx, int host)
 		funDigitalWrite(PIN_SWDIR, 1);
 		funPinMode(PIN_SWDIO, GPIO_CFGLR_OUT_10Mhz_PP);
 	} else {
-		funPinMode(PIN_SWDIO, GPIO_CFGLR_IN_FLOAT);
+		swdio_listen();
 		funDigitalWrite(PIN_SWDIR, 0);
 	}
 }
@@ -260,12 +271,12 @@ static void board_init(void)
 	out_low(PIN_LDO);
 	out_low(PIN_SWCLK);
 	out_low(PIN_SWDIR);
-	funPinMode(PIN_SWDIO, GPIO_CFGLR_IN_FLOAT);
+	swdio_listen(); /* U6 is off until the 1.8 V side comes up: hold its A side low */
 	funPinMode(PIN_OPA_P, GPIO_CFGLR_IN_ANALOG);
 	funPinMode(PIN_OPA_N, GPIO_CFGLR_IN_ANALOG);
 	funPinMode(PIN_OPA_O, GPIO_CFGLR_IN_ANALOG);
 	funPinMode(PIN_NTC, GPIO_CFGLR_IN_ANALOG);
-	funPinMode(PIN_VBUS, GPIO_CFGLR_IN_FLOAT); /* 100k to GND on the board */
+	funPinMode(PIN_VBUS, GPIO_CFGLR_IN_FLOAT); /* R3/R4 2.2k divider to GND on the board */
 	funPinMode(PIN_LID, GPIO_CFGLR_IN_FLOAT);  /* open-drain hall output, R19 330k pull-up */
 	in_pullup(PIN_BTN);
 	in_pullup(PIN_CHRG);

@@ -4,7 +4,9 @@
  */
 #include <math.h>
 
+#include "board.h"
 #include "check.h"
+#include "funconfig.h"
 #include "sense.h"
 
 #define N 16
@@ -89,11 +91,42 @@ static void battery_percent(void)
 	}
 }
 
+/* CH32V003DS0 table 3-23: 6 MHz is the most the ADC clock may be below 3.2 V, and the case
+ * cell goes under that. 12 MHz (HCLK / 2, the reset value) was the bug (2026-12-01). */
+static void adc_clock_for_a_low_cell(void)
+{
+	unsigned div = adc_pre_div(ADC_PRE_BITS);
+
+	CHECK(div != 0);
+	CHECK(FUNCONF_SYSTEM_CORE_CLOCK / div <= ADC_CLK_MAX_LOW_VDD);
+	CHECK(FUNCONF_SYSTEM_CORE_CLOCK / div >= 1000000UL); /* table 3-23 minimum */
+	CHECK_EQ(ADC_PRE_BITS & ~ADC_PRE_MASK, 0);
+	/* the decoder itself: the four plain codes, and the reset value that was too fast */
+	CHECK_EQ(adc_pre_div(0x0000), 2);
+	CHECK_EQ(adc_pre_div(0x4000), 4);
+	CHECK_EQ(adc_pre_div(0x8000), 6);
+	CHECK_EQ(adc_pre_div(0xC000), 8);
+	CHECK(FUNCONF_SYSTEM_CORE_CLOCK / adc_pre_div(0x0000) > ADC_CLK_MAX_LOW_VDD);
+	CHECK_EQ(adc_pre_div(0x2000), 0); /* extended codes: not used, so not accepted */
+}
+
+/* U6 is high impedance on both sides with the 1.8 V rail off and SWDIO_A has no resistor, so
+ * PC6 must hold the net itself: an input with a pull resistor (0x8), pulled down. A floating
+ * input (0x4) was the bug (2026-12-01). main.c ties its pin mode to these with a static assert. */
+static void swdio_never_floats(void)
+{
+	CHECK_EQ(SWDIO_LISTEN_CNF, 0x8);
+	CHECK(SWDIO_LISTEN_CNF != 0x4);
+	CHECK_EQ(SWDIO_LISTEN_ODR, 0);
+}
+
 const struct check_case sense_cases[] = {
 	{"sense: VDD from VREFINT", vdd_from_vrefint},
 	{"sense: pod current after the zero", pod_current_after_zero},
 	{"sense: clipped OPA output", saturation},
 	{"sense: NTC table matches B 4250 K", ntc_matches_beta},
 	{"sense: battery percent", battery_percent},
+	{"adc: clock within the limit for a low cell", adc_clock_for_a_low_cell},
+	{"pins: SWDIO never floats", swdio_never_floats},
 	CASES_END,
 };
