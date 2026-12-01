@@ -111,7 +111,7 @@ From the EVT baseline netlist (`hardware/design-data/netlist/atrium_nets.yaml`) 
 | `constant-charge-current-max-microamp` | 15000 | 0.5C; ICHG code 0x0C (1.25 mA steps) |
 | `cold-charge-current-microamp` | 5000 | Under 0.2C (6 mA), set while TH4 reads 0 to 10 °C |
 | `cutoff-mv` | 3300 | Loaded VSYS off the Plinth |
-| `green-min-mv` | 3100 | MAXM86161A green on the 31 mA range, on VLED = VSYS. With the 2 Ω sag the limit is 3.13 V, under the 3.30 V cut-off [VERIFY Vf against current, O-16] |
+| `green-min-mv` | 3500 | Green on the 31 mA range, on VLED = VSYS, for the MAXM86161 (EFD) fitted on the EVT boards: green Vf up to 3.8 V at 150 mA. With the 2 Ω sag the limit is 3.53 V, above the 3.30 V cut-off, so the pulse runs on IR below it. 3100 only for boards with the MAXM86161A (3.4 V max); `main.c` refuses a lower value at build time [VERIFY Vf against current, O-16] |
 | `cell-resistance-mohm` | 2000 | [ASSUMED] end of life and cold; no cell data sheet yet. Set it from the bench |
 | `vsys-sense-top-ohm`, `vsys-sense-bottom-ohm` | 2.2 MΩ, 1 MΩ | R40, R41 |
 | `imu-to-pod` | `0 1 0, −1 0 0, 0 0 1` | IMU axes to the pod frame (pod = M × chip): U11 top side, pin 1 at the pod +x/+y corner, against ST's axis figure for the LSM6DSOX (chip +Y = pod +x); the LSM6DSV16BX on the same land is taken to match [VERIFY DS13771 axis figure]. Checked to be a rotation at boot; [VERIFY] by the bring-up gravity test on all six faces |

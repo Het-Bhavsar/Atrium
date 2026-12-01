@@ -16,6 +16,23 @@ ZTEST(headroom, test_limit_adds_pulse_sag)
 	zassert_equal(headroom_limit_mv(3500, 0, 2000), 3500);
 }
 
+/* The EVT boards carry the MAXM86161 (green Vf up to 3.8 V at 150 mA), not the A part. With
+ * its 3.5 V limit green hands over to IR well above the 3.30 V cut-off. The A part's 3.1 V
+ * (limit 3.13 V) would keep green on with no headroom between 3.53 and 3.13 V (2026-12-01). */
+ZTEST(headroom, test_evt_module_hands_over_above_the_cutoff)
+{
+	struct headroom h;
+	uint16_t limit = headroom_limit_mv(3500, 15, 2000);
+
+	zassert_true(limit > 3300, "the hand-over is above the cut-off");
+	headroom_init(&h, limit);
+	zassert_true(headroom_update(&h, 3600));
+	zassert_false(headroom_update(&h, 3400), "3.4 V has no headroom for this module");
+	/* what the A part's value would have done at the same reading */
+	headroom_init(&h, headroom_limit_mv(3100, 15, 2000));
+	zassert_true(headroom_update(&h, 3400));
+}
+
 ZTEST(headroom, test_green_drops_and_returns_with_hysteresis)
 {
 	struct headroom h;

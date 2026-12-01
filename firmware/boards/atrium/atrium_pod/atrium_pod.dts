@@ -47,16 +47,17 @@
 		/* Cell and supply facts, read by src/main.c:
 		 * - cell: Sharvi 400909, 30 mAh, AP6683 protection;
 		 * - cut-off 3.30 V loaded on VSYS, off the Plinth;
-		 * - green needs about 3.1 V on VLED (= VSYS) at the 31 mA range [VERIFY]: the
-		 *   MAXM86161A green LED is 3.4 V max at 175 mA, 0.4 V under the MAXM86161's
-		 *   3.8 V at 150 mA, so the old 3.5 V estimate drops by the same 0.4 V. With the
-		 *   2.0 ohm sag the limit (3.13 V) sits under the 3.30 V cut-off: green runs to
-		 *   the end of the charge. Measure on the bench (O-16);
+		 * - green needs about 3.5 V on VLED (= VSYS) at the 31 mA range [VERIFY]: U3 on the
+		 *   EVT boards is the MAXM86161 (EFD), whose green LED is 3.8 V max at 150 mA, plus
+		 *   the driver's compliance. With the 2.0 ohm sag the limit is 3.53 V, above the
+		 *   3.30 V cut-off, so below it the pulse runs on IR. The MAXM86161A (3.4 V max at
+		 *   175 mA) would allow 3.1 V: lower this only for boards fitted with that part.
+		 *   Measure on the bench (O-16);
 		 * - cell resistance 2.0 ohm, end of life and cold [ASSUMED], set from the bench;
 		 * - VSYS_SENSE = VSYS x R41 / (R40 + R41), 2.2 MOhm / 1 MOhm. */
 		cell-capacity-mah = <30>;
 		cutoff-mv = <3300>;
-		green-min-mv = <3100>;
+		green-min-mv = <3500>;
 		cell-resistance-mohm = <2000>;
 		vsys-sense-top-ohm = <2200000>;
 		vsys-sense-bottom-ohm = <1000000>;

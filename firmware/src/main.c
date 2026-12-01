@@ -216,6 +216,8 @@ int main(void)
 	scfg.cell_mohm = DT_PROP(USER, cell_resistance_mohm);
 	soc_init(&soc, &scfg);
 	/* green limit includes the cell's sag at the largest green current in the mode table */
+	BUILD_ASSERT(DT_PROP(USER, green_min_mv) >= 3500,
+		     "U3 is the MAXM86161 (green Vf up to 3.8 V): 3.1 V is only for the MAXM86161A");
 	uint8_t green_ma_max = 0;
 
 	for (int i = 0; i < MODE_COUNT; i++) {
