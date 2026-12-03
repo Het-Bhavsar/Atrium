@@ -38,3 +38,6 @@ preview). In addition:
 4. Impedance control and the U11 (LSM6DSV16BX) stock check as in the 4 × 5 panel's notes 8 and 9.
 5. If the MAXM86161A (C54021201) is out of stock, the MAXM86161 (C3178309) fits the same land pattern and runs the same
    firmware (same register map and PART_ID); its green LED is dimmer (O-43).
+   **As built:** the EVT order of 2026-11-24 used this fallback. The MAXM86161A had no stock, so U3 on those pods
+   is the MAXM86161EFD+T (C3178309). The BOM here keeps the MAXM86161A, the part the design calls for; no other
+   BOM line differs from that order (checked against JLC's parts list on 2026-12-03).
