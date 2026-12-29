@@ -54,6 +54,11 @@ bool sensors_pulse_dc(int32_t *dc, uint8_t *led);
 
 bool sensors_imu_ready(void);
 
+/* Once a second, from the thread that calls sensors_set_mode: a sensor the applied mode runs
+ * that has gone silent is set up again (stall.h). Covers a chip that missed its start, a bus
+ * fault longer than its FIFO, and a chip that lost its settings. */
+void sensors_watch(void);
+
 /* Latest one-second pulse result from the pulse source slot; false before the first. */
 bool sensors_pulse(struct pulse_out *out);
 

@@ -31,6 +31,7 @@
 #include "sensors.h"
 #include "soc_est.h"
 #include "spo2.h"
+#include "watchdog.h"
 #include "wear.h"
 
 LOG_MODULE_REGISTER(main, CONFIG_ATRIUM_LOG_LEVEL);
@@ -199,8 +200,11 @@ int main(void)
 	bool was_done = false;
 	bool chg_cold_set = false;
 	bool chg_disable_set = false;
-	int ret;
+	int ret = watchdog_init();
 
+	if (ret) {
+		LOG_ERR("watchdog %d", ret);
+	}
 	struct wear_cfg wcfg = WEAR_CFG_DEFAULT;
 	struct soc_cfg scfg = SOC_CFG_DEFAULT;
 	/* ICHG accuracy is a few percent at 15 mA [VERIFY]: the estimate uses the set value */
@@ -276,6 +280,8 @@ int main(void)
 		const struct mode_cfg *mc = mode_get(applied < MODE_COUNT ? applied : MODE_SMART);
 		bool temp_due = (tick % mc->tmp_period_s) == 0 || sm.dock.docked;
 
+		watchdog_tick();
+		sensors_watch();
 		app_settings_get(&set);
 		in.pg_low = charger_pg_low();
 		if (tick % LOG_EPOCH_S == 0) {

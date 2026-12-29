@@ -49,6 +49,7 @@ target_sources(app PRIVATE
   sigq.c
   vibcap.c
   dfu_health.c
+  stall.c
   prefs.c
   power/charge_policy.c
   power/cutoff.c
@@ -61,6 +62,7 @@ target_sources(app PRIVATE
   power/soc_est.c
   power/vinpat.c
   hw/power_hw.c
+  hw/watchdog.c
   hw/charger.c
   hw/sensors.c
   hw/ppg_maxm86161.c

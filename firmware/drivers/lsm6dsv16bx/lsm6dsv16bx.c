@@ -17,6 +17,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
+#include "lsm6dsv16bx.h"
 #include "lsm6dsv16bx_regs.h"
 
 LOG_MODULE_REGISTER(lsm6dsv16bx, CONFIG_SENSOR_LOG_LEVEL);
@@ -41,6 +42,7 @@ struct lsm6dsv16bx_data {
 	const struct sensor_trigger *trig;
 	int16_t xyz[3];
 	uint32_t odr_mhz;
+	bool ready;
 };
 
 static int wr(const struct device *dev, uint8_t reg, uint8_t val)
@@ -168,18 +170,14 @@ static DEVICE_API(sensor, lsm6dsv16bx_api) = {
 	.trigger_set = lsm6dsv16bx_trigger_set,
 };
 
-static int lsm6dsv16bx_init(const struct device *dev)
+static int lsm6dsv16bx_setup(const struct device *dev)
 {
 	const struct lsm6dsv16bx_cfg *cfg = dev->config;
 	struct lsm6dsv16bx_data *data = dev->data;
 	uint8_t id = 0, c3 = LSM6DSV16BX_CTRL3_SW_RESET;
 	int ret;
 
-	data->dev = dev;
-	k_work_init(&data->work, lsm6dsv16bx_work);
-	if (!i2c_is_ready_dt(&cfg->i2c) || !gpio_is_ready_dt(&cfg->int1)) {
-		return -ENODEV;
-	}
+	data->ready = false;
 	k_msleep(BOOT_MS);
 	ret = i2c_reg_read_byte_dt(&cfg->i2c, LSM6DSV16BX_REG_WHO_AM_I, &id);
 	if (ret || id != LSM6DSV16BX_WHO_AM_I_VAL) {
@@ -211,12 +209,47 @@ static int lsm6dsv16bx_init(const struct device *dev)
 	for (size_t i = 0; i < ARRAY_SIZE(init) && ret == 0; i++) {
 		ret = wr(dev, init[i][0], init[i][1]);
 	}
-	if (ret == 0) {
-		ret = gpio_pin_configure_dt(&cfg->int1, GPIO_INPUT);
+	data->ready = ret == 0;
+	return ret;
+}
+
+bool lsm6dsv16bx_ready(const struct device *dev)
+{
+	const struct lsm6dsv16bx_data *data = dev->data;
+
+	return device_is_ready(dev) && data->ready;
+}
+
+int lsm6dsv16bx_restart(const struct device *dev)
+{
+	const struct lsm6dsv16bx_cfg *cfg = dev->config;
+
+	if (!device_is_ready(dev)) {
+		return -ENODEV;
 	}
+	(void)gpio_pin_interrupt_configure_dt(&cfg->int1, GPIO_INT_DISABLE);
+	return lsm6dsv16bx_setup(dev);
+}
+
+static int lsm6dsv16bx_init(const struct device *dev)
+{
+	const struct lsm6dsv16bx_cfg *cfg = dev->config;
+	struct lsm6dsv16bx_data *data = dev->data;
+
+	data->dev = dev;
+	k_work_init(&data->work, lsm6dsv16bx_work);
+	if (!i2c_is_ready_dt(&cfg->i2c) || !gpio_is_ready_dt(&cfg->int1)) {
+		return -ENODEV;
+	}
+	int ret = gpio_pin_configure_dt(&cfg->int1, GPIO_INPUT);
+
 	if (ret == 0) {
 		gpio_init_callback(&data->cb, lsm6dsv16bx_isr, BIT(cfg->int1.pin));
 		ret = gpio_add_callback(cfg->int1.port, &data->cb);
+	}
+	if (ret == 0) {
+		/* a chip that does not answer now is tried again later (sensors_watch) */
+		(void)lsm6dsv16bx_setup(dev);
 	}
 	return ret;
 }

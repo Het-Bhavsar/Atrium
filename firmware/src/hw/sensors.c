@@ -12,10 +12,12 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
+#include "lsm6dsv16bx.h"
 #include "mlc.h"
 #include "ppg.h"
 #include "pulse.h"
 #include "spo2.h"
+#include "stall.h"
 #include "vibcap.h"
 
 LOG_MODULE_REGISTER(sensors, CONFIG_ATRIUM_LOG_LEVEL);
@@ -86,6 +88,10 @@ static size_t vib_room;
 static uint8_t vib_axis = 2; /* chip axis along the pod's z (normal to the skin) */
 static bool vib_neg;
 
+/* deliveries since the last sensors_watch */
+static atomic_t ppg_seen, imu_seen;
+static struct stall ppg_stall, imu_stall;
+
 /* oxygen-trend burst (spo2.h) on top of the applied mode */
 static struct mode_cfg applied_cfg;
 static bool applied_valid;
@@ -118,6 +124,7 @@ static void ppg_sample(uint8_t slot, uint8_t channel, int32_t v)
 	if (channel != 0) {
 		return;
 	}
+	atomic_set(&ppg_seen, 1);
 	k_mutex_lock(&lock, K_FOREVER);
 	if ((int)slot == green_slot) {
 		green_sum += v;
@@ -158,6 +165,7 @@ static void imu_ready(const struct device *dev, const struct sensor_trigger *tri
 	    sensor_channel_get(dev, SENSOR_CHAN_ACCEL_XYZ, a)) {
 		return;
 	}
+	atomic_set(&imu_seen, 1);
 	k_mutex_lock(&lock, K_FOREVER);
 	int32_t chip[3], mg[3];
 
@@ -252,7 +260,7 @@ static int imu_apply(const struct mode_cfg *m)
 	struct sensor_trigger trig = {.type = SENSOR_TRIG_DATA_READY,
 				      .chan = SENSOR_CHAN_ACCEL_XYZ};
 
-	if (!device_is_ready(imu)) {
+	if (!lsm6dsv16bx_ready(imu)) {
 		return -ENODEV;
 	}
 	k_mutex_lock(&imu_bus, K_FOREVER);
@@ -394,7 +402,7 @@ int sensors_init(void)
 	mlc_win_init(&mlc_w, mlc_window_len(MODE_ALGO_IMU_MHZ));
 	norm_len = mlc_rhythm_len(MODE_ALGO_IMU_MHZ);
 	mlc_record_reset(&mlc_rec);
-	if (!device_is_ready(imu)) {
+	if (!lsm6dsv16bx_ready(imu)) {
 		LOG_ERR("LSM6DSV16BX not ready (WHO_AM_I 0x71)");
 	}
 	return 0;
@@ -464,7 +472,43 @@ int sensors_set_mode(enum pod_mode mode, bool green_ok, bool optics_on)
 
 bool sensors_imu_ready(void)
 {
-	return device_is_ready(imu);
+	return lsm6dsv16bx_ready(imu);
+}
+
+void sensors_watch(void)
+{
+	struct mode_cfg m;
+
+	k_mutex_lock(&lock, K_FOREVER);
+	bool on = applied_valid;
+
+	m = applied_cfg;
+	k_mutex_unlock(&lock);
+
+	if (stall_step(&ppg_stall, on && m.n_slots > 0, atomic_clear(&ppg_seen) != 0)) {
+		k_mutex_lock(&lock, K_FOREVER);
+		ox_active = false; /* the burst has lost its samples */
+		ox_ready = false;
+		k_mutex_unlock(&lock);
+		int ret = ppg_mode(&m); /* cuts the module's supply first; the filters start clean */
+
+		LOG_WRN("PPG silent: set up again (%d)", ret);
+		ARG_UNUSED(ret);
+	}
+	/* the vibration capture has its own reader (vib_drain) and no data-ready */
+	if (stall_step(&imu_stall, on && m.imu_mhz > 0 && !mode_is_vibration(imu_mode),
+		       atomic_clear(&imu_seen) != 0)) {
+		k_mutex_lock(&lock, K_FOREVER);
+		acc_valid = false; /* no motion samples for the pulse filter until it is back */
+		k_mutex_unlock(&lock);
+		k_mutex_lock(&imu_bus, K_FOREVER);
+		int ret = lsm6dsv16bx_restart(imu);
+
+		k_mutex_unlock(&imu_bus);
+		ret = ret ? ret : imu_apply(&m);
+		LOG_WRN("IMU silent: set up again (%d)", ret);
+		ARG_UNUSED(ret);
+	}
 }
 
 void sensors_set_motion_sink(sensors_motion_sink_t sink)

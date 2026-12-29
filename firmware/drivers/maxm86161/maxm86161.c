@@ -17,6 +17,10 @@ LOG_MODULE_REGISTER(maxm86161, CONFIG_MAXM86161_LOG_LEVEL);
 /* Time from LDO_EN high to the first I2C access. The data sheet gives no figure;
  * 2 ms covers the internal LDO with its 1 uF on VLDO [ASSUMED, VERIFY on the bench]. */
 #define LDO_ON_MS 2
+/* INTB is level-held but the pin interrupt sees only its edge: after a failed read nothing would
+ * call again, so the handler comes back by itself. At 25 Hz the FIFO holds 5 s of green; the fast research
+ * modes lose samples and the overflow counter says so. */
+#define RETRY_MS 100
 
 struct maxm86161_cfg {
 	struct i2c_dt_spec i2c;
@@ -27,7 +31,8 @@ struct maxm86161_cfg {
 struct maxm86161_data {
 	const struct device *dev;
 	struct k_mutex lock;
-	struct k_work work;
+	struct k_work_delayable work;
+	bool retry; /* the last read failed: its status bit may be gone, so drain regardless */
 	struct gpio_callback gpio_cb;
 	maxm86161_fifo_cb_t cb;
 	void *user_data;
@@ -49,15 +54,21 @@ static int rd(const struct device *dev, uint8_t reg, uint8_t *val)
 	return i2c_reg_read_byte_dt(&cfg->i2c, reg, val);
 }
 
-static void drain_fifo(const struct device *dev)
+static int drain_fifo(const struct device *dev)
 {
 	const struct maxm86161_cfg *cfg = dev->config;
 	struct maxm86161_data *data = dev->data;
 	uint8_t ovf, count;
 
 	/* the data sheet reads OVF_COUNTER just before the FIFO */
-	if (rd(dev, MAXM86161_REG_OVF_COUNTER, &ovf) || rd(dev, MAXM86161_REG_FIFO_COUNT, &count)) {
-		return;
+	int ret = rd(dev, MAXM86161_REG_OVF_COUNTER, &ovf);
+
+	ret = ret ? ret : rd(dev, MAXM86161_REG_FIFO_COUNT, &count);
+	if (ret) {
+		return ret;
+	}
+	if (count > MAXM86161_FIFO_DEPTH) {
+		return -EIO; /* not the chip talking (a bus that reads all ones): try again */
 	}
 	if (ovf) {
 		LOG_WRN("FIFO overflow, %u items lost", ovf);
@@ -66,25 +77,36 @@ static void drain_fifo(const struct device *dev)
 		uint8_t n = MIN(count, CHUNK_ITEMS);
 
 		/* burst read: each 3 bytes advance FIFO_RD_PTR [VERIFY multi-item bursts] */
-		if (i2c_burst_read_dt(&cfg->i2c, MAXM86161_REG_FIFO_DATA, data->buf, n * 3)) {
-			return;
+		ret = i2c_burst_read_dt(&cfg->i2c, MAXM86161_REG_FIFO_DATA, data->buf, n * 3);
+		if (ret) {
+			return ret;
 		}
 		if (data->cb) {
 			data->cb(dev, data->buf, n, data->user_data);
 		}
 		count -= n;
 	}
+	return 0;
 }
 
 static void work_handler(struct k_work *work)
 {
-	struct maxm86161_data *data = CONTAINER_OF(work, struct maxm86161_data, work);
+	struct maxm86161_data *data =
+		CONTAINER_OF(k_work_delayable_from_work(work), struct maxm86161_data, work);
 	uint8_t st;
 
 	k_mutex_lock(&data->lock, K_FOREVER);
-	if (data->on && rd(data->dev, MAXM86161_REG_INT_STATUS1, &st) == 0 &&
-	    (st & (MAXM86161_INT_A_FULL | MAXM86161_INT_ALC_OVF))) {
-		drain_fifo(data->dev);
+	if (data->on) {
+		int ret = rd(data->dev, MAXM86161_REG_INT_STATUS1, &st);
+
+		if (ret == 0 &&
+		    (data->retry || (st & (MAXM86161_INT_A_FULL | MAXM86161_INT_ALC_OVF)))) {
+			ret = drain_fifo(data->dev);
+		}
+		data->retry = ret != 0;
+		if (ret) {
+			(void)k_work_reschedule(&data->work, K_MSEC(RETRY_MS));
+		}
 	}
 	k_mutex_unlock(&data->lock);
 }
@@ -95,7 +117,7 @@ static void irq_handler(const struct device *port, struct gpio_callback *cb, uin
 
 	ARG_UNUSED(port);
 	ARG_UNUSED(pins);
-	k_work_submit(&data->work);
+	(void)k_work_reschedule(&data->work, K_NO_WAIT);
 }
 
 int maxm86161_off(const struct device *dev)
@@ -108,6 +130,7 @@ int maxm86161_off(const struct device *dev)
 		(void)wr(dev, MAXM86161_REG_SYS_CTRL, MAXM86161_SHDN | MAXM86161_SINGLE_PPG);
 	}
 	data->on = false;
+	data->retry = false;
 	data->cb = NULL;
 	int ret = gpio_pin_set_dt(&cfg->en, 0);
 
@@ -181,7 +204,7 @@ static int maxm86161_init(const struct device *dev)
 
 	data->dev = dev;
 	k_mutex_init(&data->lock);
-	k_work_init(&data->work, work_handler);
+	k_work_init_delayable(&data->work, work_handler);
 	if (!i2c_is_ready_dt(&cfg->i2c) || !gpio_is_ready_dt(&cfg->irq) ||
 	    !gpio_is_ready_dt(&cfg->en)) {
 		return -ENODEV;
