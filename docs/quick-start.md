@@ -27,7 +27,7 @@ git clone https://github.com/Het-Bhavsar/Atrium.git
 
 - **No tools:** every board has a schematic PDF and a PCB PDF next to its sources (`hardware/*/*/schematic/`, `pcb/`); every
   part has a drawing PDF in `mechanical/*/drawings/`.
-- **EDA:** the `.SchDoc` and `.PcbDoc` files open in Altium Designer, and in KiCad through File → Import.
+- **EDA:** the `.SchDoc` (one per schematic page) and `.PcbDoc` files open in Altium Designer, and in KiCad through File → Import.
 - **CAD:** STEP files open in any CAD tool (FreeCAD, Fusion, Onshape); GLB files open in a browser 3D viewer.
 - **Where to start reading:** [architecture](architecture.md), then [mechanical](mechanical.md) and
   [charging case](charging-case.md).

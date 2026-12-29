@@ -211,7 +211,7 @@ The iOS app builds from `app/android-ios` with Flutter (see its README).
 
 ```
 hardware/
-  pod/radio-island/      schematic (SchDoc, PDF, SVG) · pcb (PcbDoc, PDF, STEP, renders) · production (Gerbers, BOM, CPL, IPC netlist)
+  pod/radio-island/      schematic (PDF; SVG and SchDoc per page) · pcb (PcbDoc, PDF, STEP, renders) · production (Gerbers, BOM, CPL, IPC netlist)
   pod/power-island/      same
   pod/flex-jumper/       same
   pod/islands-panel/     the 4 × 5 panel of both islands: PcbDoc, Gerbers, BOM, CPL, order notes

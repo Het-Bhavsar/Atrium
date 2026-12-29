@@ -38,7 +38,7 @@ Each board folder has the same three parts:
 
 | Folder | Files |
 |---|---|
-| `schematic/` | `.SchDoc` (Altium format), PDF, SVG |
+| `schematic/` | One PDF with every page; an SVG and a `.SchDoc` (Altium format) per page |
 | `pcb/` | `.PcbDoc` (Altium format), a PDF with every layer, the 3D model (STEP) and top and bottom renders |
 | `production/` | Gerbers and drills (zip), BOM and pick-and-place (CSV, LCSC part numbers), IPC-D-356A netlist |
 
@@ -59,22 +59,49 @@ Also here:
 
 ## Schematics at a glance
 
-Every schematic is drawn in titled functional blocks with net labels. Full sheets are in each board's `schematic/`
-folder (PDF, SVG and SchDoc).
+One topic per page, drawn in titled boxes with a short note in each, and net names instead of long wires. The full
+pages are in each board's `schematic/` folder: one PDF per board, and an SVG and a SchDoc per page.
+
+**Radio island**, 3 pages: processor and Bluetooth radio; clock, antenna and 1.8 V supply; optical sensor, temperature
+and flex pads.
 
 <p align="center">
-  <img src="../docs/images/schematics/radio_island_schematic.png" alt="Radio island schematic" width="100%">
-  <br><sub>Radio island: nRF52832, DC/DC, crystal, RF match and antenna, LDO, optical module, NTCs, flex landing.</sub>
+  <img src="../docs/images/schematics/radio-1.png" alt="Radio island: processor and Bluetooth radio" width="49%">
+  <img src="../docs/images/schematics/radio-3.png" alt="Radio island: optical sensor, temperature and flex pads" width="49%">
 </p>
 
 <p align="center">
-  <img src="../docs/images/schematics/power_island_schematic.png" alt="Power island schematic" width="100%">
-  <br><sub>Power island: charger, cell protection, motion sensor and the 1.8 V LDO.</sub>
+  <img src="../docs/images/schematics/radio-2.png" alt="Radio island: clock, antenna and 1.8 V supply" width="70%">
+</p>
+
+**Power island**, 2 pages: charger and cell; motion sensor and flex pads.
+
+<p align="center">
+  <img src="../docs/images/schematics/power-1.png" alt="Power island: charger and cell" width="49%">
+  <img src="../docs/images/schematics/power-2.png" alt="Power island: motion sensor and flex pads" width="49%">
+</p>
+
+**Flex jumper**, 1 page: every track with all its pads.
+
+<p align="center">
+  <img src="../docs/images/schematics/flex-1.png" alt="Flex jumper" width="70%">
+</p>
+
+**Charging case**, 5 pages: USB-C input and cell charger; 5 V for the pod; controller; pod current and programming
+link; lid sensor, button and light.
+
+<p align="center">
+  <img src="../docs/images/schematics/case-1.png" alt="Charging case: USB-C input and cell charger" width="49%">
+  <img src="../docs/images/schematics/case-2.png" alt="Charging case: 5 V for the pod" width="49%">
 </p>
 
 <p align="center">
-  <img src="../docs/images/schematics/charging_case_schematic.png" alt="Charging case schematic" width="70%">
-  <br><sub>Charging case: MCU, charger, boost, current limit, SWD translators and the pod nest.</sub>
+  <img src="../docs/images/schematics/case-4.png" alt="Charging case: pod current and programming link" width="49%">
+  <img src="../docs/images/schematics/case-3.png" alt="Charging case: controller" width="49%">
+</p>
+
+<p align="center">
+  <img src="../docs/images/schematics/case-5.png" alt="Charging case: lid sensor, button and light" width="70%">
 </p>
 
 ## Ordering
