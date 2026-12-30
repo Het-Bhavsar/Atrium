@@ -122,9 +122,9 @@ The EVT build is about proving the basics on real heads. While that happens, the
 most about.
 
 **Smaller, with a custom cell.** The pod is 20.9 mm long today because the cell is an off-the-shelf 9 × 9 × 4 mm
-pouch, and the radio island, cell and power island have to sit in a row. With a cell made to the shape of the shell I
-think we can bring the pod to around 17 mm. That is the size I wanted from the start, and the first thing I will chase
-after EVT.
+pouch, and because the charging contacts sit in a row along its middle. With a cell stepped to fill the space above the
+boards, and the contacts turned across the pod, about 18 mm looks possible with the same battery life. 17 mm, the size I
+wanted from the start, costs some of it. The numbers are in [`docs/research/next-pod.md`](docs/research/next-pod.md).
 
 **A voice on the head.** The temporal region sits right on the bone. The next version could add bone-conduction audio and
 a voice pickup, so you can tap the pod and talk to an AI assistant, with the answer heard through

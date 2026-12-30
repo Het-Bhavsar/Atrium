@@ -21,6 +21,7 @@
 | [ble_gatt.md](ble_gatt.md) | The Bluetooth interface between pod and phone |
 | [open-items.md](open-items.md) | What is still open for EVT |
 | [roadmap.md](roadmap.md) | EVT, DVT, the next version, and where help is wanted |
+| [research/next-pod.md](research/next-pod.md) | Ideas for the pod after EVT, checked: custom cell and size, muscle contacts, voice filtering |
 | [certification.md](certification.md) | OSHWA and regulatory notes |
 
 Images used across the repository are in [`images/`](images/).
