@@ -5,6 +5,7 @@ import 'package:atrium/core/app_state.dart';
 import 'package:atrium/core/theme/tokens.dart';
 import 'package:atrium/core/widgets/components.dart';
 import 'package:atrium/core/widgets/graphics.dart';
+import 'package:atrium/core/widgets/light.dart';
 import 'package:atrium/core/widgets/scaffolds.dart';
 import 'package:atrium/features/insights/data/metrics_provider.dart';
 import 'package:atrium/features/insights/domain/metrics.dart';
@@ -29,10 +30,11 @@ class EffortView extends ConsumerWidget {
     final zones = d.zoneMinutes;
     final zmax = zones.isEmpty ? 0.0 : zones.reduce((a, b) => a > b ? a : b);
     return CoverPage(
-      image: 'effort',
+      light: Light.effort,
+      levels: lightLevels(Light.effort, d),
       title: 'Effort',
       subtitle: '${d.last.active} min active today',
-      reading: CoverArch(d.last.effort.toDouble(), t.effort),
+      reading: CoverNumber('${d.last.effort}', ''),
       story: story(
         d,
         demo: 'A steady day. The morning run did most of the work; a typical day for you is about ${d.usual[Metric.effort]!.mean.round()}.',
@@ -41,7 +43,7 @@ class EffortView extends ConsumerWidget {
       children: [
         RangeSwitch(selected: range, onChanged: (r) => ref.read(appStateProvider.notifier).setRange('effort', r)),
         SectionHeader('By day', trailing: r.mean > 0 ? 'Average ${r.mean.round()}' : null),
-        AtriumCard(
+        ChartArea(
           child: AtriumChart(
             points: [for (final p in r.points) p.value],
             xLabels: r.xLabels,
@@ -55,7 +57,7 @@ class EffortView extends ConsumerWidget {
         ),
         if (zmax > 0) ...[
           const SectionHeader('Heart rate zones', trailing: 'Minutes today'),
-          AtriumCard(
+          ChartArea(
             child: Column(
               children: [
                 for (var i = 0; i < zones.length && i < effortZones.length; i++)
@@ -65,7 +67,9 @@ class EffortView extends ConsumerWidget {
                       children: [
                         SizedBox(width: 62, child: Text(effortZones[i].$1, style: AtriumType.secondary(t.ink))),
                         const SizedBox(width: 10),
-                        Expanded(child: Meter(zones[i] / zmax, color: t.effort.withValues(alpha: 0.35 + 0.65 * (i + 1) / effortZones.length), height: 8)),
+                        Expanded(
+                          child: Meter(zones[i] / zmax, color: t.effort.withValues(alpha: 0.35 + 0.65 * (i + 1) / effortZones.length), height: 8),
+                        ),
                         const SizedBox(width: 10),
                         SizedBox(
                           width: 64,

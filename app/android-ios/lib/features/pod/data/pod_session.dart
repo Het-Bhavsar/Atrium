@@ -10,6 +10,7 @@ import 'package:atrium/features/pod/data/log_record.dart';
 import 'package:atrium/features/pod/data/pod_api.g.dart';
 import 'package:atrium/features/pod/data/pod_link.dart';
 import 'package:atrium/features/pod/data/pod_permissions.dart';
+import 'package:atrium/features/pod/data/pod_taps.dart';
 import 'package:atrium/features/pod/data/spool.dart';
 import 'package:atrium/features/pod/domain/link_machine.dart';
 import 'package:atrium/features/pod/domain/pod.dart';
@@ -34,12 +35,16 @@ class PodSessionState {
     this.error,
     this.firmware,
     this.liveBpm,
+    this.tapsSupported,
   });
   final LinkPhase phase;
 
   /// Heart Rate Measurement (0x2A37), 1 Hz while connected, on skin and the app is in front; null otherwise.
   final int? liveBpm;
   final List<FoundPod> found;
+
+  /// Whether this pod's software can watch for taps; null until it was asked.
+  final bool? tapsSupported;
   final SyncStatus sync;
 
   /// The last Charge State (0x0101) read or notified on this connection; null while not connected.
@@ -68,6 +73,7 @@ class PodSessionState {
     String? firmware,
     int? liveBpm,
     bool clearBpm = false,
+    bool? tapsSupported,
   }) => PodSessionState(
     phase: phase ?? this.phase,
     found: found ?? this.found,
@@ -76,6 +82,7 @@ class PodSessionState {
     error: error,
     firmware: firmware ?? this.firmware,
     liveBpm: clearStatus || clearBpm ? null : liveBpm ?? this.liveBpm,
+    tapsSupported: tapsSupported ?? this.tapsSupported,
   );
 }
 
@@ -141,11 +148,17 @@ class PodSession extends Notifier<PodSessionState> {
   AppLifecycleListener? _life;
   StreamSubscription<int>? _hr;
 
+  /// A workout is running: in Lite the pod measures as in Smart until it ends.
+  bool _workout = false;
+
   PodLink? get _link => ref.read(podLinkProvider);
 
   @override
   PodSessionState build() {
-    _runner = SyncRunner(_syncOnce, onChange: (s) => _set(state.copyWith(sync: s, error: state.error)));
+    _runner = SyncRunner(
+      _syncOnce,
+      onChange: (s) => _set(state.copyWith(sync: s, error: state.error)),
+    );
     ref.onDispose(_dispose);
     final link = _link;
     if (!kRealData || link == null) return const PodSessionState();
@@ -157,6 +170,7 @@ class PodSession extends Notifier<PodSessionState> {
         }),
       )
       ..add(link.syncProgress.listen((p) => _runner.progress(p.pagesDone, p.pagesTotal)));
+    ref.listen(appStateProvider.select((s) => s.toggles[tapsKey] ?? false), (_, _) => unawaited(_applyTaps()));
     _life = AppLifecycleListener(onResume: _onResume, onPause: _onPause);
     Future.microtask(() async {
       await _restore();
@@ -183,6 +197,7 @@ class PodSession extends Notifier<PodSessionState> {
   }
 
   void _event(LinkEvent e) {
+    if (_disposed) return;
     final next = nextLink(state.phase, e);
     if (next != state.phase) _set(state.copyWith(phase: next, clearStatus: next != LinkPhase.connected, error: state.error));
   }
@@ -283,13 +298,17 @@ class PodSession extends Notifier<PodSessionState> {
 
   /// Reconnects to the bonded pod. False when there is none, it is out of reach, or the link is busy.
   Future<bool> reconnect() async {
-    if (_disposed || state.handedOver || state.connected || state.phase == LinkPhase.connecting) return state.connected;
+    // Closed: even reading the state would throw, and there is nobody left to connect for.
+    if (_disposed) return false;
+    if (state.handedOver || state.connected || state.phase == LinkPhase.connecting) return state.connected;
     // Without the Bluetooth permission (not given yet, or taken back in Settings) there is nothing to try.
     if (await PodPermissions.bluetooth() != BluetoothAccess.granted) {
       _event(LinkEvent.permissionDenied);
       return false;
     }
+    if (_disposed) return false;
     final id = await _link?.bondedPodId();
+    if (_disposed) return false;
     if (id == null) {
       _event(LinkEvent.forgotten);
       return false;
@@ -303,11 +322,41 @@ class PodSession extends Notifier<PodSessionState> {
   /// Mode 0x0601; the app keeps the choice even if the write fails, and sends it on the next connect.
   Future<void> setMode(MeasureMode m) async {
     ref.read(appStateProvider.notifier).update((s) => s.copyWith(mode: m));
+    await _writeMode();
+  }
+
+  MeasureMode get _podMode => modeFor(ref.read(appStateProvider).mode, workout: _workout);
+
+  /// Lite looks at the pulse for 30 s in every 2 min, too little for a workout's heart rate line.
+  static MeasureMode modeFor(MeasureMode chosen, {required bool workout}) => workout && chosen == MeasureMode.lite ? MeasureMode.smart : chosen;
+
+  Future<void> _writeMode() async {
     if (!linkUsable(state.phase)) return;
     try {
-      await _link?.setMode(m);
+      await _link?.setMode(_podMode);
     } on Object catch (e) {
       _set(state.copyWith(error: podErrorText(e)));
+    }
+  }
+
+  /// A workout started or ended. If the app closes in between, the next connect writes the chosen mode again.
+  Future<void> workout({required bool running}) async {
+    if (_workout == running) return;
+    _workout = running;
+    if (ref.read(appStateProvider).mode == MeasureMode.lite) await _writeMode();
+  }
+
+  /// After a research mode: the mode the person chose, again.
+  Future<void> restoreMode() => _writeMode();
+
+  /// Sends the Taps setting; pod software before 0.2.0 refuses it.
+  Future<void> _applyTaps() async {
+    if (!linkUsable(state.phase)) return;
+    try {
+      await _link?.setTaps(on: ref.read(appStateProvider).toggles[tapsKey] ?? false);
+      _set(state.copyWith(tapsSupported: true, error: state.error));
+    } on Object {
+      _set(state.copyWith(tapsSupported: false, error: state.error));
     }
   }
 
@@ -344,10 +393,12 @@ class PodSession extends Notifier<PodSessionState> {
     try {
       final (start, end) = _sleepWindow();
       await link.connect(id, sleepStartMin: start, sleepEndMin: end);
+      if (_disposed) return false;
       _event(LinkEvent.connected);
       await afterConnect(name: name);
       return true;
     } on Object catch (e) {
+      if (_disposed) return false;
       _event(LinkEvent.dropped);
       _set(state.copyWith(error: podErrorText(e)));
       return false;
@@ -383,7 +434,7 @@ class PodSession extends Notifier<PodSessionState> {
     }
     await _refreshStatus();
     try {
-      await link.setMode(ref.read(appStateProvider).mode);
+      await link.setMode(_podMode);
     } on Object {
       // Sent again on the next connect.
     }
@@ -393,7 +444,9 @@ class PodSession extends Notifier<PodSessionState> {
     _linkSubs
       ..clear()
       ..add(link.watchChargeState().listen(_applyStatus))
-      ..add(link.liveEpochs().listen(_onLiveEpoch));
+      ..add(link.liveEpochs().listen(_onLiveEpoch))
+      ..add(link.tapGestures().listen((t) => ref.read(podTapProvider.notifier).seen(t)));
+    await _applyTaps();
     unawaited(_hr?.cancel());
     _hr = null;
     _watchHeartRate();

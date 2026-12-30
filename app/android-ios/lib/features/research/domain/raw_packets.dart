@@ -11,10 +11,16 @@ library;
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:atrium/features/research/domain/vibration.dart';
+
 /// Characteristics recorded (the 16-bit part of the pod's custom UUIDs).
 abstract final class RawChar {
   static const int ppgData = 0x0202;
   static const int motionData = 0x0204;
+  static const int vibrationData = 0x0207;
+
+  /// Not a characteristic: what a labelled clip is of, and each cue as it came on screen, as JSON.
+  static const int label = 0x0000;
 }
 
 /// One PPG FIFO item: the MAXM86161A tag (bits 23..19) and the 19-bit value (bits 18..0).
@@ -155,10 +161,22 @@ class SessionStats {
   int? mode;
   int? ppgRateHz;
   double? motionRateHz;
+  int vibrationSamples = 0;
+  final vibrationGaps = SequenceGaps();
+
+  /// A labelled clip: what it is of (`StudyKind`) and which person.
+  String? label;
+  int? person;
 
   void add(int char, Uint8List value, int rxMs) {
     startMs ??= rxMs;
     endMs = rxMs;
+    if (char == RawChar.label) {
+      final j = labelOf(value);
+      if (j['label'] case final String l) label = l;
+      if (j['person'] case final int p) person = p;
+      return;
+    }
     packets++;
     if (char == RawChar.ppgData) {
       final p = PpgPacket.parse(value);
@@ -176,6 +194,12 @@ class SessionStats {
       motionGaps.add(m.sequence);
       motionRateHz = m.rateHz;
       motionSamples += m.samples.length;
+    } else if (char == RawChar.vibrationData) {
+      final v = VibrationPacket.parse(value);
+      if (v == null) return;
+      vibrationGaps.add(v.sequence);
+      vibrationSamples += v.samples.length;
+      mode = v.mode;
     }
   }
 
@@ -194,11 +218,15 @@ class SessionStats {
     'mode': mode,
     'ppg_rate_hz': ppgRateHz,
     'motion_rate_hz': motionRateHz,
+    'vibration_samples': vibrationSamples,
+    'vibration_missed': vibrationGaps.missed,
+    'label': label,
+    'person': person,
   };
 }
 
 /// The session file: 'ARW1', then one record per notification as received, little-endian:
-/// u16 characteristic (0x0202 or 0x0204), i64 phone receive time (Unix ms, UTC), u16 length, the notification bytes.
+/// u16 characteristic (0x0202, 0x0204 or 0x0207; 0 for a label), i64 phone receive time (Unix ms, UTC), u16 length, the notification bytes.
 abstract final class RawFile {
   static const List<int> magic = [0x41, 0x52, 0x57, 0x31]; // 'ARW1'
   static const int recordHeader = 12;

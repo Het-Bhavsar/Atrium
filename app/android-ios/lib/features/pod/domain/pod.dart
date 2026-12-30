@@ -16,14 +16,15 @@ extension MeasureModeInfo on MeasureMode {
   String get description => switch (this) {
     MeasureMode.full => 'Every light at its highest rate. Best signal, shortest battery life.',
     MeasureMode.smart => "Light rates follow what you're doing. The default.",
-    MeasureMode.lite => 'Heart rate in short bursts. No HRV. Longest battery life.',
+    MeasureMode.lite => 'Heart rate in short looks by day, full readings at night. About a week on a charge.',
   };
 
-  /// Average draw in mA. Smart is from the EVT simulation; Full and Lite are [ASSUMED].
+  /// Average draw in mA over a day, nights in the sleep mode. Estimates until measured: Smart from the EVT simulation;
+  /// Full and Lite from the cautious end of the per-mode budget (hardware/simulation/mode_life.md).
   double get averageMa => switch (this) {
     MeasureMode.full => 0.6,
     MeasureMode.smart => 0.3,
-    MeasureMode.lite => 0.2,
+    MeasureMode.lite => 0.17,
   };
 
   /// Days from [percent] of the 30 mAh cell (95 % usable).

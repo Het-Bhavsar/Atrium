@@ -12,11 +12,13 @@ The app will be Flutter, with Pigeon for the native parts: BLE and background sy
 
 ## Direction
 
-- **Open to the sky.** Today looks up through an atrium's open roof. The sky follows the time of day. Detail pages use the same language: the page's photo as a cover, the reading on it, one sentence under it.
+- **Matte graphite, white, and your own light.** No photographs, skies or drawn scenes. Today opens on flat graphite with the day as an arch of light: a ray for every ten minutes, midnight at the left foot, noon at the top. Drag the light along it to read any minute. Detail pages put the reading, drawn as light, on the same graphite, with one sentence and the charts on a white sheet below.
+- **Doorways.** Each reading on Today is an arched tile; its page opens out of it and closes back into it.
+- **Motion with a reason.** Lines grow in when a page opens and then breathe slowly; the heart figure beats at the resting pulse. With Reduce Motion everything stands still.
 - **Light is the only colour in the data.** Green for heart rate, HRV and Recovery; infrared, drawn as violet, for sleep; red for Effort and warmth.
 - **Score gauge.** The hall outline from the Atrium mark, filled along its length.
 - **Type.** Newsreader (serif) for headings and numbers; the system sans for everything else.
-- **Product imagery.** The EVT pod is a capsule with a flat top and an R 1.8 mm round, in silver-grey metallic. Every page has its own photo: a different person, place and pose, in colour daylight (night for Sleep). The pod is generated in the photo from the CAD render as a reference, then each photo is checked for scale against the ear and the eye-to-ear distance (pod 20.9 × 11 mm), worn upright. The skin pad never shows.
+- **Product imagery.** Only the product is ever pictured: the pod, its skin side, the Plinth and the box, rendered from the mechanical CAD in metallic silver. No people. Where the pod goes is a line drawing of a head.
 
 ## Screens and features
 
@@ -51,7 +53,7 @@ All readings are sample data. Hardware is the EVT pod: 20.9 × 11 × 5.45 mm, 30
 |---|---|---|
 | Full | 0.6 mA [ASSUMED] | about 2 days |
 | Smart | 0.3 mA | about 4 days |
-| Lite | 0.2 mA [ASSUMED] | about 6 days; heart rate in bursts, no HRV |
+| Lite | 0.17 mA [ESTIMATE] | about 7 days; heart rate in bursts by day without HRV, full readings at night |
 
 **Charging.** The pad comes off first, because it covers the contacts. The pod then sits on the Plinth either way round. Charging runs between about 0 and 45 °C and is slower when cold.
 
@@ -68,7 +70,7 @@ All readings are sample data. Hardware is the EVT pod: 20.9 × 11 × 5.45 mm, 30
 
 ## Images
 
-The images in `prototype/img/` were made for Atrium.
+The app's own pictures (`assets/img/`) are renders from the mechanical CAD. The images in `prototype/img/` belong to the first prototype and were made for Atrium; the app no longer uses them.
 - **Portraits:** generated with GPT Image 2.6; they show no real person.
 - **Pod, Plinth and packaging:** rendered in Blender from the mechanical CAD.
 

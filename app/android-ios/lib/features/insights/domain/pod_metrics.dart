@@ -196,15 +196,8 @@ class PodMetrics extends MetricsSource {
     _hr24(all);
   }
 
-  static RecoveryParts _recovery(Night n, double? skinDev, List<double> hrv, List<double> rhr, List<double> sleep) => recoveryFrom(
-    hrv: n.rmssdMs,
-    hrvHistory: hrv,
-    rhr: n.restingHrBpm,
-    rhrHistory: rhr,
-    sleepMin: n.asleepMin,
-    sleepHistory: sleep,
-    tempDeviation: skinDev,
-  );
+  static RecoveryParts _recovery(Night n, double? skinDev, List<double> hrv, List<double> rhr, List<double> sleep) =>
+      recoveryFrom(hrv: n.rmssdMs, hrvHistory: hrv, rhr: n.restingHrBpm, rhrHistory: rhr, sleepMin: n.asleepMin, sleepHistory: sleep, tempDeviation: skinDev);
 
   /// Minutes in each Effort zone, from epochs with a confident pulse on skin.
   List<double> _zoneMinutes(List<Epoch> day, {required double rest}) {

@@ -45,6 +45,8 @@ void gatt_atrium_disconnected(void);
 bool gatt_atrium_fit(void);
 /* The user's mode: a research mode set for this connection, else the stored choice. */
 enum pod_mode gatt_atrium_user_mode(uint8_t stored);
+/* A double or triple tap on the pod (0x0402): sent if a phone is listening. */
+void gatt_atrium_tap(uint8_t taps);
 /* End a research mode (the pod landed on the Plinth). */
 void gatt_atrium_research_end(void);
 /* Live Epoch (0x0504): call after a record was logged, with its epoch start. */

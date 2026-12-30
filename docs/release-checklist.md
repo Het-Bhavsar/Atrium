@@ -23,7 +23,7 @@ hold. Fill in a new table for each release; never edit an old one.
 | | |
 |---|---|
 | Hardware | (1) 14 November: charging case via holes 0.20 → 0.30 mm with the 0.45 mm pads unchanged, so the case builds as a standard JLC 2-layer board with no plugged-via or 4-wire-test surcharge; copper, mask, paste and silk Gerbers identical to v0.1.3-evt, drills and drill drawing changed. (2) 14 November: new `hardware/pod/islands-panel-1x2/`, the islands panel cut to 2 sets for a small EVT order. Silkscreen text unchanged. (3) 29 December: schematics of all four boards redrawn for reading, one topic per page (radio 3 pages, power 2, flex 1, case 5). Drawing only: no part, value, net or board changed |
-| Firmware | Pod, on main since v0.1.3-evt, version number still 0.1.1: LSM6DSV16BX motion sensor (17 November), debug port kept open on bench images and the green limit for the MAXM86161 (1 December), and on 29 December recovery from faults: a 15 s hardware watchdog, restart after a crash, and optical and motion sensors set up again when they go silent. No new release image yet |
+| Firmware | Pod, on main since v0.1.3-evt, version 0.2.0: LSM6DSV16BX motion sensor (17 November), debug port kept open on bench images and the green limit for the MAXM86161 (1 December), and on 29 December recovery from faults: a 15 s hardware watchdog, restart after a crash, and optical and motion sensors set up again when they go silent; and taps on the pod (#32), off by default. No new release image yet |
 | App | On main since v0.1.3-evt (f833d13): OTA checked against the v0.1.3-evt release, demo runs the real update flow, onboarding redesign. Version still 0.1.2+3; no new APKs |
 | Built units | None yet |
 

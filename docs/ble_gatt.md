@@ -1,8 +1,11 @@
-# Atrium pod: BLE GATT interface (rev 17, pod EVT)
+# Atrium pod: BLE GATT interface (rev 18, pod EVT)
 
 This is the contract between the pod firmware (`firmware/src/ble/`) and the app. Atrium is a wellness and research device. Nothing here is a medical measurement.
 
 Feature numbers (#n) refer to [`FEATURES.md`](FEATURES.md).
+
+**Rev 18** adds taps on the pod (#32); nothing earlier changes, so a rev 17 app still works:
+- New Tap (0x0402, R, N) and Taps (0x0606, R, W). Off by default. A pod without them simply lacks the two characteristics.
 
 **Rev 17** follows the IMU change: U11 is the LSM6DSV16BX (owner decision 2026-11-17; it was the LSM6DSOX). No field, UUID or length changes, but some values do. An app that reads the rate fields, as the spec has always said, keeps working:
 - The accelerometer runs at 15 Hz in modes 0 to 3, not 12.5 Hz: the new chip has no 12.5 Hz. Motion Data's rate field reads 15000.
@@ -296,6 +299,9 @@ Both sensors sit at the pod, so these are skin-side and pod temperatures, not co
 | Characteristic | UUID | Props | Value |
 |---|---|---|---|
 | Activity | 0x0401 | R, N | `u32` time, `u16` activity index (mean of the absolute value of \|a\| − 1 g over the last 60 s, in mg), `u8` flags (bit 0 moving, bit 1 still for ≥ 10 min), then from the last log record: `u8` max motion level (0–7), `u8` class (0 still, 1 walk, 2 run, 3 other), `u8` steps/min (0 = none). Notified once a minute |
+| Tap | 0x0402 | R, N | `u16` sequence, `u8` taps (2 or 3; 0 when read before any), `u8` 0, `u32` time (Unix seconds; 0 before the clock is set). Notified once per gesture, 0.4 s after its last tap |
+
+A gesture is two or three taps 80 to 400 ms apart [ASSUMED, bench]. One tap, and four or more, mean nothing. The pod watches for taps only when all of these hold: Taps (0x0606) is on, it is worn and awake, a phone is connected, and the mode is full, smart or lite. A tap is not stored: one that no phone received is gone.
 
 ## 7. Log download (0x0500): #20
 
@@ -384,6 +390,7 @@ Stored in internal flash (Zephyr settings on the 8 KB `storage` partition, with 
 | Sleep Window | 0x0603 | R, W | `u16` start, `u16` end (minutes after local midnight), `i16` UTC offset in minutes. Inside the window the pod uses sleep mode. Default 23:00 to 07:00 |
 | Log Interval | 0x0604 | R | `u16` seconds: the fixed 30 s epoch |
 | Command | 0x0605 | W | `u8` op, `u32` key `0x41545249`: 0x01 reboot, 0x02 ship now (on the Plinth: BQ21061 ship mode at the next lift, 10 nA; off it: power off until the next Plinth), 0x03 erase log, 0x04 forget bonds (and disconnects), 0x05 factory reset (log, settings and bonds, then reboot) |
+| Taps | 0x0606 | R, W | `u8`: 0 off (default), 1 on, 4 to 31 on with that threshold in steps of 62.5 mg (1 means 8, 500 mg [ASSUMED, bench]). Kept like Mode. While taps are watched the accelerometer runs at 240 Hz, about 42 µA more; the samples the pod uses and sends stay at 15 Hz |
 
 Write errors (`firmware/src/ble/gatt_atrium.c`, `gatt_encode.c`):
 - Any settings write at a non-zero offset: 0x07 (Invalid Offset).

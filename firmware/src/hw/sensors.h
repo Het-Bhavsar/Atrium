@@ -45,6 +45,11 @@ void sensors_set_motion_sink(sensors_motion_sink_t sink);
 typedef void (*sensors_vib_sink_t)(const uint8_t *pkt, size_t len);
 void sensors_set_vib_sink(sensors_vib_sink_t sink, size_t room);
 
+/* Double and triple taps (tap.h) on the pod's top face: threshold in 62.5 mg steps, 0 off. The
+ * sink runs on the system work queue with the count, 2 or 3, about 0.4 s after the last tap. */
+typedef void (*sensors_tap_sink_t)(uint8_t taps);
+int sensors_set_taps(uint8_t threshold, sensors_tap_sink_t sink);
+
 /* Raw AFE FIFO bytes to BLE while non-NULL. */
 void sensors_set_ppg_sink(sensors_ppg_sink_t sink);
 

@@ -18,6 +18,7 @@
 #include "pulse.h"
 #include "spo2.h"
 #include "stall.h"
+#include "tap.h"
 #include "vibcap.h"
 
 LOG_MODULE_REGISTER(sensors, CONFIG_ATRIUM_LOG_LEVEL);
@@ -374,6 +375,39 @@ static int vib_apply(enum pod_mode from, enum pod_mode to)
 		atomic_set(&vib_on, 1);
 		k_sem_give(&vib_go);
 	}
+	k_mutex_unlock(&imu_bus);
+	return ret;
+}
+
+/* taps: both run on the system work queue, so the count needs no lock */
+static struct tap_count tap_c;
+static sensors_tap_sink_t tap_sink;
+
+static void tap_close_fn(struct k_work *w)
+{
+	uint8_t n = tap_close(&tap_c, k_uptime_get_32());
+	sensors_tap_sink_t sink = tap_sink;
+
+	ARG_UNUSED(w);
+	if (n && sink) {
+		sink(n);
+	}
+}
+static K_WORK_DELAYABLE_DEFINE(tap_close_work, tap_close_fn);
+
+static void tap_seen(uint32_t uptime_ms)
+{
+	tap_hit(&tap_c, uptime_ms);
+	(void)k_work_reschedule(&tap_close_work, K_MSEC(TAP_GAP_MAX_MS + 20));
+}
+
+int sensors_set_taps(uint8_t threshold, sensors_tap_sink_t sink)
+{
+	tap_sink = threshold ? sink : NULL;
+	k_mutex_lock(&imu_bus, K_FOREVER);
+	/* the chip axis normal to the skin: a tap on the top face is strongest there */
+	int ret = lsm6dsv16bx_tap_set(imu, vib_axis, threshold, threshold ? tap_seen : NULL);
+
 	k_mutex_unlock(&imu_bus);
 	return ret;
 }

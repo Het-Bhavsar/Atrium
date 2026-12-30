@@ -12,31 +12,16 @@ import 'dart:typed_data' show Float64List, Int32List, Int64List;
 import 'package:flutter/services.dart';
 import 'package:meta/meta.dart' show immutable, protected, visibleForTesting;
 
-Object? _extractReplyValueOrThrow(
-    List<Object?>? replyList,
-    String channelName, {
-    required bool isNullValid,
-}) {
+Object? _extractReplyValueOrThrow(List<Object?>? replyList, String channelName, {required bool isNullValid}) {
   if (replyList == null) {
-    throw PlatformException(
-      code: 'channel-error',
-      message: 'Unable to establish connection on channel: "$channelName".',
-    );
+    throw PlatformException(code: 'channel-error', message: 'Unable to establish connection on channel: "$channelName".');
   } else if (replyList.length > 1) {
-    throw PlatformException(
-      code: replyList[0]! as String,
-      message: replyList[1] as String?,
-      details: replyList[2],
-    );
+    throw PlatformException(code: replyList[0]! as String, message: replyList[1] as String?, details: replyList[2]);
   } else if (!isNullValid && (replyList.isNotEmpty && replyList[0] == null)) {
-    throw PlatformException(
-      code: 'null-error',
-      message: 'Host platform returned null value for non-null return value.',
-    );
+    throw PlatformException(code: 'null-error', message: 'Host platform returned null value for non-null return value.');
   }
   return replyList.firstOrNull;
 }
-
 
 List<Object?> wrapResponse({Object? result, PlatformException? error, bool empty = false}) {
   if (empty) {
@@ -47,6 +32,7 @@ List<Object?> wrapResponse({Object? result, PlatformException? error, bool empty
   }
   return <Object?>[error.code, error.message, error.details];
 }
+
 bool _deepEquals(Object? a, Object? b) {
   if (identical(a, b)) {
     return true;
@@ -58,9 +44,7 @@ bool _deepEquals(Object? a, Object? b) {
     return a == b;
   }
   if (a is List && b is List) {
-    return a.length == b.length &&
-        a.indexed
-            .every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
+    return a.length == b.length && a.indexed.every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
   }
   if (a is Map && b is Map) {
     if (a.length != b.length) {
@@ -109,23 +93,10 @@ int _deepHash(Object? value) {
   return value.hashCode;
 }
 
-
-enum LinkState {
-  idle,
-  scanning,
-  connecting,
-  connected,
-  disconnected,
-  bluetoothOff,
-  unauthorized;
-}
+enum LinkState { idle, scanning, connecting, connected, disconnected, bluetoothOff, unauthorized }
 
 class FoundPod {
-  FoundPod({
-    required this.id,
-    required this.name,
-    required this.rssi,
-  });
+  FoundPod({required this.id, required this.name, required this.rssi});
 
   /// Platform identifier (iOS peripheral UUID, Android MAC).
   String id;
@@ -135,23 +106,16 @@ class FoundPod {
   int rssi;
 
   List<Object?> _toList() {
-    return <Object?>[
-      id,
-      name,
-      rssi,
-    ];
+    return <Object?>[id, name, rssi];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static FoundPod decode(Object result) {
     result as List<Object?>;
-    return FoundPod(
-      id: result[0]! as String,
-      name: result[1]! as String,
-      rssi: result[2]! as int,
-    );
+    return FoundPod(id: result[0]! as String, name: result[1]! as String, rssi: result[2]! as int);
   }
 
   @override
@@ -177,31 +141,23 @@ class FoundPod {
 }
 
 class SyncProgress {
-  SyncProgress({
-    required this.pagesDone,
-    required this.pagesTotal,
-  });
+  SyncProgress({required this.pagesDone, required this.pagesTotal});
 
   int pagesDone;
 
   int pagesTotal;
 
   List<Object?> _toList() {
-    return <Object?>[
-      pagesDone,
-      pagesTotal,
-    ];
+    return <Object?>[pagesDone, pagesTotal];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static SyncProgress decode(Object result) {
     result as List<Object?>;
-    return SyncProgress(
-      pagesDone: result[0]! as int,
-      pagesTotal: result[1]! as int,
-    );
+    return SyncProgress(pagesDone: result[0]! as int, pagesTotal: result[1]! as int);
   }
 
   @override
@@ -226,7 +182,6 @@ class SyncProgress {
   }
 }
 
-
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -234,13 +189,13 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    }    else if (value is LinkState) {
+    } else if (value is LinkState) {
       buffer.putUint8(129);
       writeValue(buffer, value.index);
-    }    else if (value is FoundPod) {
+    } else if (value is FoundPod) {
       buffer.putUint8(130);
       writeValue(buffer, value.encode());
-    }    else if (value is SyncProgress) {
+    } else if (value is SyncProgress) {
       buffer.putUint8(131);
       writeValue(buffer, value.encode());
     } else {
@@ -269,110 +224,61 @@ class PodHostApi {
   /// Constructor for [PodHostApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
-  PodHostApi({
-      BinaryMessenger? binaryMessenger, 
-      String messageChannelSuffix = '', 
-      })
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+  PodHostApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
 
   final BinaryMessenger? pigeonVar_binaryMessenger;
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
 
   final String pigeonVar_messageChannelSuffix;
 
-
   /// Starts scanning for pods advertising the Atrium service.
   Future<void> startScan() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.atrium.PodHostApi.startScan$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final pigeonVar_channel = BasicMessageChannel<Object?>(pigeonVar_channelName, pigeonChannelCodec, binaryMessenger: pigeonVar_binaryMessenger);
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
   Future<void> stopScan() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.atrium.PodHostApi.stopScan$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final pigeonVar_channel = BasicMessageChannel<Object?>(pigeonVar_channelName, pigeonChannelCodec, binaryMessenger: pigeonVar_binaryMessenger);
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
   /// Connects and bonds; native keeps the bond for background reconnects.
   Future<void> connect(String id) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.atrium.PodHostApi.connect$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final pigeonVar_channel = BasicMessageChannel<Object?>(pigeonVar_channelName, pigeonChannelCodec, binaryMessenger: pigeonVar_binaryMessenger);
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[id]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
   Future<void> disconnect() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.atrium.PodHostApi.disconnect$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final pigeonVar_channel = BasicMessageChannel<Object?>(pigeonVar_channelName, pigeonChannelCodec, binaryMessenger: pigeonVar_binaryMessenger);
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
   /// Id of the bonded pod, if any.
   Future<String?> bondedPodId() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.atrium.PodHostApi.bondedPodId$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final pigeonVar_channel = BasicMessageChannel<Object?>(pigeonVar_channelName, pigeonChannelCodec, binaryMessenger: pigeonVar_binaryMessenger);
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
     return pigeonVar_replyValue as String?;
   }
 
@@ -381,96 +287,51 @@ class PodHostApi {
   /// over it in the lift window.
   Future<void> forgetPod() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.atrium.PodHostApi.forgetPod$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final pigeonVar_channel = BasicMessageChannel<Object?>(pigeonVar_channelName, pigeonChannelCodec, binaryMessenger: pigeonVar_binaryMessenger);
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
   /// Reads a characteristic by its 16-bit id from ble_gatt.md (e.g. 0x0101 Charge State).
   Future<Uint8List> read(int characteristic) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.atrium.PodHostApi.read$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final pigeonVar_channel = BasicMessageChannel<Object?>(pigeonVar_channelName, pigeonChannelCodec, binaryMessenger: pigeonVar_binaryMessenger);
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[characteristic]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: false);
     return pigeonVar_replyValue! as Uint8List;
   }
 
   Future<void> write(int characteristic, Uint8List value, bool withResponse) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.atrium.PodHostApi.write$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final pigeonVar_channel = BasicMessageChannel<Object?>(pigeonVar_channelName, pigeonChannelCodec, binaryMessenger: pigeonVar_binaryMessenger);
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[characteristic, value, withResponse]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
   /// Notifications arrive through [PodFlutterApi.onNotify].
   Future<void> setNotify(int characteristic, bool enabled) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.atrium.PodHostApi.setNotify$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final pigeonVar_channel = BasicMessageChannel<Object?>(pigeonVar_channelName, pigeonChannelCodec, binaryMessenger: pigeonVar_binaryMessenger);
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[characteristic, enabled]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
   /// Downloads the log (service 0x0500) from [fromPage]; pages arrive through [PodFlutterApi.onLogPages].
   Future<void> syncLog(int fromPage) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.atrium.PodHostApi.syncLog$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final pigeonVar_channel = BasicMessageChannel<Object?>(pigeonVar_channelName, pigeonChannelCodec, binaryMessenger: pigeonVar_binaryMessenger);
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[fromPage]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
   /// Asks native to sync in the background at least every [maxHours] hours (the app passes 4, well inside the pod's
@@ -479,20 +340,11 @@ class PodHostApi {
   /// CoreBluetooth state restoration completes when the pod comes in range, even with the app closed.
   Future<void> setBackgroundSync(bool enabled, int maxHours, String storeDir) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.atrium.PodHostApi.setBackgroundSync$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final pigeonVar_channel = BasicMessageChannel<Object?>(pigeonVar_channelName, pigeonChannelCodec, binaryMessenger: pigeonVar_binaryMessenger);
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[enabled, maxHours, storeDir]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 }
 
@@ -511,16 +363,14 @@ abstract class PodFlutterApi {
 
   void onSyncProgress(SyncProgress progress);
 
-  static void setUp(PodFlutterApi? api, {
-    BinaryMessenger? binaryMessenger, 
-    String messageChannelSuffix = '',
-  }) 
-{
+  static void setUp(PodFlutterApi? api, {BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''}) {
     messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.atrium.PodFlutterApi.onLinkState$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.atrium.PodFlutterApi.onLinkState$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -532,16 +382,20 @@ abstract class PodFlutterApi {
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.atrium.PodFlutterApi.onFound$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.atrium.PodFlutterApi.onFound$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -553,16 +407,20 @@ abstract class PodFlutterApi {
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.atrium.PodFlutterApi.onNotify$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.atrium.PodFlutterApi.onNotify$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -575,16 +433,20 @@ abstract class PodFlutterApi {
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.atrium.PodFlutterApi.onLogPages$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.atrium.PodFlutterApi.onLogPages$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -597,16 +459,20 @@ abstract class PodFlutterApi {
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.atrium.PodFlutterApi.onSyncProgress$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.atrium.PodFlutterApi.onSyncProgress$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -618,8 +484,10 @@ abstract class PodFlutterApi {
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
@@ -633,35 +501,47 @@ class FilesHostApi {
   /// Constructor for [FilesHostApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
-  FilesHostApi({
-      BinaryMessenger? binaryMessenger, 
-      String messageChannelSuffix = '', 
-      })
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+  FilesHostApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
 
   final BinaryMessenger? pigeonVar_binaryMessenger;
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
 
   final String pigeonVar_messageChannelSuffix;
 
-
   Future<void> keepOnDevice(String path) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.atrium.FilesHostApi.keepOnDevice$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final pigeonVar_channel = BasicMessageChannel<Object?>(pigeonVar_channelName, pigeonChannelCodec, binaryMessenger: pigeonVar_binaryMessenger);
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[path]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+}
+
+/// Keeps the screen on while something runs by the clock (a workout, a labelled clip): the app hears the pod's live
+/// signals only while it is in front.
+class ScreenHostApi {
+  /// Constructor for [ScreenHostApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  ScreenHostApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  Future<void> keepOn(bool on) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.atrium.ScreenHostApi.keepOn$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(pigeonVar_channelName, pigeonChannelCodec, binaryMessenger: pigeonVar_binaryMessenger);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[on]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 }
 
@@ -673,136 +553,78 @@ class PermissionHostApi {
   /// Constructor for [PermissionHostApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
-  PermissionHostApi({
-      BinaryMessenger? binaryMessenger, 
-      String messageChannelSuffix = '', 
-      })
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+  PermissionHostApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
 
   final BinaryMessenger? pigeonVar_binaryMessenger;
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
 
   final String pigeonVar_messageChannelSuffix;
 
-
   /// iOS: starts Bluetooth, which shows the system prompt the first time; true when Atrium may use it.
   Future<bool> requestBluetooth() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.atrium.PermissionHostApi.requestBluetooth$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final pigeonVar_channel = BasicMessageChannel<Object?>(pigeonVar_channelName, pigeonChannelCodec, binaryMessenger: pigeonVar_binaryMessenger);
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: false);
     return pigeonVar_replyValue! as bool;
   }
 
   /// iOS: true when Bluetooth use is already allowed.
   Future<bool> hasBluetooth() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.atrium.PermissionHostApi.hasBluetooth$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final pigeonVar_channel = BasicMessageChannel<Object?>(pigeonVar_channelName, pigeonChannelCodec, binaryMessenger: pigeonVar_binaryMessenger);
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: false);
     return pigeonVar_replyValue! as bool;
   }
 
   /// iOS: the notification prompt; true when allowed.
   Future<bool> requestNotifications() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.atrium.PermissionHostApi.requestNotifications$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final pigeonVar_channel = BasicMessageChannel<Object?>(pigeonVar_channelName, pigeonChannelCodec, binaryMessenger: pigeonVar_binaryMessenger);
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: false);
     return pigeonVar_replyValue! as bool;
   }
 
   /// Android: true when location services are on (BLE scans need them before Android 12). iOS: always true.
   Future<bool> locationServicesOn() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.atrium.PermissionHostApi.locationServicesOn$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final pigeonVar_channel = BasicMessageChannel<Object?>(pigeonVar_channelName, pigeonChannelCodec, binaryMessenger: pigeonVar_binaryMessenger);
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: false);
     return pigeonVar_replyValue! as bool;
   }
 
   /// Android: opens the system Location settings. iOS: nothing.
   Future<void> openLocationSettings() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.atrium.PermissionHostApi.openLocationSettings$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final pigeonVar_channel = BasicMessageChannel<Object?>(pigeonVar_channelName, pigeonChannelCodec, binaryMessenger: pigeonVar_binaryMessenger);
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
   /// Android: false while battery optimisation may hold back background sync (the app is not on the unrestricted
   /// list). iOS: false when Background App Refresh is off for Atrium.
   Future<bool> backgroundAllowed() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.atrium.PermissionHostApi.backgroundAllowed$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final pigeonVar_channel = BasicMessageChannel<Object?>(pigeonVar_channelName, pigeonChannelCodec, binaryMessenger: pigeonVar_binaryMessenger);
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: false);
     return pigeonVar_replyValue! as bool;
   }
 
@@ -810,19 +632,96 @@ class PermissionHostApi {
   /// Settings.
   Future<void> openBackgroundSettings() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.atrium.PermissionHostApi.openBackgroundSettings$pigeonVar_messageChannelSuffix';
-    final pigeonVar_channel = BasicMessageChannel<Object?>(
-      pigeonVar_channelName,
-      pigeonChannelCodec,
-      binaryMessenger: pigeonVar_binaryMessenger,
-    );
+    final pigeonVar_channel = BasicMessageChannel<Object?>(pigeonVar_channelName, pigeonChannelCodec, binaryMessenger: pigeonVar_binaryMessenger);
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+}
+
+/// Speech to text by the phone itself, with nothing sent to a server: a phone that can't do it offline says so.
+class SpeechHostApi {
+  /// Constructor for [SpeechHostApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  SpeechHostApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  /// Starts listening on the phone's microphone; words arrive through [SpeechFlutterApi.onWords]. Returns null when
+  /// listening, else why not: `denied` (microphone or speech permission) or `unavailable` (no offline recogniser).
+  Future<String?> listen() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.atrium.SpeechHostApi.listen$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(pigeonVar_channelName, pigeonChannelCodec, binaryMessenger: pigeonVar_binaryMessenger);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+    return pigeonVar_replyValue as String?;
+  }
+
+  /// Stops listening; the last words arrive with `done`.
+  Future<void> stop() async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.atrium.SpeechHostApi.stop$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(pigeonVar_channelName, pigeonChannelCodec, binaryMessenger: pigeonVar_binaryMessenger);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
+  }
+
+  /// What the phone's recogniser hears in a 16-bit mono WAV file (Android 13+, iOS). Empty when it hears no words;
+  /// throws `unavailable` or `denied`.
+  Future<String> recognizeFile(String path) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.atrium.SpeechHostApi.recognizeFile$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(pigeonVar_channelName, pigeonChannelCodec, binaryMessenger: pigeonVar_binaryMessenger);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[path]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: false);
+    return pigeonVar_replyValue! as String;
+  }
+}
+
+abstract class SpeechFlutterApi {
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  /// Everything heard since [SpeechHostApi.listen]; [done] with the last.
+  void onWords(String words, bool done);
+
+  static void setUp(SpeechFlutterApi? api, {BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''}) {
+    messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+    {
+      final pigeonVar_channel = BasicMessageChannel<Object?>(
+        'dev.flutter.pigeon.atrium.SpeechFlutterApi.onWords$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
+      if (api == null) {
+        pigeonVar_channel.setMessageHandler(null);
+      } else {
+        pigeonVar_channel.setMessageHandler((Object? message) async {
+          final List<Object?> args = message! as List<Object?>;
+          final String arg_words = args[0]! as String;
+          final bool arg_done = args[1]! as bool;
+          try {
+            api.onWords(arg_words, arg_done);
+            return wrapResponse(empty: true);
+          } on PlatformException catch (e) {
+            return wrapResponse(error: e);
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
+          }
+        });
+      }
+    }
   }
 }

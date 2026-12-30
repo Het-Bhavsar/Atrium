@@ -10,7 +10,6 @@ import 'package:atrium/core/config.dart';
 import 'package:atrium/core/routes/app_router.dart';
 import 'package:atrium/core/theme/tokens.dart';
 import 'package:atrium/core/widgets/components.dart';
-import 'package:atrium/core/widgets/graphics.dart';
 import 'package:atrium/core/widgets/scaffolds.dart';
 import 'package:atrium/features/device/data/demo_firmware.dart';
 import 'package:atrium/features/device/data/firmware_update_provider.dart';
@@ -143,7 +142,7 @@ class _DeviceViewState extends ConsumerState<DeviceView> {
 
     if (!d.connected) {
       children.addAll([
-        const CutCard(image: 'pod', semanticLabel: 'The pod', dim: true),
+        const PodStage(image: 'pod', semanticLabel: 'The pod', dim: true),
         const SizedBox(height: Space.m),
         AtriumCard(
           padding: const EdgeInsets.fromLTRB(Space.xl, 22, Space.xl, Space.xl),
@@ -194,7 +193,7 @@ class _DeviceViewState extends ConsumerState<DeviceView> {
       ]);
     } else {
       children.add(
-        CutCard(
+        PodStage(
           image: d.onPlinth ? 'pod-plinth' : 'pod',
           semanticLabel: d.onPlinth ? 'The pod on its Plinth' : 'The pod',
           caption: Column(
@@ -240,38 +239,44 @@ class _DeviceViewState extends ConsumerState<DeviceView> {
     if (d.connected) {
       final padLine = d.onPlinth ? 'Off while charging' : 'Worn ${s.padHours} h of 48 · ${s.padsLeft} left on the card';
       children.addAll([
-        IntrinsicHeight(
-          child: Row(
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: _BatteryCard(
-                  name: 'Pod',
-                  value: '${d.batteryPercent}',
-                  unit: '%',
-                  bolt: d.charging,
-                  fraction: d.batteryPercent / 100,
-                  barColor: d.batteryPercent <= 20 ? t.red : t.green,
-                  note: life,
-                ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  CountUp(d.batteryPercent, style: AtriumType.serifAt(96, weight: 300, color: t.ink, height: 0.9)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text('% ${d.charging ? 'and charging' : 'charged'}\n$life', style: AtriumType.secondary(t.ink2).copyWith(fontSize: 15)),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: Space.m),
-              Expanded(
-                child: _BatteryCard(
-                  name: 'Skin pad',
-                  value: d.onPlinth ? 'Off' : '${math.max(0, 48 - s.padHours)}',
-                  unit: d.onPlinth ? '' : 'h left',
-                  fraction: d.onPlinth ? 0 : math.min(1, s.padHours / 48),
-                  barColor: t.ink3,
-                  note: padLine,
-                  onTap: () => context.pushDetail('/pad'),
-                ),
-              ),
+              const SizedBox(height: Space.m),
+              Meter(d.batteryPercent / 100, color: d.batteryPercent <= 20 ? t.red : t.green, height: 8),
             ],
           ),
         ),
-        const SectionHeader('Measurement mode'),
-        AtriumCard(
+        const SizedBox(height: Space.l),
+        ListGroup(
+          children: [
+            ListRow(
+              title: 'Skin pad',
+              subtitle: padLine,
+              value: d.onPlinth ? 'Off' : '${math.max(0, 48 - s.padHours)} h left',
+              chevron: true,
+              onTap: () => context.pushDetail('/pad'),
+            ),
+          ],
+        ),
+        const SectionHeader('How closely it measures'),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -289,7 +294,7 @@ class _DeviceViewState extends ConsumerState<DeviceView> {
             ],
           ),
         ),
-        const SectionHeader('Pod'),
+        const SectionHeader('Right now'),
         ListGroup(
           children: [
             ListRow(
@@ -352,58 +357,20 @@ class _DeviceViewState extends ConsumerState<DeviceView> {
       ]);
     }
 
-    return PlainPage(title: 'Device', children: children);
-  }
-}
-
-/// Battery or pad card: label, big number, meter, note.
-class _BatteryCard extends StatelessWidget {
-  const _BatteryCard({
-    required this.name,
-    required this.value,
-    required this.unit,
-    required this.fraction,
-    required this.barColor,
-    required this.note,
-    this.bolt = false,
-    this.onTap,
-  });
-  final String name;
-  final String value;
-  final String unit;
-  final double fraction;
-  final Color barColor;
-  final String note;
-  final bool bolt;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AtriumColors.of(context);
-    return AtriumCard(
-      onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(name, style: AtriumType.secondary(t.ink2)),
-          const SizedBox(height: Space.s),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Flexible(child: BigValue(value, unit)),
-              if (bolt)
-                Padding(
-                  padding: const EdgeInsets.only(left: 4, bottom: 4),
-                  child: AIcon('bolt', size: 20, color: t.green, stroke: 2),
-                ),
-            ],
+    return PlainPage(
+      title: 'Pod',
+      trailing: Semantics(
+        button: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => context.push('/settings'),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 4, 7),
+            child: Text('Settings', style: AtriumType.body(t.ink)),
           ),
-          const SizedBox(height: Space.s),
-          Meter(fraction, color: barColor, height: 8),
-          const SizedBox(height: Space.s),
-          Text(note, style: AtriumType.secondary(t.ink2)),
-        ],
+        ),
       ),
+      children: children,
     );
   }
 }

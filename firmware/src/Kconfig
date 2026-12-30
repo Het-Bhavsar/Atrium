@@ -21,6 +21,13 @@ module = ATRIUM
 module-str = atrium
 source "subsys/logging/Kconfig.template.log_config"
 
+config ATRIUM_TAPS_BENCH
+	bool "Watch for taps without a phone (bench and simulation only)"
+	help
+	  The pod normally watches for taps only while worn, awake and connected with the Taps
+	  setting on. With this it watches in every everyday mode from the first second, so the
+	  tap path can be tried without a phone. Never in a release build.
+
 endmenu
 
 source "Kconfig.zephyr"

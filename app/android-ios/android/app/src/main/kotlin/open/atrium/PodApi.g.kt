@@ -742,6 +742,45 @@ interface FilesHostApi {
   }
 }
 /**
+ * Keeps the screen on while something runs by the clock (a workout, a labelled clip): the app hears the pod's live
+ * signals only while it is in front.
+ *
+ * Generated interface from Pigeon that represents a handler of messages from Flutter.
+ */
+interface ScreenHostApi {
+  fun keepOn(on: Boolean)
+
+  companion object {
+    /** The codec used by ScreenHostApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      PodApiPigeonCodec()
+    }
+    /** Sets up an instance of `ScreenHostApi` to handle messages through the `binaryMessenger`. */
+    @JvmOverloads
+    fun setUp(binaryMessenger: BinaryMessenger, api: ScreenHostApi?, messageChannelSuffix: String = "") {
+      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.atrium.ScreenHostApi.keepOn$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val onArg = args[0] as Boolean
+            val wrapped: List<Any?> = try {
+              api.keepOn(onArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              PodApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+    }
+  }
+}
+/**
  * System permissions the pod link needs, asked at the onboarding step that explains them.
  * iOS: CoreBluetooth and UserNotifications ask natively. Android: Bluetooth and notifications are asked from Dart
  * (permission_handler), so those calls just return true; location services (needed for BLE scans before
@@ -890,6 +929,118 @@ interface PermissionHostApi {
         } else {
           channel.setMessageHandler(null)
         }
+      }
+    }
+  }
+}
+/**
+ * Speech to text by the phone itself, with nothing sent to a server: a phone that can't do it offline says so.
+ *
+ * Generated interface from Pigeon that represents a handler of messages from Flutter.
+ */
+interface SpeechHostApi {
+  /**
+   * Starts listening on the phone's microphone; words arrive through [SpeechFlutterApi.onWords]. Returns null when
+   * listening, else why not: `denied` (microphone or speech permission) or `unavailable` (no offline recogniser).
+   */
+  suspend fun listen(): String?
+  /** Stops listening; the last words arrive with `done`. */
+  fun stop()
+  /**
+   * What the phone's recogniser hears in a 16-bit mono WAV file (Android 13+, iOS). Empty when it hears no words;
+   * throws `unavailable` or `denied`.
+   */
+  suspend fun recognizeFile(path: String): String
+
+  companion object {
+    /** The codec used by SpeechHostApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      PodApiPigeonCodec()
+    }
+    /** Sets up an instance of `SpeechHostApi` to handle messages through the `binaryMessenger`. */
+    @JvmOverloads
+    fun setUp(binaryMessenger: BinaryMessenger, api: SpeechHostApi?, messageChannelSuffix: String = "") {
+      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.atrium.SpeechHostApi.listen$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.listen())
+              } catch (exception: Throwable) {
+                PodApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.atrium.SpeechHostApi.stop$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.stop()
+              listOf(null)
+            } catch (exception: Throwable) {
+              PodApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.atrium.SpeechHostApi.recognizeFile$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val pathArg = args[0] as String
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.recognizeFile(pathArg))
+              } catch (exception: Throwable) {
+                PodApiPigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+    }
+  }
+}
+/** Generated class from Pigeon that represents Flutter messages that can be called from Kotlin. */
+class SpeechFlutterApi(private val binaryMessenger: BinaryMessenger, private val messageChannelSuffix: String = "") {
+  companion object {
+    /** The codec used by SpeechFlutterApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      PodApiPigeonCodec()
+    }
+  }
+  /** Everything heard since [SpeechHostApi.listen]; [done] with the last. */
+  suspend fun onWords(wordsArg: String, doneArg: Boolean)
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.atrium.SpeechFlutterApi.onWords$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(listOf(wordsArg, doneArg)) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else {
+            continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(PodApiPigeonUtils.createConnectionError(channelName))
+        } 
       }
     }
   }

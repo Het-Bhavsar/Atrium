@@ -6,6 +6,7 @@ import 'package:atrium/core/theme/tokens.dart';
 import 'package:atrium/core/util/format.dart';
 import 'package:atrium/core/widgets/components.dart';
 import 'package:atrium/core/widgets/graphics.dart';
+import 'package:atrium/core/widgets/light.dart';
 import 'package:atrium/core/widgets/scaffolds.dart';
 import 'package:atrium/features/insights/data/metrics_provider.dart';
 import 'package:atrium/features/insights/domain/metrics.dart';
@@ -27,8 +28,9 @@ class TemperatureView extends ConsumerWidget {
     final range = s.ranges['temp'] ?? Range.month;
     final r = d.series(Metric.temp, range);
     return CoverPage(
-      image: 'temp',
-      title: 'Skin temp',
+      light: Light.temperature,
+      levels: lightLevels(Light.temperature, d),
+      title: 'Skin temperature',
       subtitle: 'Last night vs usual',
       reading: CoverNumber(signed1(d.last.tempDelta), '°C'),
       story: story(
@@ -41,7 +43,7 @@ class TemperatureView extends ConsumerWidget {
       children: [
         RangeSwitch(selected: range, onChanged: (r) => ref.read(appStateProvider.notifier).setRange('temp', r)),
         const SectionHeader('Each night', trailing: 'Usual ±0.3 °C'),
-        AtriumCard(
+        ChartArea(
           child: AtriumChart(
             points: [for (final p in r.points) (p.value * 100).round() / 100],
             xLabels: r.xLabels,

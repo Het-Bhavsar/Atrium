@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:atrium/core/theme/tokens.dart';
 import 'package:atrium/core/widgets/components.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 /// Product cutout on a soft card (the prototype's `.cut-card`), with an optional caption.
 class CutCard extends StatelessWidget {
@@ -45,7 +46,7 @@ class CutCard extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(Radii.card),
         border: Border.all(color: t.hair, width: 0.5),
-        gradient: RadialGradient(center: const Alignment(0, -0.6), radius: 1.2, colors: [t.cardSolid, t.card]),
+        color: t.card,
       ),
       child: Column(
         children: [
@@ -62,6 +63,126 @@ class CutCard extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+}
+
+/// The pod floating over the page: it turns slowly by itself and follows a finger.
+class PodStage extends StatefulWidget {
+  const PodStage({
+    required this.image,
+    required this.semanticLabel,
+    this.caption,
+    this.dim = false,
+    this.shadow = true,
+    this.height = 300,
+    this.width = 280,
+    super.key,
+  });
+  final String image;
+  final String semanticLabel;
+  final Widget? caption;
+
+  /// Grey and still, for a pod that isn't connected.
+  final bool dim;
+
+  /// Off where there is no ground under it.
+  final bool shadow;
+  final double height;
+  final double width;
+
+  @override
+  State<PodStage> createState() => _PodStageState();
+}
+
+class _PodStageState extends State<PodStage> with SingleTickerProviderStateMixin {
+  final ValueNotifier<({double x, double y, double lift})> _pose = ValueNotifier((x: 0, y: 0, lift: 0));
+  Ticker? _ticker;
+  Offset? _held;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (Motion.reduced(context) || widget.dim) {
+      _ticker?.dispose();
+      _ticker = null;
+    } else if (_ticker == null) {
+      _ticker = createTicker(_tick);
+      _ticker!.start();
+    }
+  }
+
+  void _tick(Duration e) {
+    final s = e.inMicroseconds / 1e6;
+    final h = _held;
+    final tx = h == null ? math.sin(s / 2.3) * 0.16 : (h.dx * 0.006).clamp(-0.8, 0.8);
+    final ty = h == null ? math.cos(s / 3.1) * 0.09 : (-h.dy * 0.005).clamp(-0.6, 0.6);
+    final p = _pose.value;
+    _pose.value = (x: p.x + (tx - p.x) * 0.09, y: p.y + (ty - p.y) * 0.09, lift: math.sin(s / 1.7) * 5);
+  }
+
+  @override
+  void dispose() {
+    _ticker?.dispose();
+    _pose.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    Widget img = Image.asset('assets/img/${widget.image}.png', width: widget.width, fit: BoxFit.contain, semanticLabel: widget.semanticLabel);
+    if (widget.dim) {
+      img = Opacity(
+        opacity: 0.45,
+        child: ColorFiltered(colorFilter: const ColorFilter.matrix(CutCard._greyscale), child: img),
+      );
+    }
+    return Column(
+      children: [
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onHorizontalDragStart: (_) => _held = Offset.zero,
+          onHorizontalDragUpdate: (d) => _held = (_held ?? Offset.zero) + d.delta,
+          onHorizontalDragEnd: (_) => _held = null,
+          onHorizontalDragCancel: () => _held = null,
+          child: SizedBox(
+            height: widget.height,
+            width: double.infinity,
+            child: ValueListenableBuilder(
+              valueListenable: _pose,
+              child: img,
+              builder: (context, p, child) => Stack(
+                alignment: Alignment.center,
+                children: [
+                  // Its shadow on the page: smaller and softer as it rises.
+                  if (widget.shadow)
+                    Positioned(
+                      bottom: 22,
+                      child: Container(
+                        width: widget.width * (0.62 - p.lift * 0.006),
+                        height: 16,
+                        decoration: BoxDecoration(
+                          borderRadius: const BorderRadius.all(Radius.elliptical(120, 10)),
+                          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.2 - p.lift * 0.006), blurRadius: 26, spreadRadius: -2)],
+                        ),
+                      ),
+                    ),
+                  Transform(
+                    alignment: Alignment.center,
+                    transform: Matrix4.identity()
+                      ..setEntry(3, 2, 0.0011)
+                      ..translateByDouble(0, -p.lift, 0, 1)
+                      ..rotateY(p.x)
+                      ..rotateX(p.y),
+                    child: child,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (widget.caption != null) Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, Space.xxl), child: widget.caption),
+      ],
     );
   }
 }
@@ -119,7 +240,7 @@ class ListFoot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(Space.l, 9, Space.l, 0),
+    padding: const EdgeInsets.fromLTRB(4, 11, 4, 0),
     child: Text(text, style: AtriumType.secondary(AtriumColors.of(context).ink2).copyWith(fontSize: 13.5, height: 1.45)),
   );
 }

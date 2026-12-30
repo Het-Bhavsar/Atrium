@@ -78,6 +78,11 @@ struct mode_cfg {
 /* The docked-and-full idle mode must stay at or below 0.07 mA (design target). */
 #define DOCKED_IDLE_LIMIT_UA 70
 
+/* What watching for taps adds in a worn mode: the accelerometer at 240 Hz (49 uA) in place of
+ * 15 Hz (6.8 uA), low-power mode 1, ST AN5845 Rev 2 Table 10 at 1.8 V; the rail is an LDO, so the
+ * cell sees the same [VERIFY on the bench, O-54]. */
+#define TAP_EXTRA_UA 42
+
 /* Green stays on the 31 mA range, the only one green can reach from the cell (headroom.h). */
 #define GREEN_MAX_MA 30
 

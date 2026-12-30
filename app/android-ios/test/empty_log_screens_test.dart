@@ -21,6 +21,7 @@ void main() {
   const paths = [
     '/today',
     '/trends',
+    '/agents',
     '/device',
     '/settings',
     '/today/recovery',
@@ -28,6 +29,8 @@ void main() {
     '/today/sleep',
     '/today/effort',
     '/today/temperature',
+    '/today/day',
+    '/today/workout',
     '/device/pad',
     '/device/firmware',
   ];

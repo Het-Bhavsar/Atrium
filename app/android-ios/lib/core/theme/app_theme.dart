@@ -4,6 +4,7 @@
 import 'package:atrium/core/theme/tokens.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 ThemeData buildTheme(Brightness b) {
   final c = b == Brightness.light ? AtriumColors.light : AtriumColors.dark;
@@ -24,3 +25,22 @@ ThemeData buildTheme(Brightness b) {
     ),
   );
 }
+
+/// White clock and battery, for dark pages. The bars themselves are clear, so the page runs under them: without the
+/// colours Android draws a grey strip at the top and a black one at the bottom.
+final SystemUiOverlayStyle kLightBars = SystemUiOverlayStyle.light.copyWith(
+  statusBarColor: Colors.transparent,
+  systemNavigationBarColor: Colors.transparent,
+  systemNavigationBarContrastEnforced: false,
+  systemStatusBarContrastEnforced: false,
+  systemNavigationBarIconBrightness: Brightness.light,
+);
+
+/// Dark clock and battery, for white pages.
+final SystemUiOverlayStyle kDarkBars = SystemUiOverlayStyle.dark.copyWith(
+  statusBarColor: Colors.transparent,
+  systemNavigationBarColor: Colors.transparent,
+  systemNavigationBarContrastEnforced: false,
+  systemStatusBarContrastEnforced: false,
+  systemNavigationBarIconBrightness: Brightness.dark,
+);

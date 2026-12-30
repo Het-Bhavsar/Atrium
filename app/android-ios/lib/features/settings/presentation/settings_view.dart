@@ -13,11 +13,16 @@ import 'package:atrium/core/theme/tokens.dart';
 import 'package:atrium/core/widgets/components.dart';
 import 'package:atrium/core/widgets/graphics.dart';
 import 'package:atrium/core/widgets/scaffolds.dart';
+import 'package:atrium/features/agents/data/agents_provider.dart';
+import 'package:atrium/features/day/data/day_store.dart';
+import 'package:atrium/features/day/data/reminder_scheduler.dart';
 import 'package:atrium/features/device/presentation/device_sheets.dart';
 import 'package:atrium/features/device/presentation/device_widgets.dart';
 import 'package:atrium/features/insights/data/metrics_provider.dart';
 import 'package:atrium/features/onboarding/presentation/onboarding_widgets.dart';
 import 'package:atrium/features/pod/data/epoch_store.dart';
+import 'package:atrium/features/pod/data/pod_session.dart';
+import 'package:atrium/features/pod/data/pod_taps.dart';
 import 'package:atrium/features/pod/domain/pod.dart';
 import 'package:atrium/features/profile/data/profile_store.dart';
 import 'package:atrium/features/research/data/raw_recorder.dart';
@@ -55,6 +60,7 @@ class SettingsView extends ConsumerWidget {
     final n = ref.read(appStateProvider.notifier);
     final raw = ref.watch(rawRecorderProvider);
     final usage = ref.watch(storageUsageProvider);
+    final podTooOld = kRealData && ref.watch(podSessionProvider.select((p) => p.connected && p.tapsSupported == false));
 
     Widget sw(String key) => AtriumSwitch(value: s.toggles[key] ?? false, onChanged: (_) => n.toggle(key), label: key);
     final chev = Padding(
@@ -70,6 +76,7 @@ class SettingsView extends ConsumerWidget {
 
     return PlainPage(
       title: 'Settings',
+      back: 'Pod',
       children: [
         ListGroup(
           children: [
@@ -114,6 +121,7 @@ class SettingsView extends ConsumerWidget {
             ListRow(icon: 'pad', title: 'Pad reminders', subtitle: 'Every 2 days and at every charge', trailing: sw('pad')),
           ],
         ),
+        const ListFoot('Your phone shows these. Set your own from Today, for example \u201cremind me to stretch at 5\u201d.'),
         const SectionHeader('Measurement'),
         ListGroup(
           children: [
@@ -126,8 +134,26 @@ class SettingsView extends ConsumerWidget {
               chevron: true,
               onTap: () => context.push('/fit'),
             ),
+            ListRow(
+              icon: 'tap',
+              title: 'Taps on the pod',
+              subtitle: podTooOld ? 'Needs pod software 0.2 or later' : 'Twice to tell Atrium, three times to start a workout',
+              trailing: AtriumSwitch(
+                value: s.toggles[tapsKey] ?? false,
+                label: 'Taps on the pod',
+                onChanged: (on) {
+                  n.toggle(tapsKey);
+                  // With Atrium behind another app, a tap shows a notification.
+                  if (on) unawaited(ref.read(reminderSchedulerProvider)?.allow());
+                },
+              ),
+            ),
             ListRow(icon: 'pad', title: 'Skin pad', subtitle: '${s.padsLeft} left on the card', chevron: true, onTap: () => context.pushDetail('/pad')),
           ],
+        ),
+        const ListFoot(
+          'Watching for taps shortens a charge by an estimated 10 to 25%. It works while you wear the pod awake, near your phone. '
+          'New, and not yet tried on enough people.',
         ),
         const SectionHeader('Data'),
         ListGroup(
@@ -274,14 +300,21 @@ class SettingsView extends ConsumerWidget {
         rows = null;
       }
     }
-    final plan = ExportPlan(days: days, records: rows == null ? 0 : rows.length ~/ EpochStore.rowSize, recordRows: rows);
+    final log = ref.read(dayLogProvider);
+    final plan = ExportPlan(
+      days: days,
+      records: rows == null ? 0 : rows.length ~/ EpochStore.rowSize,
+      recordRows: rows,
+      entries: log.entries,
+      workouts: log.workouts,
+    );
     final include = ValueNotifier<bool>(plan.hasRecords);
     if (!context.mounted) return;
     await showAtriumSheet<void>(
       context,
       title: 'Export your data',
       paragraphs: [
-        if (plan.isEmpty) const NothingToExport().toString() else "Your daily summaries and the pod's 30-second records as CSV, from what is stored on this phone. You choose where they go; the columns are listed in the app's README.",
+        if (plan.isEmpty) const NothingToExport().toString() else "Your daily summaries, what you logged, your workouts and the pod's 30-second records as CSV, from what is stored on this phone. You choose where they go; the columns are listed in the app's README.",
       ],
       content: ListGroup(
         children: [
@@ -339,7 +372,9 @@ class SettingsView extends ConsumerWidget {
   static Future<void> _showDelete(BuildContext context, WidgetRef ref) => showAtriumSheet<void>(
     context,
     title: 'Delete all data?',
-    paragraphs: const ["This removes every reading and every raw recording from this phone. It can't be undone. Export first if you want a copy."],
+    paragraphs: const [
+      "This removes every reading, everything you logged, your reminders and workouts, and every raw recording from this phone. It can't be undone. Export first if you want a copy.",
+    ],
     actions: (sheet) => [
       DangerButton(
         'Delete',
@@ -377,7 +412,11 @@ class SettingsView extends ConsumerWidget {
     await showAtriumSheet<void>(
       context,
       title: 'On this phone',
-      paragraphs: ['Atrium uses ${formatBytes(u.total)} here. Nothing is stored anywhere else.'],
+      paragraphs: [
+        ref.read(agentsProvider).links.isEmpty || !kRealData
+            ? 'Atrium uses ${formatBytes(u.total)} here. Nothing is stored anywhere else.'
+            : 'Atrium uses ${formatBytes(u.total)} here. The parts of today you share with agents are also online, until you disconnect them.',
+      ],
       content: ListGroup(
         children: [
           ListRow(title: '30-second readings', value: formatBytes(u.readings)),

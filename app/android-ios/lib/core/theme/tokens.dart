@@ -62,7 +62,10 @@ class AtriumColors extends ThemeExtension<AtriumColors> {
   Color get sleep => ir;
   Color get effort => red;
 
-  /// Text and marks on photographs, in both themes.
+  /// The pod's own matte graphite, in both themes: the ground a reading's light is drawn on. Flat, no picture.
+  static const Color graphite = Color(0xFF1A1A1D);
+
+  /// Text and marks on [graphite], in both themes.
   static const Color onPhoto = Color(0xFFFFFFFF); // white, not cream (owner rule)
 
   static const AtriumColors light = AtriumColors(
@@ -92,12 +95,12 @@ class AtriumColors extends ThemeExtension<AtriumColors> {
     bg: Color(0xFF0B0B0C),
     card: Color(0x0EFFFFFF),
     cardSolid: Color(0xFF18181A),
-    ink: Color(0xFFF3EFE8),
-    ink2: Color(0xA3F3EFE8),
-    ink3: Color(0x6BF3EFE8),
+    ink: Color(0xFFF5F5F7),
+    ink2: Color(0xA3F5F5F7),
+    ink3: Color(0x6BF5F5F7),
     hair: Color(0x1AFFFFFF),
     track: Color(0x17FFFFFF),
-    button: Color(0xFFF3EFE8),
+    button: Color(0xFFF5F5F7),
     buttonInk: Color(0xFF121212),
     accent: Color(0xFFA9C8FF),
     green: Color(0xFF5FE39A),
@@ -166,6 +169,9 @@ abstract final class Radii {
 
 abstract final class Motion {
   static const Curve ease = Cubic(0.2, 0.8, 0.2, 1);
+
+  /// Overshoots a little and settles, for things let go of.
+  static const Curve spring = Cubic(0.3, 1.35, 0.5, 1);
   static const Duration tap = Duration(milliseconds: 200);
   static const Duration meter = Duration(milliseconds: 600);
   static const Duration gauge = Duration(milliseconds: 1100);

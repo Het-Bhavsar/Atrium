@@ -24,7 +24,13 @@ class McumgrTransport implements DfuTransport {
   static const stallTimeout = Duration(seconds: 60);
 
   @override
-  Future<void> upload(String deviceId, Uint8List image, Uint8List hash, {required void Function(int sent, int total) onProgress, void Function()? onReset}) async {
+  Future<void> upload(
+    String deviceId,
+    Uint8List image,
+    Uint8List hash, {
+    required void Function(int sent, int total) onProgress,
+    void Function()? onReset,
+  }) async {
     _cancelled = false;
     final m = await mcu.FirmwareUpdateManagerFactory().getUpdateManager(deviceId);
     _manager = m;

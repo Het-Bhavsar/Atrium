@@ -50,6 +50,7 @@ target_sources(app PRIVATE
   vibcap.c
   dfu_health.c
   stall.c
+  tap.c
   prefs.c
   power/charge_policy.c
   power/cutoff.c

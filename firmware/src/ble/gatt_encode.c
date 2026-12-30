@@ -152,3 +152,15 @@ uint16_t gatt_motion_rate(uint32_t rate_mhz)
 
 	return (uint16_t)(0x8000U | (c > 0x7FFFU ? 0x7FFFU : c));
 }
+
+void gatt_encode_tap(uint16_t seq, uint8_t taps, uint32_t time, uint8_t out[GATT_TAP_LEN])
+{
+	out[0] = (uint8_t)seq;
+	out[1] = (uint8_t)(seq >> 8);
+	out[2] = taps;
+	out[3] = 0;
+	out[4] = (uint8_t)time;
+	out[5] = (uint8_t)(time >> 8);
+	out[6] = (uint8_t)(time >> 16);
+	out[7] = (uint8_t)(time >> 24);
+}

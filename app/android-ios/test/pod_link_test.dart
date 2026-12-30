@@ -2,13 +2,71 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import 'package:atrium/features/pod/data/log_record.dart';
+import 'package:atrium/features/pod/data/pod_api.g.dart';
 import 'package:atrium/features/pod/data/pod_link.dart';
+import 'package:atrium/features/pod/data/pod_session.dart';
+import 'package:atrium/features/pod/data/pod_taps.dart';
 import 'package:atrium/features/pod/domain/pod.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+/// The phone's Bluetooth side, keeping what it was told.
+class _Phone extends PodHostApi {
+  final did = <String>[];
+  bool old = false;
+  @override
+  Future<void> write(int characteristic, Uint8List value, bool withResponse) async {
+    if (old && characteristic == Gatt.taps) throw PlatformException(code: 'not_found');
+    did.add('write ${characteristic.toRadixString(16)} $value');
+  }
+
+  @override
+  Future<void> setNotify(int characteristic, bool enabled) async => did.add('${enabled ? 'on' : 'off'} ${characteristic.toRadixString(16)}');
+}
 
 /// Log sync cursor rules and Fit Quality values, as the pod firmware defines them (ble_gatt.md rev 11).
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('a labelled clip listens first, then asks for the vibration mode, and stops listening at the end', () async {
+    final phone = _Phone();
+    final link = PodLink(host: phone);
+    final got = <int>[];
+    link.vibration().listen((p) => got.add(p.length));
+    await link.startVibration();
+    link
+      ..onNotify(0x0207, Uint8List(16))
+      ..onNotify(0x0204, Uint8List(80));
+    await pumpEventQueue();
+    await link.stopVibration();
+    expect(phone.did, ['on 207', 'write 601 [10]', 'off 207']);
+    expect(got, [16]);
+  });
+
+  test('taps: the setting is written, gestures arrive, and old pod software says no', () async {
+    final phone = _Phone();
+    final link = PodLink(host: phone);
+    final seen = <PodTap>[];
+    link.tapGestures().listen(seen.add);
+    await link.setTaps(on: true);
+    link
+      ..onNotify(0x0402, Uint8List.fromList([1, 0, 2, 0, 0, 0, 0, 0]))
+      ..onNotify(0x0402, Uint8List(3));
+    await pumpEventQueue();
+    expect(phone.did, ['on 402', 'write 606 [1]']);
+    expect(seen.single.count, 2);
+    phone.old = true;
+    await expectLater(link.setTaps(on: true), throwsA(isA<PlatformException>()));
+  });
+
+  test('a reconnect that comes after the link was closed does nothing', () async {
+    final c = ProviderContainer();
+    final session = c.read(podSessionProvider.notifier);
+    c.dispose();
+    expect(await session.reconnect(), isFalse, reason: 'it used to read the closed state and throw');
+  });
+
   test('sync starts at the cursor only while it is inside the ring', () {
     expect(PodLink.syncFrom(cursor: 12, oldest: 10, head: 20), 12);
     expect(PodLink.syncFrom(cursor: 20, oldest: 10, head: 20), 20);

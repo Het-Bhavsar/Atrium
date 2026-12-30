@@ -18,7 +18,10 @@ class SampleData extends MetricsSource {
   @override
   List<double> get zoneMinutes => const [182, 64, 31, 14, 4];
   @override
-  List<Workout> get workouts => const [Workout(kind: 'Run', startMinute: 430, minutes: 38, avgBpm: 134), Workout(kind: 'Walk', startMinute: 780, minutes: 30, avgBpm: 96)];
+  List<Workout> get workouts => const [
+    Workout(kind: 'Run', startMinute: 430, minutes: 38, avgBpm: 134),
+    Workout(kind: 'Walk', startMinute: 780, minutes: 30, avgBpm: 96),
+  ];
   @override
   (int, int)? get lowestHr => (49, 160);
   @override

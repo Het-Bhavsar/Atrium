@@ -8,6 +8,10 @@ import 'package:atrium/core/config.dart';
 import 'package:atrium/core/routes/app_router.dart';
 import 'package:atrium/core/storage/local_store.dart';
 import 'package:atrium/core/theme/app_theme.dart';
+import 'package:atrium/features/day/data/day_store.dart';
+import 'package:atrium/features/day/data/reminder_scheduler.dart';
+import 'package:atrium/features/day/data/speech_input.dart';
+import 'package:atrium/features/day/presentation/day_widgets.dart';
 import 'package:atrium/features/device/presentation/device_sheets.dart';
 import 'package:atrium/features/insights/data/device_tier.dart';
 import 'package:atrium/features/insights/data/metrics_provider.dart';
@@ -16,9 +20,11 @@ import 'package:atrium/features/insights/domain/model_plan.dart';
 import 'package:atrium/features/insights/domain/sleep_model.dart';
 import 'package:atrium/features/pod/data/pod_api.g.dart';
 import 'package:atrium/features/pod/data/pod_session.dart';
+import 'package:atrium/features/pod/data/pod_taps.dart';
 import 'package:atrium/features/pod/domain/pod.dart';
 import 'package:atrium/features/profile/data/profile_store.dart';
 import 'package:atrium/features/research/data/raw_recorder.dart';
+import 'package:atrium/features/workout/data/workout_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -28,13 +34,18 @@ import 'package:path_provider/path_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Android 14 and older: draw under the system bars, as newer versions always do.
+  unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   // Readings and the profile stay on this phone: keep the data folder out of device and cloud backups. Not awaited:
   // nothing on screen depends on it.
   unawaited(_keepOnDevice());
   // The sleep model's training data asks for attribution (ODC-By 1.0); it shows in Settings > Open source.
   LicenseRegistry.addLicense(
     () => Stream.value(
-      const LicenseEntryWithLineBreaks(['Sleep model training data'], 'The sleep and wake model (sleep_v1) was trained on the sleep-accel dataset 1.0.0, used under the Open Data Commons Attribution License (ODC-By) 1.0.'),
+      const LicenseEntryWithLineBreaks(
+        ['Sleep model training data'],
+        'The sleep and wake model (sleep_v1) was trained on the sleep-accel dataset 1.0.0, used under the Open Data Commons Attribution License (ODC-By) 1.0.',
+      ),
     ),
   );
   // Everything the first frame needs, read in parallel: the profile, and on real builds the sleep model (data: a
@@ -57,6 +68,8 @@ Future<void> main() async {
         startRouteProvider.overrideWithValue(onboarded && !const bool.hasEnvironment('ATRIUM_START') ? '/today' : kStartRoute),
         profileStoreProvider.overrideWithValue(store),
         savedProfileProvider.overrideWithValue(saved),
+        reminderSchedulerProvider.overrideWithValue(PhoneReminders()),
+        speechInputProvider.overrideWithValue(PhoneSpeech()),
         sleepModelsProvider.overrideWithValue(await modelsF),
         deviceTierProvider.overrideWithValue(await tierF),
         metricsCacheProvider.overrideWithValue(await cacheF),
@@ -113,6 +126,8 @@ class _AtriumAppState extends ConsumerState<AtriumApp> {
               labs: q['labs'] == '1',
             ),
           );
+      final tap = int.tryParse(q['tap'] ?? '');
+      if (tap != null) ref.read(podTapProvider.notifier).seen(PodTap(sequence: ++_debugTaps, count: tap, time: 0));
       final y = double.tryParse(q['y'] ?? '');
       if (y != null) {
         // Scroll every vertical list on screen to y (debug capture of long pages).
@@ -139,13 +154,58 @@ class _AtriumAppState extends ConsumerState<AtriumApp> {
     });
   }
 
+  int _debugTaps = 0;
+  StreamSubscription<String>? _opened;
+
+  /// Two taps on the pod: tell Atrium something. Three: start a workout. With the app closed or behind another, the
+  /// phone shows a notification that does it, since neither phone lets an app open itself.
+  void _onTap(PodTap t) {
+    final life = WidgetsBinding.instance.lifecycleState;
+    if (life == null || life == AppLifecycleState.resumed) {
+      _act(t.count == 3 ? 'workout' : 'tell');
+      return;
+    }
+    final phone = ref.read(reminderSchedulerProvider);
+    unawaited(
+      t.count == 3
+          ? phone?.showNow(title: 'Start a workout?', body: 'You tapped your pod three times.', payload: 'workout')
+          : phone?.showNow(title: 'Tell Atrium', body: 'You tapped your pod twice. Open to speak or type.', payload: 'tell'),
+    );
+  }
+
+  void _act(String what) {
+    // Not over the welcome pages.
+    final onTab = const {'today', 'trends', 'device', 'settings'}.contains(_router.state.uri.pathSegments.firstOrNull);
+    final ctx = _router.routerDelegate.navigatorKey.currentContext;
+    if (!onTab || ctx == null) return;
+    if (what == 'workout') {
+      ref.read(workoutProvider.notifier).start('Workout');
+      if (!_router.state.uri.path.endsWith('/workout')) ctx.pushDetail('/workout');
+    } else if (what == 'tell') {
+      unawaited(showTellSheet(ctx, ref, listen: true));
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_opened?.cancel());
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
+    ref.listenManual(podTapProvider, (_, t) {
+      if (t != null) _onTap(t);
+    });
+    // After a frame (it asks for one), so a notification that started the app finds its first page.
+    _opened = ref.read(reminderSchedulerProvider)?.opened.listen((p) => WidgetsBinding.instance.endOfFrame.then((_) => _act(p)));
     // Real builds: reconnect to the bonded pod and start syncing as soon as the app opens.
     if (kRealData) ref.read(podSessionProvider);
     // Raw signal recording, when it is on: records on every connect (demo: from a synthetic signal while open).
     ref.read(rawRecorderProvider);
+    // The day log schedules its reminders again on each launch (a new time zone, a phone restore).
+    ref.read(dayLogProvider);
   }
 
   @override
@@ -159,10 +219,8 @@ class _AtriumAppState extends ConsumerState<AtriumApp> {
       themeMode: mode,
       routerConfig: _router,
       // Status bar icons follow the theme; photo pages override this with a light style.
-      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: Theme.of(context).brightness == Brightness.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
-        child: child!,
-      ),
+      builder: (context, child) =>
+          AnnotatedRegion<SystemUiOverlayStyle>(value: Theme.of(context).brightness == Brightness.dark ? kLightBars : kDarkBars, child: child!),
     );
   }
 }

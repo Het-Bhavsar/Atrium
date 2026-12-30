@@ -23,6 +23,7 @@
 #include "pulse.h"
 #include "sensors.h"
 #include "prefs.h"
+#include "tap.h"
 
 LOG_MODULE_REGISTER(gatt_atrium, CONFIG_ATRIUM_LOG_LEVEL);
 
@@ -43,6 +44,7 @@ DECL(uuid_temp_svc, 0x0300);
 DECL(uuid_temp, 0x0301);
 DECL(uuid_act_svc, 0x0400);
 DECL(uuid_act, 0x0401);
+DECL(uuid_tap, 0x0402);
 DECL(uuid_log, 0x0500);
 DECL(uuid_log_info, 0x0501);
 DECL(uuid_log_ctrl, 0x0502);
@@ -54,6 +56,7 @@ DECL(uuid_time, 0x0602);
 DECL(uuid_sleep, 0x0603);
 DECL(uuid_logint, 0x0604);
 DECL(uuid_cmd, 0x0605);
+DECL(uuid_taps, 0x0606);
 
 #define R_ENC  BT_GATT_PERM_READ_ENCRYPT
 #define W_ENC  BT_GATT_PERM_WRITE_ENCRYPT
@@ -301,12 +304,35 @@ BT_GATT_SERVICE_DEFINE(temp_svc,
 	BT_GATT_CCC(NULL, CCC_P),
 );
 
+/* the last tap gesture; the count of gestures since boot tells a new one from an old one */
+static uint8_t tap_val[GATT_TAP_LEN];
+static uint16_t tap_seq;
+
+static ssize_t read_tap(struct bt_conn *c, const struct bt_gatt_attr *a, void *buf, uint16_t len,
+			uint16_t off)
+{
+	return bt_gatt_attr_read(c, a, buf, len, off, tap_val, sizeof(tap_val));
+}
+
 BT_GATT_SERVICE_DEFINE(act_svc,
 	BT_GATT_PRIMARY_SERVICE(&uuid_act_svc),
 	BT_GATT_CHARACTERISTIC(&uuid_act.uuid, BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY, R_ENC,
 			       read_act, NULL, NULL),
 	BT_GATT_CCC(NULL, CCC_P),
+	BT_GATT_CHARACTERISTIC(&uuid_tap.uuid, BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY, R_ENC,
+			       read_tap, NULL, NULL),
+	BT_GATT_CCC(NULL, CCC_P),
 );
+
+void gatt_atrium_tap(uint8_t taps)
+{
+	struct bt_conn *c = ble_conn();
+
+	gatt_encode_tap(++tap_seq, taps, app_time_now(), tap_val);
+	if (c) {
+		(void)bt_gatt_notify(c, &act_svc.attrs[5], tap_val, sizeof(tap_val));
+	}
+}
 
 /* ---- 7 Log download ---- */
 
@@ -531,6 +557,9 @@ static ssize_t read_setting(struct bt_conn *c, const struct bt_gatt_attr *a, voi
 	} else if (bt_uuid_cmp(a->uuid, &uuid_logint.uuid) == 0) {
 		sys_put_le16(LOG_EPOCH_S, v); /* fixed 30 s epoch */
 		n = 2;
+	} else if (bt_uuid_cmp(a->uuid, &uuid_taps.uuid) == 0) {
+		v[0] = s.taps;
+		n = 1;
 	}
 	return bt_gatt_attr_read(c, a, buf, len, off, v, n);
 }
@@ -581,6 +610,11 @@ static ssize_t write_setting(struct bt_conn *c, const struct bt_gatt_attr *a, co
 		if (gatt_decode_sleep_window(p, len, &s)) {
 			return BT_GATT_ERR(BT_ATT_ERR_VALUE_NOT_ALLOWED);
 		}
+	} else if (bt_uuid_cmp(a->uuid, &uuid_taps.uuid) == 0) {
+		if (len != 1 || tap_threshold(p[0]) < 0) {
+			return BT_GATT_ERR(BT_ATT_ERR_VALUE_NOT_ALLOWED);
+		}
+		s.taps = p[0];
 	}
 	(void)prefs_save(&s);
 	if (handlers && handlers->settings_changed) {
@@ -637,6 +671,8 @@ BT_GATT_SERVICE_DEFINE(set_svc,
 	BT_GATT_CHARACTERISTIC(&uuid_logint.uuid, BT_GATT_CHRC_READ, R_ENC, read_setting, NULL,
 			       NULL),
 	BT_GATT_CHARACTERISTIC(&uuid_cmd.uuid, BT_GATT_CHRC_WRITE, W_ENC, NULL, write_cmd, NULL),
+	BT_GATT_CHARACTERISTIC(&uuid_taps.uuid, RW, R_ENC | W_ENC, read_setting, write_setting,
+			       NULL),
 );
 
 /* ---- periodic notifications ---- */

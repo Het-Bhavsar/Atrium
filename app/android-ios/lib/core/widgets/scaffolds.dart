@@ -1,73 +1,65 @@
 // Copyright (c) 2026 Het Bhavsar
 // SPDX-License-Identifier: Apache-2.0
 
+import 'dart:math' as math;
 import 'dart:ui';
 
+import 'package:atrium/core/theme/app_theme.dart';
 import 'package:atrium/core/theme/tokens.dart';
 import 'package:atrium/core/widgets/components.dart';
-import 'package:atrium/core/widgets/graphics.dart';
+import 'package:atrium/core/widgets/light.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
-/// Detail page in the Today language: the page's own photo as a cover with the reading on it,
-/// then a sheet with one serif sentence and the charts (Recovery, Heart, Sleep, Effort, Skin temp).
-class CoverPage extends StatelessWidget {
+/// Detail page: the reading drawn as light on graphite, then a sheet with one serif sentence and
+/// the charts (Recovery, Heart, Sleep, Effort, Skin temperature, Why Atrium).
+class CoverPage extends StatefulWidget {
   const CoverPage({
-    required this.image,
     required this.title,
     required this.subtitle,
     required this.reading,
     required this.story,
     required this.children,
-    this.alignment = const Alignment(0, -0.4),
-    this.backLabel = 'Today',
+    this.light,
+    this.levels = const [],
     super.key,
   });
 
-  final String image;
+  final Light? light;
+  final List<double> levels;
   final String title;
   final String subtitle;
 
-  /// Gauge or number shown on the cover, right side.
+  /// Number or mark on the cover, right side.
   final Widget reading;
   final String story;
   final List<Widget> children;
-  final Alignment alignment;
-  final String backLabel;
 
   @override
-  Widget build(BuildContext context) => _CoverBody(page: this);
+  State<CoverPage> createState() => _CoverPageState();
 }
 
-class _CoverBody extends StatefulWidget {
-  const _CoverBody({required this.page});
-  final CoverPage page;
-
-  @override
-  State<_CoverBody> createState() => _CoverBodyState();
-}
-
-class _CoverBodyState extends State<_CoverBody> {
-  static const double _cover = 470;
-  bool _pastPhoto = false;
+class _CoverPageState extends State<CoverPage> {
+  static const double _cover = 456;
+  bool _pastCover = false;
 
   bool _onScroll(ScrollNotification n) {
     if (n.metrics.axis != Axis.vertical) return false;
-    final past = n.metrics.pixels > _cover - 22 - MediaQuery.paddingOf(context).top;
-    if (past != _pastPhoto) setState(() => _pastPhoto = past);
+    final past = n.metrics.pixels > _cover - 28 - MediaQuery.paddingOf(context).top;
+    if (past != _pastCover) setState(() => _pastCover = past);
     return false;
   }
 
   @override
   Widget build(BuildContext context) {
-    final CoverPage(:image, :alignment, :title, :subtitle, :reading, :story, :children, :backLabel) = widget.page;
+    final w = widget;
     final t = AtriumColors.of(context);
     final top = MediaQuery.paddingOf(context).top;
     final dark = Theme.of(context).brightness == Brightness.dark;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      // Light status icons on the photo; the theme's once the sheet reaches the top.
-      value: !_pastPhoto || dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      // Light status icons on the cover; the theme's once the sheet reaches the top.
+      value: !_pastCover || dark ? kLightBars : kDarkBars,
       child: Scaffold(
         backgroundColor: t.bg,
         body: Stack(
@@ -82,21 +74,11 @@ class _CoverBodyState extends State<_CoverBody> {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        Image.asset('assets/img/$image.jpg', fit: BoxFit.cover, alignment: alignment),
-                        const DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              stops: [0, 0.2, 0.42, 1],
-                              colors: [Color(0x61000000), Color(0x00000000), Color(0x00000000), Color(0x9E000000)],
-                            ),
-                          ),
-                        ),
+                        LightCover(light: w.light, levels: w.levels),
                         Positioned(
                           left: 20,
                           right: 20,
-                          bottom: 34,
+                          bottom: 46,
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
@@ -105,13 +87,14 @@ class _CoverBodyState extends State<_CoverBody> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Text(title, style: AtriumType.serifAt(40, color: Colors.white, height: 1)),
+                                    Text(w.title, style: AtriumType.serifAt(w.title.length > 9 ? 32 : 40, color: Colors.white, height: 1)),
                                     const SizedBox(height: 8),
-                                    Text(subtitle, style: TextStyle(fontSize: 15, color: Colors.white.withValues(alpha: 0.82))),
+                                    Text(w.subtitle, style: AtriumType.secondary(Colors.white.withValues(alpha: 0.86)).copyWith(fontSize: 15)),
                                   ],
                                 ),
                               ),
-                              reading,
+                              const SizedBox(width: Space.m),
+                              w.reading,
                             ],
                           ),
                         ),
@@ -119,20 +102,23 @@ class _CoverBodyState extends State<_CoverBody> {
                     ),
                   ),
                   Transform.translate(
-                    offset: const Offset(0, -22),
+                    offset: const Offset(0, -28),
                     child: Container(
                       decoration: BoxDecoration(
                         color: t.bg,
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(Radii.sheet)),
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
                       ),
-                      padding: EdgeInsets.fromLTRB(Space.gutter, 26, Space.gutter, MediaQuery.paddingOf(context).bottom + 110),
+                      padding: EdgeInsets.fromLTRB(Space.gutter, 28, Space.gutter, MediaQuery.paddingOf(context).bottom + 110),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Reveal(
-                            child: Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 20), child: StoryText(story)),
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(4, 0, 4, 22),
+                              child: Text(w.story, style: AtriumType.serifAt(27, color: t.ink, height: 1.22)),
+                            ),
                           ),
-                          for (var i = 0; i < children.length; i++) Reveal(order: i + 1, child: children[i]),
+                          for (var i = 0; i < w.children.length; i++) Reveal(order: i + 1, child: w.children[i]),
                         ],
                       ),
                     ),
@@ -140,17 +126,50 @@ class _CoverBodyState extends State<_CoverBody> {
                 ],
               ),
             ),
-            if (_pastPhoto) StatusBarFrost(height: top),
-            Positioned(
-              left: 12,
-              top: top + 6,
-              child: BackPill(label: backLabel),
-            ),
+            if (_pastCover) StatusBarFrost(height: top),
+            Positioned(right: 14, top: top + 6, child: const RoundClose()),
           ],
         ),
       ),
     );
   }
+}
+
+/// Closes a page that opened out of a doorway.
+class RoundClose extends StatelessWidget {
+  const RoundClose({super.key});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: 'Close',
+    child: Pressable(
+      onTap: () => context.canPop() ? context.pop() : context.go('/today'),
+      child: Container(
+        width: 44,
+        height: 44,
+        decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF2B2B2F)),
+        alignment: Alignment.center,
+        child: CustomPaint(size: const Size.square(13), painter: _CrossPainter()),
+      ),
+    ),
+  );
+}
+
+class _CrossPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size s) {
+    final p = Paint()
+      ..color = Colors.white
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    canvas
+      ..drawLine(Offset.zero, s.bottomRight(Offset.zero), p)
+      ..drawLine(s.topRight(Offset.zero), s.bottomLeft(Offset.zero), p);
+  }
+
+  @override
+  bool shouldRepaint(_CrossPainter old) => false;
 }
 
 /// White cover reading: a big number with its unit.
@@ -177,38 +196,31 @@ class CoverNumber extends StatelessWidget {
       children: [
         TextSpan(
           text: value,
-          style: AtriumType.coverNumber(Colors.white).copyWith(
-            shadows: const [Shadow(color: Color(0x40000000), blurRadius: 24, offset: Offset(0, 2))],
+          style: AtriumType.serifAt(
+            value.length > 3 ? 68 : 96,
+            weight: 300,
+            color: Colors.white,
+            height: 0.84,
+          ).copyWith(fontFeatures: const [FontFeature.liningFigures()]),
+        ),
+        if (unit.isNotEmpty)
+          TextSpan(
+            text: ' $unit',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.white.withValues(alpha: 0.85)),
           ),
-        ),
-        TextSpan(
-          text: ' $unit',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.white.withValues(alpha: 0.85)),
-        ),
       ],
     ),
   );
 }
 
-/// White cover reading: the arch gauge.
-class CoverArch extends StatelessWidget {
-  const CoverArch(this.value, this.color, {this.learning = false, super.key});
-  final double value;
-  final Color color;
-  final bool learning;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 118,
-    child: ArchGauge(value: value, color: color, small: true, strokeWidth: 13, onPhoto: true, learning: learning),
-  );
-}
-
 /// Plain page with a large serif title (Trends, Device, Settings, Skin pad, Pod software).
 class PlainPage extends StatelessWidget {
-  const PlainPage({required this.title, required this.children, this.back, this.eyebrow, super.key});
+  const PlainPage({required this.title, required this.children, this.back, this.eyebrow, this.trailing, super.key});
   final String title;
   final List<Widget> children;
+
+  /// Right of the title.
+  final Widget? trailing;
 
   /// Back label; null on tab roots.
   final String? back;
@@ -235,7 +247,7 @@ class PlainPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
               ],
-              LargeTitle(title, eyebrow: eyebrow),
+              LargeTitle(title, eyebrow: eyebrow, trailing: trailing),
               for (var i = 0; i < children.length; i++) Reveal(order: i, child: children[i]),
             ],
           ),
@@ -269,18 +281,18 @@ class StatusBarFrost extends StatelessWidget {
   }
 }
 
-/// A photo-topped scroll page: light status icons over the photo; once [photoHeight] has scrolled past,
+/// A page with a graphite top: light status icons over it; once [topHeight] has scrolled past,
 /// the theme's icons over a [StatusBarFrost].
-class PhotoScroll extends StatefulWidget {
-  const PhotoScroll({required this.photoHeight, required this.child, super.key});
-  final double photoHeight;
+class GraphiteScroll extends StatefulWidget {
+  const GraphiteScroll({required this.topHeight, required this.child, super.key});
+  final double topHeight;
   final Widget child;
 
   @override
-  State<PhotoScroll> createState() => _PhotoScrollState();
+  State<GraphiteScroll> createState() => _GraphiteScrollState();
 }
 
-class _PhotoScrollState extends State<PhotoScroll> {
+class _GraphiteScrollState extends State<GraphiteScroll> {
   bool _past = false;
 
   @override
@@ -288,12 +300,12 @@ class _PhotoScrollState extends State<PhotoScroll> {
     final top = MediaQuery.paddingOf(context).top;
     final dark = Theme.of(context).brightness == Brightness.dark;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: !_past || dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      value: !_past || dark ? kLightBars : kDarkBars,
       child: Stack(
         children: [
           NotificationListener<ScrollNotification>(
             onNotification: (n) {
-              final past = n.metrics.axis == Axis.vertical && n.metrics.pixels > widget.photoHeight - top;
+              final past = n.metrics.axis == Axis.vertical && n.metrics.pixels > widget.topHeight - top;
               if (past != _past) setState(() => _past = past);
               return false;
             },
@@ -338,57 +350,115 @@ class _FadeIndexedStackState extends State<FadeIndexedStack> with SingleTickerPr
     child: AnimatedBuilder(
       animation: _t,
       builder: (_, child) => Transform.translate(offset: Offset(0, 6 * (1 - _t.value)), child: child),
-      child: IndexedStack(index: widget.index, children: widget.children),
+      child: IndexedStack(
+        index: widget.index,
+        children: [
+          // Nothing moves on a tab that isn't showing.
+          for (final (i, c) in widget.children.indexed) TickerMode(enabled: i == widget.index, child: c),
+        ],
+      ),
     ),
   );
 }
 
-/// Bottom tab bar, frosted, over every tab root.
+/// The tab roots with the dock floating over them.
 class TabShell extends StatelessWidget {
   const TabShell({required this.shell, super.key});
   final StatefulNavigationShell shell;
 
-  static const _tabs = [('today', 'Today'), ('trends', 'Trends'), ('device', 'Device'), ('settings', 'Settings')];
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    extendBody: true,
+    body: shell,
+    bottomNavigationBar: Dock(
+      labels: const ['Today', 'Trends', 'Agents', 'Pod'],
+      index: shell.currentIndex,
+      onChanged: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
+    ),
+  );
+}
+
+/// A dark floating bar; a light pill slides to the chosen tab.
+class Dock extends StatelessWidget {
+  const Dock({required this.labels, required this.index, required this.onChanged, super.key});
+  final List<String> labels;
+  final int index;
+  final ValueChanged<int> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    final t = AtriumColors.of(context);
-    return Scaffold(
-      extendBody: true,
-      body: shell,
-      bottomNavigationBar: ClipRect(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-          child: Container(
-            decoration: BoxDecoration(
-              color: t.barBg,
-              border: Border(top: BorderSide(color: t.hair, width: 0.5)),
-            ),
-            padding: EdgeInsets.only(top: 7, bottom: MediaQuery.paddingOf(context).bottom + 4),
-            child: Row(
-              children: [
-                for (var i = 0; i < _tabs.length; i++)
-                  Expanded(
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () {
-                        if (i != shell.currentIndex) HapticFeedback.selectionClick();
-                        shell.goBranch(i, initialLocation: i == shell.currentIndex);
-                      },
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          AIcon(_tabs[i].$1, size: 26, color: i == shell.currentIndex ? t.ink : t.ink3),
-                          const SizedBox(height: 3),
-                          Text(
-                            _tabs[i].$2,
-                            style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w500, letterSpacing: 0.2, color: i == shell.currentIndex ? t.ink : t.ink3),
-                          ),
-                        ],
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final n = labels.length;
+    final d = Motion.of(context, const Duration(milliseconds: 520));
+    return Padding(
+      padding: EdgeInsets.only(bottom: math.max(MediaQuery.paddingOf(context).bottom - 8, 14)),
+      child: Align(
+        heightFactor: 1,
+        child: Container(
+          width: math.min(MediaQuery.sizeOf(context).width - 32, 82.0 * n + 10),
+          height: 58,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(Radii.pill),
+            boxShadow: const [BoxShadow(color: Color(0x73000000), blurRadius: 30, spreadRadius: -10, offset: Offset(0, 14))],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(Radii.pill),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+              child: Container(
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  color: dark ? const Color(0xF02B2B2F) : const Color(0xF5111113),
+                  borderRadius: BorderRadius.circular(Radii.pill),
+                  border: Border.all(color: const Color(0x24FFFFFF), width: 0.5),
+                ),
+                child: Stack(
+                  children: [
+                    AnimatedAlign(
+                      duration: d,
+                      curve: Motion.spring,
+                      alignment: Alignment(-1 + 2 * index / (n - 1), 0),
+                      child: FractionallySizedBox(
+                        widthFactor: 1 / n,
+                        heightFactor: 1,
+                        child: const DecoratedBox(
+                          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.all(Radius.circular(Radii.pill))),
+                        ),
                       ),
                     ),
-                  ),
-              ],
+                    Row(
+                      children: [
+                        for (final (i, label) in labels.indexed)
+                          Expanded(
+                            child: Semantics(
+                              button: true,
+                              selected: i == index,
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () {
+                                  if (i != index) HapticFeedback.selectionClick();
+                                  onChanged(i);
+                                },
+                                child: Center(
+                                  child: AnimatedDefaultTextStyle(
+                                    duration: Motion.of(context, Motion.fade),
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: 0,
+                                      color: i == index ? const Color(0xFF111113) : const Color(0xC2FFFFFF),
+                                    ),
+                                    child: Text(label, maxLines: 1),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),

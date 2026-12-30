@@ -24,8 +24,7 @@ class BaselineView extends ConsumerWidget {
       context.go('/today');
     }
 
-    return OnPhotoScaffold(
-      image: 'assets/img/sky-night.jpg',
+    return OnGraphiteScaffold(
       content: [
         Expanded(
           child: Center(

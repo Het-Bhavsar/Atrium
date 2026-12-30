@@ -39,6 +39,23 @@ int lsm6dsv16bx_ctrl1(uint32_t mhz, uint32_t lp_max_mhz)
 	return odr | ((lp ? LSM6DSV16BX_OP_LP_2AVG : LSM6DSV16BX_OP_HP) << 4);
 }
 
+void lsm6dsv16bx_tap_regs(uint8_t axis, uint8_t threshold,
+			  struct lsm6dsv16bx_reg w[LSM6DSV16BX_TAP_WRITES])
+{
+	bool on = threshold > 0 && axis < 3;
+	uint8_t ths = threshold & 0x1F;
+
+	w[0] = (struct lsm6dsv16bx_reg){LSM6DSV16BX_REG_TAP_CFG0, on ? (uint8_t)(0x02 << axis) : 0};
+	w[1] = (struct lsm6dsv16bx_reg){LSM6DSV16BX_REG_TAP_CFG1, on && axis == 2 ? ths : 0};
+	w[2] = (struct lsm6dsv16bx_reg){LSM6DSV16BX_REG_TAP_CFG2, on && axis == 1 ? ths : 0};
+	w[3] = (struct lsm6dsv16bx_reg){LSM6DSV16BX_REG_TAP_THS_6D, on && axis == 0 ? ths : 0};
+	/* SHOCK 1 = 8 / 240 Hz = 33 ms over the threshold at most, QUIET 2 = 8 / 240 Hz = 33 ms:
+	 * also the length of the INT1 pulse, as LIR is 0 */
+	w[4] = (struct lsm6dsv16bx_reg){LSM6DSV16BX_REG_TAP_DUR, on ? 0x09 : 0};
+	w[5] = (struct lsm6dsv16bx_reg){LSM6DSV16BX_REG_FUNCTIONS_ENABLE, on ? 0x80 : 0};
+	w[6] = (struct lsm6dsv16bx_reg){LSM6DSV16BX_REG_MD1_CFG, on ? 0x40 : 0};
+}
+
 void lsm6dsv16bx_xyz(const uint8_t raw[6], int16_t xyz[3])
 {
 	xyz[2] = (int16_t)(raw[0] | (raw[1] << 8));

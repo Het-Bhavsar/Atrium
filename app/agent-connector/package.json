@@ -1,0 +1,8 @@
+{
+  "name": "atrium-agent-connector",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": { "start": "node src/serve.js", "test": "node --test" }
+}

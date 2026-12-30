@@ -7,9 +7,10 @@ Atrium is made by Local Forge ([localforge.in](https://localforge.in)).
 </p>
 
 
-The phone app for the Atrium pod: pairing, fit guide, Today, Recovery, Heart, Sleep (with sleep head position), Effort, Skin temperature, Trends, Device, Skin pad, Pod software and Settings.
+The phone app for the Atrium pod: pairing, fit guide, Today, Your day (log, reminders, timeline), Workouts, Recovery, Heart, Sleep (with sleep head position), Effort, Skin temperature, Trends, Agents, Pod, Skin pad, Pod software and Settings.
 - **Bundle id:** `open.atrium` on iOS and Android.
-- **Design:** `design/` (the clickable prototype and its README).
+- **Design:** `design/README.md` describes the look; `design/prototype` is the first clickable prototype.
+- **Agents:** a demo so far. Connecting a real agent needs the online connector in `../agent-connector`, which is not running anywhere; without its address (`ATRIUM_AGENT_SERVICE`) the real-data app offers no agents and sends nothing.
 - **Plan:** `BLUEPRINT.md`.
 - **Features:** numbered as in `docs/FEATURES.md`.
 - **Pod interface:** `docs/ble_gatt.md`. The app is built to rev 13; revs 14–16 add only research modes and the charging-case flag, so it works with the rev 16 firmware.
@@ -37,7 +38,7 @@ One build switch, `ATRIUM_REAL_DATA` (`lib/core/config.dart`), picks the data:
 | Metrics | The prototype's sample set (`sample_data.dart`). It uses the same seeded RNG, so the numbers match the prototype; `test/sample_data_test.dart` checks this. | `PodMetrics`, computed from the synced log (`pod_metrics.dart`) |
 | Pod status | The demo situations | Live Charge State notifications |
 | Pairing, fit guide | Simulated | Real scan, pair, clock set, Fit Quality (0x0206) and heart rate (0x2A37) |
-| Device | Simulated | Mode writes 0x0601 and ship mode writes 0x0605; Search again reconnects; last sync time and the pod's software version (DIS 0x2A26) |
+| Pod | Simulated | Mode writes 0x0601 and ship mode writes 0x0605; Search again reconnects; last sync time and the pod's software version (DIS 0x2A26) |
 | Today | Static | Pull to sync the log; last sync time, and "Sync soon" once it is over 16 h old |
 | Pod software | The real update flow and screen against a simulated pod (`device/data/demo_firmware.dart`): a generated MCUboot image, an upload, a trial slot the pod then confirms, and a pod back on 0.1.1. A line on the screen says nothing is downloaded or sent | The latest signed GitHub release, sent over MCUmgr SMP (see "Pod software update") |
 | Sleep, oxygen trend (Labs) | Hidden | With Labs on and 7 earlier nights: last night's red/IR ratio as a multiple of the user's own baseline, never a percentage |
@@ -64,6 +65,18 @@ The pod computes pulse, per-epoch RMSSD, wear, activity, steps, fit quality, pit
 
 `test/nightly_test.dart`, `test/pod_metrics_test.dart` and `test/fit_checks_test.dart` check the port against the ML vectors in `test/fixtures/phone` and `test/fixtures/fit`: features and P(asleep) within 1e-6, minutes and counts equal, bpm, ms and °C within 0.01. The model is data: a retrained `sleep_v1.json` ships without a code change. It was trained on 31 wrist nights (sleep-accel 1.0.0, ODC-By 1.0, credited under Settings > Open source), so sleep is shown as an estimate until it is retrained on pod nights. Every threshold in `NightConfig` is [ASSUMED].
 
+### Your day, reminders and workouts (#28–#32, #36)
+
+| | |
+|---|---|
+| One sentence in, one action out | `day/domain/command.dart`: rules, no model and no network. A bare "at 7" is the next 7 o'clock for a reminder and the last one for a log. The sheet shows the reading before it is saved. The microphone in the sheet uses the phone's own offline recogniser (`speech_input.dart`, `SpeechHost`); where the phone has none for its language, the sheet says so and typing still works |
+| Taps on the pod (#32) | `pod/data/pod_taps.dart`. Settings > Measurement > Taps on the pod, off by default, greyed out for pod software without it. Two taps open the sheet and listen, three start a workout. With the app behind another one a notification offers the same, because neither phone system lets an app open itself or start the microphone unseen |
+| Messages, search, AI (#36) | `day/data/hand_off.dart`: an `sms:` link, a web search (duckduckgo.com) in the browser, or the share sheet for other chat and AI apps. The words are filled in; the user sends them. Atrium itself makes no request |
+| Reminders | The phone's notifications (`reminder_scheduler.dart`), scheduled again at every launch. Permission is asked with the first one. Android shows them within a few minutes of the time (no exact-alarm permission). The Morning summary, Bedtime and Pad switches in Settings use the same path; Pod battery does not notify yet |
+| Workouts | `workout/`: one pulse a second from Heart Rate 0x2A37, which the app reads only while it is open. A gap over 10 s is not counted. A workout is kept when End is pressed, and the recovery number is added a minute later. If the phone closes the app before End, that workout is lost. A pod in Lite is put in Smart until End. The screen stays on until the recovery minute is over (`keep_awake.dart`), because a locked phone would pause the pulse |
+| VO₂ max, oxygen use, energy | `workout/domain/fitness.dart`, published relations with their sources. Estimates, shown as such; no VO₂ max before there is a resting heart rate and an age |
+| Stored in | The Hive box `day`. Export writes `atrium-day-*.csv` and `atrium-workouts-*.csv`; Delete all data and Log out empty it and cancel the reminders |
+
 ### Privacy: no account, no cloud
 
 Atrium has no accounts and no server: the phone talks to the pod directly over Bluetooth.
@@ -73,13 +86,13 @@ Atrium has no accounts and no server: the phone talks to the pod directly over B
 - **Raw signal recording** (Settings, Research; off by default) keeps the pod's raw light and motion stream on this phone while connected. See "Raw recordings".
 - **Export data** (Settings) writes CSVs from what is stored on the phone and opens the system share sheet; the app sends nothing itself. Columns below, under "Data export".
 - **Log out** (Settings, at the bottom) clears this phone: it forgets the pod (`forgetPod`), deletes the readings and the profile, resets settings except the theme, and returns to Welcome. **Delete all data** removes only the readings; **Forget this pod** (Device) only unpairs.
-- The only network request is the pod software check: opening Device > Pod software fetches the latest release of `Het-Bhavsar/Atrium` from the GitHub API and, if you update, its `atrium-pod-<version>.bin` asset. Nothing about you or the pod is sent. Android's release manifest declares `INTERNET` for it.
+- The only network request is the pod software check: opening Pod > Pod software fetches the latest release of `Het-Bhavsar/Atrium` from the GitHub API and, if you update, its `atrium-pod-<version>.bin` asset. Nothing about you or the pod is sent. Android's release manifest declares `INTERNET` for it.
 - Both are kept out of backups: iOS marks the folder excluded from iCloud and computer backup (`FilesHostApi.keepOnDevice`); Android turns backup and device transfer off in the manifest.
 - The Bluetooth link's security (LE Secure Connections pairing, an encrypted link, pairing only just after a lift from the Plinth) is set by the pod firmware; see `docs/ble_gatt.md`.
 
 ### Deep links (debug builds)
 
-`atrium:///<route>?<state>` opens any screen in any demo state. The keys are the prototype's: `build=evt`, `dev=charging|full|cold|syncdue|notfound|offskin`, `data=empty|learning`, `glasses=yes|no`, `labs=1`, `sheet=box|plinth-info`. Add `y=<pt>` to scroll. Example:
+`atrium:///<route>?<state>` opens any screen in any demo state (iOS; on Android start the activity with `--es route /<route>`). The keys are the prototype's: `build=evt`, `dev=charging|full|cold|syncdue|notfound|offskin`, `data=empty|learning`, `glasses=yes|no`, `labs=1`, `sheet=box|plinth-info`. Add `y=<pt>` to scroll. Example:
 
 ```
 xcrun simctl openurl booted "atrium:///today/sleep?dev=charging&y=700"
@@ -116,6 +129,8 @@ flutter test
 | `lib/features/onboarding/` | Welcome to Baseline (#15, #17, #23–#26) |
 | `lib/features/today/` | Today (#1, #3, #13) |
 | `lib/features/metrics/` | Recovery, Heart, Sleep, Effort, Skin temperature, Trends (#1–#7) |
+| `lib/features/day/` | Your day: the sentence reader, log, reminders and timeline (#28, #29) |
+| `lib/features/workout/` | Workouts, fitness estimates and the weekly goal (#30, #31) |
 | `lib/features/device/` | Device, Skin pad, Pod software, sheets (#16–#21, #25–#27) |
 | `lib/features/settings/` | Settings and Labs (#8–#12, #14, #22, #23) |
 | `lib/features/pod/` | Pod entities, the log decoder and the Pigeon API |
@@ -153,6 +168,8 @@ Hive (`hive_ce`, `core/storage/local_store.dart`) holds the settings (kept acros
 Settings > Export data writes CSV files from this phone's store and hands them to the system share sheet (`share_plus`); where they go is the user's choice. The sheet shows the real span of stored data, first to last day. "30-second records" is a switch, on by default when there are records. The demo build exports its demo days and has no 30-second records. With nothing stored, the sheet says so and writes no file. Code: `features/settings/data/data_export.dart`.
 
 Files are comma-separated, UTF-8, with one header row; an empty cell means the value isn't known.
+
+**`atrium-day-YYYYMMDD.csv`**: what the user logged, `time_local`, `kind` (meal, medicine, symptom, drink, note) and `text`. **`atrium-workouts-YYYYMMDD.csv`**: `start_local`, `sport`, `duration_s`, `average_bpm`, `max_bpm`, `recovery_60s_bpm`, `energy_estimate_kcal`. A text that starts like a formula gets a leading apostrophe.
 
 **`atrium-daily-YYYYMMDD.csv`**: one row per local day, oldest first, the values the screens show.
 
@@ -206,11 +223,21 @@ Settings > Research > **Raw signal recording** (off by default) records the pod'
 - **Delete.** Raw recordings (Settings) deletes a session. "On this phone" shows the breakdown and deletes all recordings, including one in progress. "Delete all data" and "Log out" delete them too.
 - **Demo build.** There is no pod, so while the app is open the setting records a synthetic signal in the same wire format (smart mode, green and motion). Its sessions and export files are marked "demo".
 
+### Labelled clips (#33, #34)
+
+Raw recordings > **Record a labelled clip** records one person doing one thing on cue, to teach and test a detector: talking, chewing, drinking, jaw clench, snoring, sitting still or walking. Nothing in the app recognises these yet.
+
+- The pod goes to research mode 10 (Vibration Data 0x0207: 3840 Hz, one axis, no light and no heart rate) and back to the chosen mode at the end, whatever ended it: the last cue, Stop, leaving the page, the app going to the back, the pod out of reach or 5 s without signal. Raw signal recording has a gap meanwhile.
+- The screen stays on while a clip runs. People are numbers, not names. The clip can contain the wearer's voice; it stays on the phone until exported, and counts towards the 500 MB.
+- Export gives `raw-<start>-<label>-p<person>` as `-vibration.csv` (every sample, mg), `-cues.csv` (what was on screen and when), `.wav` (16 kHz, 100 Hz high-pass, loudest moment at 70 %) and `.bin`.
+- On a Talking clip, **Try speech recognition** gives the sound file to the phone's offline recogniser and shows the share of the script's words it got right (one less the word error rate). iOS, and Android 13 or later.
+- Code: `study.dart` (kinds, cues, scoring), `vibration.dart` (packets, CSV, WAV), `study_recorder.dart`, `study_view.dart`. The demo records a made-up hum.
+
 **Session file (`.bin`).** It starts with `ARW1` (4 bytes). Then one record per notification as received, little-endian:
 
 | Offset | Type | Field |
 |---|---|---|
-| 0 | u16 | characteristic: 0x0202 PPG Data or 0x0204 Motion Data |
+| 0 | u16 | characteristic: 0x0202 PPG Data, 0x0204 Motion Data or 0x0207 Vibration Data; 0 for a clip's label or cue, whose n bytes are JSON |
 | 2 | i64 | phone receive time, Unix ms (UTC) |
 | 10 | u16 | length n |
 | 12 | n bytes | the notification exactly as received (docs/ble_gatt.md section 4.2) |

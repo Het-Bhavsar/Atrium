@@ -7,6 +7,7 @@ import 'package:atrium/core/theme/tokens.dart';
 import 'package:atrium/core/util/format.dart';
 import 'package:atrium/core/widgets/components.dart';
 import 'package:atrium/core/widgets/graphics.dart';
+import 'package:atrium/core/widgets/light.dart';
 import 'package:atrium/core/widgets/scaffolds.dart';
 import 'package:atrium/features/insights/data/metrics_provider.dart';
 import 'package:atrium/features/insights/domain/metrics.dart';
@@ -36,20 +37,20 @@ class SleepView extends ConsumerWidget {
     final restless = d.restlessPerHour;
     final usualHrv = d.usual[Metric.hrv]!;
     return CoverPage(
-      image: 'sleep',
+      light: Light.sleep,
+      levels: lightLevels(Light.sleep, d),
       title: 'Sleep',
       subtitle: d.asleep == 0
           ? 'No night yet'
           : d.hasStages || !kRealData
           ? '${hm(d.asleep)} asleep'
           : '${hm(d.asleep)} asleep · estimated',
-      reading: CoverArch(last.sleepScore.toDouble(), t.sleep, learning: learning || last.sleepScore == 0),
-      alignment: const Alignment(0, -0.1),
+      reading: CoverNumber(learning || last.sleepScore == 0 ? '–' : '${last.sleepScore}', ''),
       story: story(d, demo: 'A solid night. Deep sleep came early and you woke once, briefly, just before five.', real: () => sleepStory(d)),
       children: [
         RangeSwitch(selected: range, onChanged: (r) => ref.read(appStateProvider.notifier).setRange('sleep', r)),
         SectionHeader('Time asleep', trailing: r.mean > 0 ? 'Average ${hm(r.mean)}' : null),
-        AtriumCard(
+        ChartArea(
           child: AtriumChart(
             points: [for (final p in r.points) p.value / 60],
             xLabels: r.xLabels,
@@ -65,7 +66,7 @@ class SleepView extends ConsumerWidget {
           ),
         ),
         SectionHeader(d.hasStages ? 'Stages' : 'Last night', trailing: 'Estimated'),
-        AtriumCard(
+        ChartArea(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -184,7 +185,7 @@ class _HeadPositionCard extends StatelessWidget {
     final pos = positions;
     final onPod = pos.where((p) => _isPodSide(p.side, side)).fold(0, (a, p) => a + p.minutes);
     final hint = asleep > 0 && onPod / asleep > 0.25 ? ' For your next pad, try your ${side.other.word} temporal region.' : '';
-    return AtriumCard(
+    return ChartArea(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

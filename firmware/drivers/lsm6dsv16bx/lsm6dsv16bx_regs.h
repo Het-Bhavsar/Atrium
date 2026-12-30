@@ -37,6 +37,15 @@
 #define LSM6DSV16BX_REG_FIFO_STATUS1    0x1B /* DIFF_FIFO[7:0], then FIFO_STATUS2 */
 #define LSM6DSV16BX_REG_STATUS          0x1E /* 0 XLDA */
 #define LSM6DSV16BX_REG_OUTZ_L_A        0x28 /* Z, Y, X, little-endian: Z comes first */
+/* tap recognition (ST AN5845 Rev 2, 5.5) */
+#define LSM6DSV16BX_REG_FUNCTIONS_ENABLE 0x50 /* 7 INTERRUPTS_ENABLE */
+#define LSM6DSV16BX_REG_TAP_CFG0        0x56 /* 1 TAP_X_EN, 2 TAP_Y_EN, 3 TAP_Z_EN, 0 LIR */
+#define LSM6DSV16BX_REG_TAP_CFG1        0x57 /* TAP_THS_Z[4:0], TAP_PRIORITY[7:5] */
+#define LSM6DSV16BX_REG_TAP_CFG2        0x58 /* TAP_THS_Y[4:0] */
+#define LSM6DSV16BX_REG_TAP_THS_6D      0x59 /* TAP_THS_X[4:0] */
+#define LSM6DSV16BX_REG_TAP_DUR         0x5A /* SHOCK[1:0], QUIET[3:2], DUR[7:4] */
+#define LSM6DSV16BX_REG_WAKE_UP_THS     0x5B /* 7 SINGLE_DOUBLE_TAP: 0 = single taps only */
+#define LSM6DSV16BX_REG_MD1_CFG         0x5E /* 6 INT1_SINGLE_TAP */
 #define LSM6DSV16BX_REG_FIFO_OUT        0x78 /* FIFO_DATA_OUT_TAG, then Z, Y, X */
 
 #define LSM6DSV16BX_CTRL3_SW_RESET 0x01
@@ -44,6 +53,7 @@
 #define LSM6DSV16BX_CTRL3_BDU      0x40
 #define LSM6DSV16BX_CTRL4_DRDY_PULSED 0x02
 #define LSM6DSV16BX_INT1_DRDY_XL   0x01
+#define LSM6DSV16BX_STATUS_XLDA    0x01
 
 /* OP_MODE_XL */
 #define LSM6DSV16BX_OP_HP      0x0 /* high-performance */
@@ -62,6 +72,23 @@ uint32_t lsm6dsv16bx_odr_mhz(uint8_t code);
 /* CTRL1 for a rate: low-power 2-average up to lp_max_mhz, high-performance above; 0 for
  * power-down. Returns -1 for a rate the chip does not have. */
 int lsm6dsv16bx_ctrl1(uint32_t mhz, uint32_t lp_max_mhz);
+
+/* While taps are watched the accelerometer runs at 240 Hz, the fastest low-power rate: 49 uA
+ * against 6.8 uA at 15 Hz (AN5845 Table 10, 1.8 V). ST recommends at least 480 Hz for taps, which
+ * needs high-performance mode at 190 uA; whether 240 Hz catches every tap on a worn pod is a
+ * bench question [VERIFY, O-54]. */
+#define LSM6DSV16BX_TAP_ODR_MHZ 240000
+#define LSM6DSV16BX_TAP_WRITES  7
+
+struct lsm6dsv16bx_reg {
+	uint8_t reg;
+	uint8_t val;
+};
+
+/* The writes that send single taps on one chip axis (0 x, 1 y, 2 z) to INT1, threshold in
+ * 62.5 mg steps (FS / 32 at +-2 g); threshold 0 switches taps off. */
+void lsm6dsv16bx_tap_regs(uint8_t axis, uint8_t threshold,
+			  struct lsm6dsv16bx_reg w[LSM6DSV16BX_TAP_WRITES]);
 
 /* OUTZ_L_A..OUTX_H_A (or one FIFO word's 6 data bytes), in chip order x, y, z */
 void lsm6dsv16bx_xyz(const uint8_t raw[6], int16_t xyz[3]);

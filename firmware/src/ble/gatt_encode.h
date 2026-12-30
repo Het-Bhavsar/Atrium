@@ -16,6 +16,7 @@ struct log_record;
 
 #define GATT_CHARGE_STATE_LEN 19
 #define GATT_SKIN_TEMP_LEN    9
+#define GATT_TAP_LEN 8
 #define GATT_ACTIVITY_LEN     10
 #define GATT_OXYGEN_LEN       8
 #define GATT_LOG_INFO_LEN     18
@@ -48,5 +49,9 @@ size_t gatt_encode_live_epoch(uint32_t t, uint32_t head, const struct log_record
 /* 8: sleep window both ways; decode returns -1 on a bad value */
 size_t gatt_encode_sleep_window(const struct app_settings *s, uint8_t out[GATT_SLEEP_WINDOW_LEN]);
 int gatt_decode_sleep_window(const uint8_t *in, size_t len, struct app_settings *s);
+
+/* Tap 0x0402: u16 gestures since boot, u8 taps (2 or 3), u8 0, u32 time (Unix, or uptime with
+ * bit 31) */
+void gatt_encode_tap(uint16_t seq, uint8_t taps, uint32_t time, uint8_t out[GATT_TAP_LEN]);
 
 #endif /* ATRIUM_GATT_ENCODE_H_ */

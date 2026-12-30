@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:atrium/core/app_state.dart';
+import 'package:atrium/core/config.dart';
 import 'package:atrium/core/theme/app_theme.dart';
 import 'package:atrium/features/device/data/firmware_update_provider.dart';
 import 'package:atrium/features/device/domain/firmware_update.dart';
@@ -78,7 +79,13 @@ class _Dfu extends FakeDfu {
   final _Host host;
 
   @override
-  Future<void> upload(String deviceId, Uint8List image, Uint8List hash, {required void Function(int sent, int total) onProgress, void Function()? onReset}) async {
+  Future<void> upload(
+    String deviceId,
+    Uint8List image,
+    Uint8List hash, {
+    required void Function(int sent, int total) onProgress,
+    void Function()? onReset,
+  }) async {
     expect(host.calls.last, 'disconnect', reason: 'the app lets go of the link before MCUmgr connects');
     await super.upload(deviceId, image, hash, onProgress: onProgress, onReset: onReset);
     host.restarted = true;
@@ -164,5 +171,5 @@ void main() {
     await tester.pump();
     expect(c.read(firmwareUpdateProvider).phase, OtaPhase.available);
     expect(host.calls, isNot(contains('disconnect')), reason: 'the link is never handed over');
-  });
+  }, skip: kRealData); // moves the demo pod; a real one reports its own place
 }

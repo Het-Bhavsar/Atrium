@@ -7,6 +7,7 @@ import 'package:atrium/core/theme/tokens.dart';
 import 'package:atrium/core/util/format.dart';
 import 'package:atrium/core/widgets/components.dart';
 import 'package:atrium/core/widgets/graphics.dart';
+import 'package:atrium/core/widgets/light.dart';
 import 'package:atrium/core/widgets/scaffolds.dart';
 import 'package:atrium/features/insights/data/metrics_provider.dart';
 import 'package:atrium/features/insights/domain/metrics.dart';
@@ -33,16 +34,16 @@ class RecoveryView extends ConsumerWidget {
     final r = d.series(Metric.recovery, range);
     final parts = d.recoveryParts;
     return CoverPage(
-      image: 'welcome',
+      light: Light.recovery,
+      levels: lightLevels(Light.recovery, d),
       title: 'Recovery',
       subtitle: 'This morning',
-      reading: CoverArch(last.recovery.toDouble(), t.balance, learning: parts == null),
-      alignment: const Alignment(-0.3, 0.1),
+      reading: CoverNumber(parts == null ? '–' : '${last.recovery}', ''),
       story: story(d, demo: 'Well rested. Your heart was calm overnight and HRV is above your usual.', real: () => recoveryStory(parts)),
       children: [
         RangeSwitch(selected: range, onChanged: (r) => ref.read(appStateProvider.notifier).setRange('recovery', r)),
         SectionHeader('Trend', trailing: r.mean > 0 ? 'Average ${r.mean.round()}' : null),
-        AtriumCard(
+        ChartArea(
           child: AtriumChart(
             points: [for (final p in r.points) p.value],
             xLabels: r.xLabels,

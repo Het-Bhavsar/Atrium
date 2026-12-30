@@ -4,6 +4,7 @@
 import 'package:atrium/core/app_state.dart';
 import 'package:atrium/core/theme/tokens.dart';
 import 'package:atrium/core/widgets/components.dart';
+import 'package:atrium/features/onboarding/presentation/fit_figure.dart';
 import 'package:atrium/features/onboarding/presentation/onboarding_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,11 +33,11 @@ class FitView extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                child: _Choice(image: 'fit-noglasses', title: 'No', note: 'The temporal hollow', onTap: () => choose(false)),
+                child: _Choice(glasses: false, title: 'No', note: 'The temporal hollow', onTap: () => choose(false)),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: _Choice(image: 'fit-glasses', title: 'Yes', note: 'Just above the glasses arm', onTap: () => choose(true)),
+                child: _Choice(glasses: true, title: 'Yes', note: 'Just above the glasses arm', onTap: () => choose(true)),
               ),
             ],
           ),
@@ -47,8 +48,8 @@ class FitView extends ConsumerWidget {
 }
 
 class _Choice extends StatelessWidget {
-  const _Choice({required this.image, required this.title, required this.note, required this.onTap});
-  final String image;
+  const _Choice({required this.glasses, required this.title, required this.note, required this.onTap});
+  final bool glasses;
   final String title;
   final String note;
   final VoidCallback onTap;
@@ -56,21 +57,20 @@ class _Choice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AtriumColors.of(context);
-    return AtriumCard(
+    return Pressable(
       onTap: onTap,
-      padding: const EdgeInsets.fromLTRB(10, 10, 10, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AspectRatio(
-            aspectRatio: 4 / 5,
+            aspectRatio: 0.68,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Image.asset('assets/img/$image.jpg', fit: BoxFit.cover, alignment: const Alignment(0, -0.4)),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(200), bottom: Radius.circular(18)),
+              child: FitFigure(glasses: glasses, alignment: const Alignment(0.62, 0)),
             ),
           ),
-          const SizedBox(height: 12),
-          Text(title, style: AtriumType.serifAt(24, color: t.ink, height: 1)),
+          const SizedBox(height: 14),
+          Text(title, style: AtriumType.serifAt(30, color: t.ink, height: 1)),
           const SizedBox(height: 4),
           Text(note, style: AtriumType.secondary(t.ink2)),
         ],
