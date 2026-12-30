@@ -10,7 +10,7 @@ Atrium is made by Local Forge ([localforge.in](https://localforge.in)).
 The phone app for the Atrium pod: pairing, fit guide, Today, Your day (log, reminders, timeline), Workouts, Recovery, Heart, Sleep (with sleep head position), Effort, Skin temperature, Trends, Agents, Pod, Skin pad, Pod software and Settings.
 - **Bundle id:** `open.atrium` on iOS and Android.
 - **Design:** `design/README.md` describes the look; `design/prototype` is the first clickable prototype.
-- **Agents:** a demo so far. Connecting a real agent needs the online connector in `../agent-connector`, which is not running anywhere; without its address (`ATRIUM_AGENT_SERVICE`) the real-data app offers no agents and sends nothing.
+- **Agents:** a demo unless the app is built with the address of a connector (`ATRIUM_AGENT_SERVICE`). Nobody hosts one for you; [`../agent-connector`](../agent-connector/README.md) has the code and the steps to host your own. Without it the real-data app offers no agents and sends nothing.
 - **Plan:** `BLUEPRINT.md`.
 - **Features:** numbered as in `docs/FEATURES.md`.
 - **Pod interface:** `docs/ble_gatt.md`. The app is built to rev 13; revs 14–16 add only research modes and the charging-case flag, so it works with the rev 16 firmware.

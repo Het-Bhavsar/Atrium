@@ -19,6 +19,8 @@ const String _box = 'agents';
 /// The connector, or null in a real build made without one (`ATRIUM_AGENT_SERVICE`): nothing can be connected then.
 final agentServiceProvider = Provider<AgentService?>((ref) {
   if (kAgentService.isNotEmpty) {
+    final base = connectorUri(kAgentService);
+    if (base == null) return null;
     final box = ref.watch(settingsBoxProvider);
     final saved = box?.get(_box);
     var secret = saved is Map ? saved['secret'] : null;
@@ -27,7 +29,7 @@ final agentServiceProvider = Provider<AgentService?>((ref) {
       secret = [for (var i = 0; i < 32; i++) r.nextInt(256).toRadixString(16).padLeft(2, '0')].join();
       unawaited(box?.put(_box, {if (saved is Map) ...saved, 'secret': secret}));
     }
-    return HttpAgentService(Uri.parse(kAgentService), secret);
+    return HttpAgentService(base, secret);
   }
   return kRealData ? null : DemoAgentService(ref.watch(clockProvider)());
 });

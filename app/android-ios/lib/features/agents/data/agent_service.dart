@@ -30,6 +30,15 @@ class AgentServiceException implements Exception {
   String toString() => message;
 }
 
+/// The connector's address if readings may travel to it: https, or plain http to this machine while developing.
+Uri? connectorUri(String address) {
+  final u = Uri.tryParse(address);
+  if (u == null || u.host.isEmpty) return null;
+  // 10.0.2.2 is the computer, seen from the Android emulator.
+  final here = const {'localhost', '127.0.0.1', '10.0.2.2'}.contains(u.host);
+  return u.isScheme('https') || u.isScheme('http') && here ? u : null;
+}
+
 class HttpAgentService implements AgentService {
   HttpAgentService(this.base, this.secret, {HttpClient? client}) : _http = client ?? (HttpClient()..connectionTimeout = const Duration(seconds: 10));
   final Uri base;

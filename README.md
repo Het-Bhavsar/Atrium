@@ -1,6 +1,6 @@
 <p align="center">
-  <img src="docs/images/photos/hero_mono.jpg" alt="A man in profile wearing the Atrium pod beside his eye" width="100%">
-  <br><sub>Illustration: the pod at true scale. No EVT units are built yet.</sub>
+  <img src="docs/images/renders/hero_silver.jpg" alt="The Atrium pod in metallic silver" width="100%">
+  <br><sub>The pod, rendered from the part files. No EVT units are built yet.</sub>
 </p>
 
 <p align="center">
@@ -88,8 +88,8 @@ ends of the pod, joined by a flex under a centred cell. Each step, and what I tr
 [`docs/story.md`](docs/story.md) and [`legacy/`](legacy/).
 
 <p align="center">
-  <img src="docs/images/photos/pod_worn.jpg" alt="The pod worn upright in the temporal hollow, beside the eye" width="100%">
-  <br><sub>Worn upright in the temporal hollow, a thumb-width behind the eye. Illustrations, with the pod at true scale.</sub>
+  <img src="docs/images/plates/pod_placement.jpg" alt="Line drawing of a head from the side: the pod upright in the temporal hollow, beside the eye" width="100%">
+  <br><sub>Worn upright in the temporal hollow, a thumb-width behind the eye.</sub>
 </p>
 
 **Atrium. Open to the sky. Open to everyone.**
@@ -184,7 +184,7 @@ If any of this is the part you want to build, start with the [roadmap](docs/road
 | **Case** | 2-layer board: CH32V003 MCU, BQ24040 charger with cell-temperature cut-off, 5 V boost and current limit into the pod; about 8 pod charges per case charge (estimated) |
 | **Wear** | Upright, window end up. A hidden 0.15 mm disposable pad in a bed under the pod; nothing shows |
 | **Build** | Parts from the LCSC / JLCPCB catalogue; both islands on one panel for one PCBA order |
-| **Software** | Pod firmware on Zephyr RTOS with MCUboot, case firmware for the CH32V003, Flutter app for Android and iOS. No account and no cloud: data stays on the phone |
+| **Software** | Pod firmware on Zephyr RTOS with MCUboot, case firmware for the CH32V003, Flutter app for Android and iOS. No account and no cloud: data stays on the phone, unless you host the optional [agent connector](app/agent-connector/README.md) yourself |
 
 
 ## Get the app

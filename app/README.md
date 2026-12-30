@@ -6,12 +6,13 @@
 
 <p align="center">
   <img src="../docs/images/app/app_setup.jpg" alt="Setup screens: pairing, placement, signal check, device and skin pad" width="100%">
-  <br><sub>Screens from the demo build, with sample data. The photographs in the app are illustrations.</sub>
+  <br><sub>Screens from the demo build, with sample data.</sub>
 </p>
 
 
 | Folder | Contents |
 |---|---|
+| `agent-connector/` | Optional, for people who host it themselves: lets a person's own AI agent read what they share from the app. Its README has the steps |
 | `android-ios/` | The Atrium phone app (Flutter, Android and iOS): pairing, fit guide, daily views, sync and pod updates. Build and run steps are in its README |
 
 Prebuilt Android APKs are on the [Releases page](https://github.com/Het-Bhavsar/Atrium/releases/latest). Licence:

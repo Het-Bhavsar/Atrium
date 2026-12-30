@@ -40,6 +40,7 @@ Sensors are the EVT pod's: PPG module MAXM86161A (green, red and IR, one photodi
 | 31 | Weekly goal | Workout days this week against a goal the user sets, and one plain sentence when it slips | V1 | Never for someone who has not logged a workout |
 | 32 | Taps on the pod | Tap the pod twice and the phone listens for one sentence (#28); three times and a workout starts. Off by default. If the app is not on screen, the phone shows a notification to open instead | EVT, to prove on a real pod | The pod's motion chip finds the taps; Tap 0x0402, Taps 0x0606. Watched only when worn, awake and in reach of the phone, so a pod out of reach does nothing. Shortens a charge by an estimated 10 to 25 %. The pod itself can't confirm: it has no light, sound or vibration a wearer would notice |
 | 36 | Messages, web search and AI | "Text mum that I'm on my way", "search for …", "ask …" open the phone's own message app, browser or a chat or AI app the user picks, with the words filled in | V1 | Atrium has no server and sends nothing itself: the user presses Send in the other app. The speech is recognised on the phone, offline, and only where the phone can |
+| 37 | Agents | Connect your own AI agent (Grok Bot, Claude Duet, Dots, or another that takes a remote MCP address). It reads only what you switch on, and asks before it adds a reminder or a log entry | V1, self-hosted | Atrium hosts nothing. The connector is in `app/agent-connector`, with steps to run it on your own server or Cloudflare; the app is then built with its address. Without one the page is a demo. Tested with the official MCP client, not yet with the agents themselves |
 
 ## Pod signals still to prove
 
@@ -79,7 +80,7 @@ These need recordings from real pods before any of them ships. The pod and the a
   - The pod is worn on the "temporal region"; the no-glasses spot is the "temporal hollow". Use only these anatomical terms for the spot, in the app, the docs and commits.
   - Never use another company's product or metric names.
 - **Scores:** Recovery (#7), Sleep (#4) and Effort (#6) are Atrium's own 0–100 scores, with documented formulas. Every reading screen carries the wellness line.
-- **Imagery:** product images come from the mechanical CAD. The app shows no people and no photographs. Portraits elsewhere are generated, show no real person, and keep the pod at true scale (20.9 × 11 mm, upright).
+- **Imagery:** product images come from the mechanical CAD. The app shows no people and no photographs. Portraits in older material are generated, show no real person, and keep the pod at true scale (20.9 × 11 mm, upright).
 
 ## Hardware targets that serve these features
 

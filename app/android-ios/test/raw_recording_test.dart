@@ -92,6 +92,14 @@ class _Source implements RawSource {
   void send(int char, Uint8List v) => _packets.add((char, v));
 }
 
+/// Waits for what should happen, not for a fixed time: a busy computer takes longer.
+Future<void> _until(bool Function() done) async {
+  for (var i = 0; i < 1000 && !done(); i++) {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+  expect(done(), isTrue, reason: 'not within 10 s');
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late Directory tmp;
@@ -279,11 +287,11 @@ void main() {
       c.read(appStateProvider.notifier).toggle(rawRecordingKey);
       for (var k = 0; k < 2; k++) {
         source.connect(true);
-        await Future<void>.delayed(RawRecorder.startDelay + const Duration(milliseconds: 100));
+        await _until(() => c.read(rawRecorderProvider).recording);
         source.send(RawChar.motionData, motion(k, [(1, 2, 3)]));
-        await Future<void>.delayed(const Duration(milliseconds: 5));
+        await pumpEventQueue();
         source.connect(false);
-        await Future<void>.delayed(const Duration(milliseconds: 5));
+        await _until(() => !c.read(rawRecorderProvider).recording);
       }
       expect((await store.list()).length, 2);
       expect(source.starts, 2);

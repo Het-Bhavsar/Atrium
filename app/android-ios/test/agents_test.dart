@@ -72,6 +72,14 @@ void main() {
   );
 
   group('what an agent reads', () {
+    test('readings only go to an https connector, or to this machine', () {
+      expect(connectorUri('https://agents.example.org')?.host, 'agents.example.org');
+      expect(connectorUri('http://127.0.0.1:8790')?.port, 8790);
+      for (final bad in ['http://agents.example.org', 'agents.example.org', 'ftp://127.0.0.1', '', 'http://127.0.0.1.evil.example']) {
+        expect(connectorUri(bad), isNull, reason: bad);
+      }
+    });
+
     test('only the parts switched on', () {
       expect(sharedDay(d, log, {}, _now).keys, ['date']);
       expect(sharedDay(d, log, {ShareKind.heart}, _now).keys, ['date', 'recovery', 'heart']);

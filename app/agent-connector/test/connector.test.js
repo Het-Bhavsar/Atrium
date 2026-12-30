@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createConnector, memoryStore, SHARE_TTL } from '../src/connector.js';
+import { createConnector, memoryStore, PHONE_TTL, phoneOf, SHARE_TTL } from '../src/connector.js';
 
 const A = 'a'.repeat(64);
 const B = 'b'.repeat(64);
@@ -93,11 +93,11 @@ test('a copy that is not refreshed for two days is gone', async () => {
 test('strangers get nothing, keys are never stored, and errors are JSON', async () => {
   const s = setup();
   const { address } = await connected(s);
-  const key = address.split('/')[4];
+  const key = address.split('/')[4].slice(32);
   assert.ok(!s.store.dump().includes(key) && !s.store.dump().includes(A));
   assert.equal((await s.app('GET', '/v1/state', undefined, null)).status, 401);
   assert.deepEqual((await s.app('GET', '/v1/state', undefined, B)).body.agents, []);
-  assert.equal((await s.rpc(`https://c.test/a/${'0'.repeat(64)}/mcp`, 'tools/list')).status, 404);
+  assert.equal((await s.rpc(`${address.slice(0, -68)}${'0'.repeat(64)}/mcp`, 'tools/list')).status, 404);
   const bad = await s.h(new Request('https://c.test/v1/share', { method: 'PUT', headers: { authorization: `Bearer ${A}` }, body: '<html>' }));
   assert.equal(bad.status, 400);
   assert.equal(typeof (await bad.json()).error, 'string');
@@ -105,4 +105,49 @@ test('strangers get nothing, keys are never stored, and errors are JSON', async 
   const r = await broken(new Request('https://c.test/v1/state', { headers: { authorization: `Bearer ${A}` } }));
   assert.equal(r.status, 500);
   assert.equal(typeof (await r.json()).error, 'string');
+});
+
+test('two calls at the same moment both count', async () => {
+  const s = setup();
+  // A store as slow as a real one, so the calls overlap.
+  const wait = () => new Promise((r) => setTimeout(r, 5));
+  const slow = { ...s.store, get: async (k) => (await wait(), s.store.get(k)), set: async (k, v) => (await wait(), s.store.set(k, v)) };
+  const h = createConnector(slow, { now: s.now });
+  const add = (name) => h(new Request('https://c.test/v1/agents', { method: 'POST', headers: { authorization: `Bearer ${A}` }, body: JSON.stringify({ name }) }));
+  await Promise.all(['Grok Bot', 'Claude Duet', 'Dots'].map(add));
+  assert.equal((await s.app('GET', '/v1/state')).body.agents.length, 3);
+});
+
+test('the clean-up deletes an old copy by itself, and later the whole phone', async () => {
+  const s = setup();
+  const { address } = await connected(s);
+  const id = await phoneOf(new Request(address));
+  assert.equal(await phoneOf(new Request('https://c.test/v1/state', { headers: { authorization: `Bearer ${A}` } })), id);
+  assert.equal(await s.h.tidy(id), s.now() + SHARE_TTL + 1000);
+  s.pass(SHARE_TTL + 1000);
+  await s.h.tidy(id);
+  assert.ok(!s.store.dump().includes('"score"'));
+  s.pass(PHONE_TTL);
+  assert.equal(await s.h.tidy(id), null);
+  assert.deepEqual(s.store.keys(), []);
+});
+
+test('a phone that keeps calling is kept', async () => {
+  const s = setup();
+  await connected(s);
+  for (let i = 0; i < 5; i++) {
+    s.pass(PHONE_TTL / 2);
+    assert.equal((await s.app('GET', '/v1/state')).body.agents.length, 1);
+  }
+});
+
+test('too much data, a full connector and an unknown protocol version are refused', async () => {
+  const s = setup();
+  const { address } = await connected(s);
+  assert.equal((await s.app('PUT', '/v1/share', { share: { x: 'y'.repeat(70000) } })).status, 413);
+  const r = await s.h(new Request(address, { method: 'POST', headers: { 'mcp-protocol-version': '1999-01-01' }, body: '{"jsonrpc":"2.0","id":1,"method":"ping"}' }));
+  assert.equal(r.status, 400);
+  const full = createConnector(memoryStore(), { mayAdd: async () => false });
+  const no = await full(new Request('https://c.test/v1/share', { method: 'PUT', headers: { authorization: `Bearer ${A}` }, body: '{"share":{}}' }));
+  assert.equal(no.status, 503);
 });

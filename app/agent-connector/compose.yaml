@@ -1,0 +1,27 @@
+# Copyright (c) 2026 Het Bhavsar
+# SPDX-License-Identifier: Apache-2.0
+# The connector behind Caddy, which gets and renews the HTTPS certificate by itself.
+#   DOMAIN=agents.example.org docker compose up -d
+services:
+  connector:
+    build: .
+    restart: unless-stopped
+    environment:
+      PUBLIC_URL: https://${DOMAIN:?set DOMAIN to the name that points at this server}
+      TRUST_PROXY: "1"
+      MAX_PHONES: ${MAX_PHONES:-1000}
+    volumes: [data:/data]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [connector]
+    # Caddy keeps no access log unless told to. Leave it that way: an agent's address is its key.
+    command: caddy reverse-proxy --from ${DOMAIN} --to connector:8790
+    ports: ["80:80", "443:443"]
+    volumes: [caddy:/data]
+volumes:
+  data:
+  caddy:
