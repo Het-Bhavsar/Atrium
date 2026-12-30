@@ -123,7 +123,7 @@ OtaFailure otaErrorFor(String raw) {
     return const OtaFailure('The pod stopped the update because its battery is low. Put it on the Plinth, then try again.');
   }
   if (t.contains('encrypt') || t.contains('authenticat') || t.contains('bond') || t.contains('pairing')) {
-    return const OtaFailure("The pod didn't accept this phone's pairing for the update. Open Device, let it reconnect, then try again.");
+    return const OtaFailure("The pod didn't accept this phone's pairing for the update. Open Pod, let it reconnect, then try again.");
   }
   if (t.contains('disconnect') || t.contains('connection') || t.contains('timeout') || t.contains('timed out') || t.contains('not connected')) {
     return const OtaLinkLost('The link to the pod dropped during the upload.');

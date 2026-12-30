@@ -75,7 +75,7 @@ class _PairViewState extends ConsumerState<PairView> with SingleTickerProviderSt
     setState(() => _now = _steps.length);
   }
 
-  /// Whether a newer version exists is checked under Device > Pod software, not here.
+  /// Whether a newer version exists is checked under Pod > Pod software, not here.
   String get _doneLine => !kRealData ? 'Paired (demo).' : (_firmware == null ? 'Paired.' : 'Paired. The pod runs software $_firmware.');
 
   @override

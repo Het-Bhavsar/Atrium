@@ -30,7 +30,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Device tab (#15-#21): the pod, its battery and pad, measurement mode and pod actions.
+/// Pod tab (#15-#21): the pod, its battery and pad, measurement mode and pod actions.
 /// Whether background sync can run unhindered (battery optimisation, Background App Refresh); read again on return.
 final backgroundAccessProvider = FutureProvider.autoDispose<bool>((ref) => PodPermissions.backgroundAllowed());
 

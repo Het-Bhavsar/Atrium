@@ -356,7 +356,7 @@ class FirmwareUpdateFlow {
         _go(
           OtaPhase.failed,
           message:
-              "Couldn't reach the pod after it restarted, so the update isn't confirmed. Keep it close and open Device. If the new software doesn't start properly, the pod goes back to ${from ?? 'its previous software'} by itself.",
+              "Couldn't reach the pod after it restarted, so the update isn't confirmed. Keep it close and open Pod. If the new software doesn't start properly, the pod goes back to ${from ?? 'its previous software'} by itself.",
         );
       } else if (now == r.version && kept) {
         _go(OtaPhase.done, progress: 1, current: now);

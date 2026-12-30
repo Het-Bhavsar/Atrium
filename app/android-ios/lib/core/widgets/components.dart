@@ -499,7 +499,7 @@ class StepsDots extends StatelessWidget {
   }
 }
 
-/// Battery pill: "● 60%". Taps through to Device.
+/// Battery pill: "● 60%". Taps through to Pod.
 class PodChip extends StatelessWidget {
   const PodChip(this.status, {this.onPhoto = false, this.onTap, super.key});
   final PodStatus status;

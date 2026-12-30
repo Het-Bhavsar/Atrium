@@ -206,7 +206,7 @@ class FirmwareRelease {
 /// Why an update can't start now, or null when it can. The pod refuses below 3.60 V off the dock; when the app has no
 /// voltage reading, it asks for the dock instead of guessing.
 String? updateBlocker({required bool connected, required bool docked, int? vsysMv, bool batteryLow = false}) {
-  if (!connected) return 'Connect to the pod first: bring it close, then open Device.';
+  if (!connected) return 'Connect to the pod first: bring it close, then open Pod.';
   if (docked) return null;
   if (vsysMv == null || vsysMv <= 0) {
     return "Put the pod on the Plinth to update. Atrium can't read its battery voltage right now, and the pod only updates above 3.60 V off the Plinth.";

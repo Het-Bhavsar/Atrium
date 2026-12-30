@@ -426,7 +426,7 @@ class _EmptyBody extends StatelessWidget {
               : ListRow(
                   icon: 'bolt',
                   title: 'Charge the pod',
-                  subtitle: 'Not connected. Set it on the Plinth, then open Device',
+                  subtitle: 'Not connected. Set it on the Plinth, then open Pod',
                   chevron: true,
                   onTap: () => context.go('/device'),
                 ),
