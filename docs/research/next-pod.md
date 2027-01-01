@@ -1,13 +1,14 @@
-# Next pod: custom cell, jaw-muscle sensing and voice filtering
+# Next pod: custom cell, jaw-muscle sensing, voice filtering and rigid-flex
 
-Three ideas for a pod after EVT, checked on 30 December 2026. These are calculations, simulations and published studies.
-Nothing here has been measured on a pod, and nothing here changes the EVT boards.
+Ideas for a pod after EVT. The first three were checked on 30 December 2026: they are calculations, simulations and published studies.
+Rigid-flex was decided on 1 January 2027. Nothing here has been measured on a pod, and nothing here changes the EVT boards.
 
 | Idea | Verdict | What it needs |
 |---|---|---|
 | **Custom cell, shorter pod** | Holds up, but the cell alone is not enough | A new flex with the charging contacts turned across the pod, and a stepped cell to keep the battery life |
 | **Muscle contacts (EMG) for jaw clenching** | Holds up; the pod already sits on the right muscle | Two or three skin contacts, a proper EMG chip and a new skin pad |
 | **Filtering for bone-conducted voice** | Plain filters are easy but do almost nothing for clarity | A noise remover and speech recogniser trained on real pod recordings |
+| **One rigid-flex board** | Planned for the next version | New layouts of both boards, and a factory that makes fine-pitch (HDI) rigid-flex |
 
 ## 1. Custom cell
 
@@ -89,9 +90,21 @@ The table is the EVT channel (3.3 kHz). The chip's voice channel (8 kHz) scores 
 - **Hardware that helps more than any filter:** a firm path from the skin to the motion chip, and its low-noise voice
   channel, which the nRF52832 cannot clock directly (O-52).
 
+## 4. One rigid-flex board
+
+Today a pod is two rigid boards and a separate flex, joined at 20 small pads. In the next version they are one board: the flex
+layers run through both rigid ends, with the gold charging contacts on the flex as now.
+
+- **No joining.** The factory places the parts and tests the whole board in one go, and it can only go together one way.
+- **Room.** The 10 joining pads on each board go away.
+- **To work out:** the layer stack and thickness against the pod's 5.45 mm height, the bends beside the rigid ends, the antenna
+  feed on the new stack, and price and minimum order from a factory that makes HDI rigid-flex.
+- **Do it together with the custom cell:** turning the charging contacts needs a new flex anyway, so both changes share one layout.
+
 ## Order of work
 
 1. EVT: record talking, clenching, chewing, walking and vehicle clips on several people; measure real battery current.
 2. Bench: muscle contacts 11 mm apart with an EMG evaluation board, next to the pod's motion signal.
 3. Simulate the antenna with a stepped cell, then ask cell makers for a drawing, a price and a minimum order.
-4. Decide the next pod's size, contacts and voice channel together, because they share the same space and battery.
+4. Ask rigid-flex factories for their layer stack, limits, price and minimum order.
+5. Decide the next pod's size, board, contacts and voice channel together, because they share the same space and battery.

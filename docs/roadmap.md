@@ -30,8 +30,10 @@ Where Atrium goes after EVT, and where help is most useful. Items marked **help 
 
 ## Next version
 
-Checked in [`research/next-pod.md`](research/next-pod.md); none of it changes the EVT boards.
+Details in [`research/next-pod.md`](research/next-pod.md); none of it changes the EVT boards.
 
+- **Rigid-flex board.** The two boards and the flex made as one piece, so there is no flex to join by hand: it arrives
+  assembled and ready to fold into the pod ([more](research/next-pod.md#4-one-rigid-flex-board)).
 - **Custom cell.** A stepped cell and charging contacts turned across the pod: about 18 mm long with today's 30 mAh on paper,
   or 17 mm with about 27 mAh. A smaller cell alone does not shorten the pod. This is the version to make in bulk, so decide it
   before paying for moulds ([cost](cost.md#the-smaller-pod-for-a-bulk-order)).
