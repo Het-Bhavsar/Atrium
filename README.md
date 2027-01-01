@@ -67,9 +67,9 @@ We're at the EVT stage, our first engineering build. Follow along, or come and h
 **EVT, January 2027.** The boards are made, and we're bringing up the first pods.
 
 <p align="center">
-  <img src="docs/images/photos/pod_in_palm_2027-01-01.jpg" alt="The inside of an Atrium pod in the palm of a hand: two small boards joined by an orange flex" width="49%">
-  <img src="docs/images/photos/first_panel_2027-01-01.jpg" alt="An assembled Atrium panel held in a hand: two power islands and two radio islands" width="49%">
-  <br><sub>Left: the inside of a pod, in the palm of a hand. Right: a panel with the boards for two pods. Here's <a href="docs/build-assembly-test.md">how a pod goes together</a>.</sub>
+  <img src="docs/images/photos/pod_in_palm_2027-01-01.jpg" alt="The inside of an Atrium pod in the palm of a hand, a little wider than a finger: two small boards joined by an orange flex" width="39%">
+  <img src="docs/images/photos/first_panel_2027-01-01.jpg" alt="An assembled Atrium panel held in a hand: two power islands and two radio islands" width="59%">
+  <br><sub>Left: the inside of a pod in the palm of a hand, about 2 cm long. Right: a panel with the boards for two pods. Here's <a href="docs/build-assembly-test.md">how a pod goes together</a>.</sub>
 </p>
 
 | | |
