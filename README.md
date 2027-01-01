@@ -33,20 +33,19 @@
 
 ---
 
-Atrium is a small pod you stick on the side of your head, at your temple. It's about as long as a fingertip. It's being built to
-follow your pulse, your sleep, how much you move and how your skin temperature changes, and to show it all on your phone.
+Atrium is a small pod you stick on the side of your head, at your temple. It's about as long as a fingertip. It's designed
+to follow your pulse, your sleep, how much you move and how your skin temperature changes, and to show it all on your phone.
 
 You don't need an account, and there's no cloud. What it learns about you stays on your phone unless you choose to share it.
 
 I'm building it in the open. The circuits, the plastic parts, the code, the app and the costs are all here. You can build one,
 change it, or take one piece of it for something of your own.
 
-We're at the EVT stage, the first engineering build: the boards are here and the first pods are coming together. Follow along, or come
-and help.
+We're at the EVT stage, our first engineering build. Follow along, or come and help.
 
 <p align="center">
   <img src="docs/images/renders/hero_silver.jpg" alt="The Atrium pod in metallic silver" width="100%">
-  <br><sub>The pod, rendered from the part files. The boards are made and the first pods are being built.</sub>
+  <br><sub>The Atrium pod, in satin metallic silver.</sub>
 </p>
 
 ## Is this for you?
