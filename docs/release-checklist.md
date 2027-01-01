@@ -36,6 +36,7 @@ A pod firmware release. The app and the charging-case firmware are the v0.2.0-ev
 | Pod firmware unit tests | Host, 2027-01-01 | 200 of 200 pass, and 5 of 5 for the vibration bench rig |
 | Pod firmware in simulation | The released flash file on two nRF52832 models with models of the sensors and charger, 2027-01-01 | 14 scenes, 10 of them on both models: 24 of 24 runs as they must be |
 | Every raw signal at once | Renode, bench build of the same source that steps through the modes by itself, 2027-01-01 | 10 s of mode 12: 38,295 vibration samples, none lost; light, motion and gyroscope complete. With the motion chip silent or the bus stuck for 1 s, one marked gap, then everything carries on. Bluetooth itself was not simulated |
+| Radio island on its own | The released flash file on both models with no power island, 60 s, 2027-01-01 | Starts once, keeps running, light sensor reads. Shown in [getting started](getting-started-nordic.md#quick-start-the-radio-island-on-its-own) |
 | Taps | Both models, bench build of the same source, 2027-01-01 | 4 of 4 as they must be |
 | Update file | Host, 2027-01-01 | Version, checksum and signature read as the app and the bootloader read them; it holds the same code as the merged hex |
 | Live signals page | Chrome engine, host, 2027-01-01 | 8 of 8 tests on packets from the firmware's own code; tried with a stand-in pod on new and old pod software |

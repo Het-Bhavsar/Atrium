@@ -110,6 +110,7 @@ The flex has 10 landing pads at each end (JP1–10 power, JR1–10 radio) that s
      - Prove one joint before you do all 20: VSYS at the radio end to C30 +, under 1 Ω.
      - **No hot air:** part bodies are 0.21–0.33 mm from the landings and the MAXM86161 is 0.55 mm from the radio landing.
      - This method is worked out from the board files and **has not been proven on a pod yet**.
+- **Software first:** the radio island can be flashed and seen on a phone by itself, before any flex ([how](getting-started-nordic.md#quick-start-the-radio-island-on-its-own)).
 - **Bench pod without a flex (fallback, not tried yet):** six enamelled wires, about 0.1 mm, between the islands: VSYS, GND, SDA, SCL, CHG_PG and IMU_INT1. Then VIN to the supply and SWDIO (JR9) and SWDCLK (JR10) to the flasher. It won't fit the shell.
 
   ![Islands joined with six wires](images/flashing/join_with_wires.png)

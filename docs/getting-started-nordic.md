@@ -105,9 +105,26 @@ Then **cut** the tabs with a blade or a fine saw, never snap them, and repeat th
 
 **If a reading is out of range, stop with that pod.**
 
+## Quick start: the radio island on its own
+
+You can load the software and see Atrium on your phone before you join anything. The radio island has the processor, its own
+1.8 V supply, the antenna and the optical sensor, so four thin wires are enough. Keep this island for the bench.
+
+![Four wires on the radio island: SWDCLK, SWDIO, VSYS and GND](images/flashing/flash_one_board.png)
+
+1. Do parts 1 and 2 above, then solder the four wires to the flex pads with the optical sensor facing you: GND (JR1),
+   VSYS (JR2), SWDIO (JR9) and SWDCLK (JR10).
+2. Meter: VSYS to GND above 1 kΩ. VSYS isn't joined to the pad beside it (JR7, I2C data). SWDIO and SWDCLK aren't joined to
+   GND, to VSYS or to each other.
+3. Supply **3.9 V, 50 mA limit**, on VSYS, never the dongle's 5 V. C8 reads 1.80 V.
+4. Plug in the dongle and flash it exactly as in [part 5](#5-power-then-flash), from `./flash.sh check` on.
+
+The light sensor and Bluetooth are on this island. Motion, charging and the battery are on the power island, so they come with
+the whole pod. In both chip simulators the released software starts and keeps running with the power island missing.
+
 ## 3. Solder the flex
 
-Both islands must be on the flex before you flash. The 5 V contact feeds only the power island, and that island makes the
+To flash through the flex, both islands must be on it. The 5 V contact feeds only the power island, and that island makes the
 supply for the radio. With the radio island alone on the flex, nothing turns on.
 
 Follow [section 3 of build, assembly and test](build-assembly-test.md#3-pod-flex-to-islands), and practise on a spare flex.
