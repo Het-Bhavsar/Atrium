@@ -36,6 +36,8 @@ was on release day.
 | X-ray of an assembled panel | JLCPCB's report, reviewed 2027-01-01 | Every ball present. Some gaps are hidden behind other parts and need a meter check |
 | Flex against both islands | Host, on the fabricated Gerbers, 2027-01-01 | Every line joins the right pads; no opens, no shorts |
 | Flasher firmware (`firmware/flasher/`) | A real nRF52840 Dongle, 2027-01-01 | Runs; 1.813 V on a meter. OpenOCD connects to it |
+| Flex soldered by hand through its closed film | Bench, 2027-01-01 | Failed: the solder does not join. Next: open the film over the holes ([section 3](build-assembly-test.md#3-pod-flex-to-islands)) |
+| Pogo-pin charging | Not run | Needs a pod with a cell and a chosen pin ([pogo-charging.md](pogo-charging.md)) |
 | Charging-case board | Not run | Meter check, flash and USB bring-up: [section 9](build-assembly-test.md#9-charging-case) |
 | Pod resistance, rails, flashing, Bluetooth, sensors | Not run | Next, in this order: [getting started](getting-started-nordic.md) |
 

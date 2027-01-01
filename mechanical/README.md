@@ -35,7 +35,7 @@ The enclosure parts of the Atrium EVT build, as drawings, solid models and meshe
 | `pod/` | Top shell, base plate, window gasket, skin pad; assemblies (on the pad, in the skin, with routed boards); `reference-bodies/` for the cell, islands, flex, optical module and stiffener |
 | `case/` | Tub, deck, lid, button and light pipe; the full assembly; the case PCB outline (DXF) |
 | `plinth/` | Plinth housing and the pod on the Plinth |
-| `programming-jig/` | Jig that holds a pod on its SWD contacts |
+| `programming-jig/` | Jig that holds a pod on its contacts, to flash it and to [charge the first pods](../docs/pogo-charging.md) |
 | `packaging/` | Box, pulp tray and card insert |
 | `renders/` | Product renders and sections |
 | `reports/` | Interference and fit-check results |

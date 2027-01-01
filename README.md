@@ -75,6 +75,7 @@ simulations behind the numbers, the firmware for the pod and the case, and the p
 | Read the design | Schematic and PCB PDFs in `hardware/`, drawings in `mechanical/` |
 | Build the firmware | `firmware/tests/fw.sh image`, then `test` and `build` (Docker only) |
 | Flash a pod with a Nordic dongle | [`docs/getting-started-nordic.md`](docs/getting-started-nordic.md) |
+| Charge a first pod with pogo pins | [`docs/pogo-charging.md`](docs/pogo-charging.md) |
 | Order, assemble and pair pods | [`docs/quick-start.md`](docs/quick-start.md) |
 
 ## The story
@@ -184,7 +185,7 @@ If any of this is the part you want to build, start with the [roadmap](docs/road
 | **Optics** | MAXM86161A module (green, red and infrared LEDs, photodiode, front end) behind a pill window. The first boards carry its predecessor, the MAXM86161, because the newer part was out of stock |
 | **Other sensors** | LSM6DSV16BX motion, a skin NTC and a top NTC |
 | **Power** | 30 mAh Li-po (9 × 9 × 4 mm), BQ21061 charger, AP6683 protection, 1.8 V rails; about 4 days in the default mode (to be measured on EVT units) |
-| **Charging** | ENIG contacts on the skin side: VIN at the centre and ground either side, so it charges either way round, plus two SWD contacts for programming and for the charging case. Two snap clips hold the pod in the case |
+| **Charging** | ENIG contacts on the skin side: VIN at the centre and ground either side, so it charges either way round, plus two SWD contacts for programming and for the charging case. The first pods charge on two [pogo pins in a simple fixture](docs/pogo-charging.md); in the case, two snap clips hold the pod on its pins |
 | **Case** | 2-layer board: CH32V003 MCU, BQ24040 charger with cell-temperature cut-off, 5 V boost and current limit into the pod; about 8 pod charges per case charge (estimated) |
 | **Wear** | Upright, window end up. A hidden 0.15 mm disposable pad in a bed under the pod; nothing shows |
 | **Build** | Parts from the LCSC / JLCPCB catalogue; both islands on one panel for one PCBA order |
@@ -250,8 +251,9 @@ made.** The pod boards are being soldered and tested now; nothing has been power
 | Boards | Hand-routed: radio and power islands (6-layer HDI), flex jumper, charging case. DRC: islands and panel 0 errors; flex and case have explained, accepted items ([`hardware/README.md`](hardware/README.md#checks)) |
 | Production files | Gerbers, BOM and CPL for every board, with a 4 × 5 and a 1 × 2 islands panel |
 | **Pod boards** | **Built.** Radio and power islands fabricated, assembled and X-rayed by JLCPCB, and the flex jumpers made. In hand since 1 January 2027 |
-| Bring-up | In progress: resistance checks, flex soldering, first power, then [flashing](docs/getting-started-nordic.md) |
-| **Charging-case board** | **Made.** In hand since 1 January 2027, not powered yet. Its four pogo pins come separately and are [not chosen yet](docs/open-items.md) (O-40), so it can't charge a pod yet |
+| Bring-up | In progress: resistance checks, [flex soldering](docs/build-assembly-test.md#3-pod-flex-to-islands), first power, then [flashing](docs/getting-started-nordic.md) |
+| Charging the first pods | [Two pogo pins in the programming jig](docs/pogo-charging.md), not tried yet |
+| **Charging-case board** | **Made.** In hand since 1 January 2027, not powered yet. Its four pogo pins come separately and are [not chosen yet](docs/open-items.md) (O-40), so the first pods charge on the pogo fixture instead |
 | Enclosure | Pod, skin pad, Plinth, case, jig and packaging CAD with fit checks and drawings |
 | Firmware | Pod 0.2.0 and case 0.1.2. Unit tests pass and the release file runs in two chip simulators; not run on a pod yet |
 | App | Android and iOS app with demo and real-pod modes; v0.2.0 APKs |

@@ -47,9 +47,10 @@ Put GND on the second layer under the I2C pair where width allows. VIN runs from
 ## Assembly
 
 1. Break the islands out of the panel. Their landing pads are in the PCBA paste layer and should carry solder; tin any bare pad. Add tacky flux.
-2. Hold both islands bottom side up in a nest. Lay the flat flex on them, top side down, align it under a microscope and hold it with Kapton.
-3. Heat each landing through the flex: hot-bar in production; by hand a flat blade or chisel tip, about 1 mm across and no longer than the row (3.9 mm power, 4.5 mm radio), pressed on the flex over the pads at 320-340 C for 3-5 s [EST: set on scrap flex, B-7].
-   - The bottom coverlay is open only at the five contacts and H1-H4, so it covers the 20 land vias. The iron never touches copper, no solder shows through, and the joint can't be inspected by eye (O-60).
+2. Before the flex goes on, open the bottom coverlay over the 20 land vias with a scalpel
+   (steps in `docs/build-assembly-test.md`, section 3). The coverlay is open only at the five contacts and H1-H4, and soldering by
+   hand through it did not join (2027-01-01, O-60). A production hot-bar through the closed film is untested.
+3. Hold both islands bottom side up in a nest. Lay the flat flex on them, top side down, align it under a microscope and hold it with Kapton. Then solder each opened land with a fine tip.
    - **No hot air.** Part bodies are 0.21-0.33 mm from the landings (C53, C55, D10, U10, R51 on the power island; U2, C21 on the radio island) and U3 is 0.55 mm from the radio landing.
 4. Before power, at each end:
    - continuity on all 10 lines;

@@ -115,6 +115,8 @@ minichlink -w firmware/case/build/atrium_case.bin flash -b
 Then write the option byte once per board, as in [`firmware/case/README.md`](../firmware/case/README.md): it starts the
 hardware watchdog. **Don't run `minichlink -D`** on a case board; it turns that watchdog off again.
 
+**Charge.** The first pods charge on two pogo pins in the programming jig: [pogo charging](pogo-charging.md).
+
 **Pair.** Install the `pod` APK (or run the app with real data). Start the pod, or lift it out of the case, and
 pair from the app within 60 seconds: the pod only accepts new phones just after it boots and just after a lift.
 

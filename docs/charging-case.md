@@ -1,6 +1,6 @@
 # Charging case
 
-The portable case that carries one pod, charges it from its own cell, and shows the wearer what is going on. The Plinth (desk puck, see [mechanical.md](mechanical.md#plinth)) is an optional desk dock for a later build; the case is the only charger for now.
+The portable case that carries one pod, charges it from its own cell, and shows the wearer what is going on. The Plinth (desk puck, see [mechanical.md](mechanical.md#plinth)) is an optional desk dock for a later build. Until the case is ready, the first pods charge on [two pogo pins](pogo-charging.md).
 
 **Status, 1 January 2027.** The boards are made and in hand, not powered yet. They come without the four pogo pins (P1–P4), which are still to be chosen (O-40). First steps: [section 9 of build, assembly and test](build-assembly-test.md#9-charging-case).
 

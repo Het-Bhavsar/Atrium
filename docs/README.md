@@ -19,6 +19,7 @@
 | [roadmap.md](roadmap.md) | EVT, DVT, the next version, and where help is wanted |
 | [research/next-pod.md](research/next-pod.md) | Ideas for the pod after EVT, checked: custom cell and size, muscle contacts, voice filtering |
 | [certification.md](certification.md) | OSHWA and regulatory notes |
+| [pogo-charging.md](pogo-charging.md) | **Charge the first pods** with two pogo pins, before the charging case is ready |
 | [release-checklist.md](release-checklist.md) | What each release contains, what was tested, and what has been built since |
 
 Images used across the repository are in [`images/`](images/). Earlier designs are in [`legacy/`](../legacy/README.md),

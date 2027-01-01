@@ -99,10 +99,19 @@ The flex has 10 landing pads at each end (JP1–10 power, JR1–10 radio) that s
 - **Join (EVT, by hand):**
   1. Cut the islands out of the panel first, never snap them: the two landings are 2.9 mm apart in the panel and 11.59 mm apart on the flat flex.
   2. Put both islands, bottom side up, and the flat flex, top side down, in a fixture: a 3D-printed nest that holds the island edges, and two dowel-located clamp plates. The nest is not drawn yet (O-60).
-  3. Add tacky flux and align each end under a microscope.
-  4. Heat each landing through the flex: hot-bar if available, otherwise a flat blade or chisel tip, about 1 mm across and no longer than the row (3.9 mm power, 4.5 mm radio), pressed on the flex over the pads at 320–340 °C for 3–5 s [EST: set on scrap flex, B-7].
-     - The flex's bottom coverlay covers the land vias, so the iron never touches copper, no solder shows through, and the joint can't be inspected by eye (O-60).
+  3. **Open the film on the flex.** Its bottom film (coverlay) covers the 20 solder holes, so an iron can't touch metal through it. Soldering by hand through the closed film was tried on 1 January 2027 and the solder did not join (O-60). Lay the bare flex on a hard surface, contact side up. Under a microscope, scrape the film off the 20 round lands with a new scalpel tip, down to bright metal. Stay inside the lands: never in the bend zones, and at the power end a GND track runs between them.
+
+     ![The 20 lands to open on the flex, and the bend zones to leave alone](images/flashing/flex_open_film.png)
+
+  4. Flux and thinly tin each opened land. Give each of the 20 island pads a small, low dome of leaded solder: the flex pads sit slightly below the film around them, so a flat pad may not touch.
+  5. Lay the flex on, align it under the microscope and tape it with Kapton. Touch each land with a fine tip (about 0.4 mm) at 320 °C and a little solder for 1–2 s, GND lands about 3 s. Hold the flex down until the solder sets. Two opposite corners first. Three tries on a pad at most.
+     - Prove one joint before you do all 20: VSYS at the radio end to C30 +, under 1 Ω.
      - **No hot air:** part bodies are 0.21–0.33 mm from the landings and the MAXM86161 is 0.55 mm from the radio landing.
+     - This method is worked out from the board files and **has not been proven on a pod yet**.
+- **Bench pod without a flex (fallback, not tried yet):** six enamelled wires, about 0.1 mm, between the islands: VSYS, GND, SDA, SCL, CHG_PG and IMU_INT1. Then VIN to the supply and SWDIO (JR9) and SWDCLK (JR10) to the flasher. It won't fit the shell.
+
+  ![Islands joined with six wires](images/flashing/join_with_wires.png)
+
 - **Check, before any power:**
   - Continuity on every jumper net.
   - No short between the two pad columns (gap 0.10 mm power, 0.15 mm radio). JP3–JP8 is VIN beside I2C_SCL, and JP2–JP7 and JR2–JR7 are VSYS beside I2C_SDA: a bridge there puts 5 V or 4.5 V on the 1.8 V bus.
@@ -150,7 +159,7 @@ The model is pessimistic: the joint is held at 250 °C and the seal's heat capac
 4. Clip flat copper tweezers or a crocodile clip on the tab between the joint and the seal.
 5. One touch, 1 s or less, fine tip at 330 °C. Let it cool before any second touch. Never touch the seal.
 6. Kapton over each joint. Fold the tabs as the bay drawing shows. Nothing rigid may press on the pouch.
-7. Check: cell voltage at BT1 to BT2 (BT2 is not GND). The pod stays off until 5 V reaches VIN: the charger starts in ship mode. With 5 V on VIN, CHG_PG goes low, and the charge current is about 15 mA once the firmware sets ICHG.
+7. Check: cell voltage at BT1 to BT2 (BT2 is not GND). The pod stays off until 5 V reaches VIN: the charger starts in ship mode. With 5 V on VIN, CHG_PG goes low, and the charge current is about 15 mA once the firmware sets ICHG. Charge the first pods on [two pogo pins](pogo-charging.md).
 
 **Swell:** the bay leaves 0.165 mm above the measured 4.1 mm cell. Measure 10 cells before freezing the shell (O-11), and cycle 300 times (O-21). Hold the cell with the bay, not glue. If a tape is needed, use thin PET double-coated PSA and only where the z-stack has room [VERIFY against the stack].
 
@@ -252,7 +261,7 @@ There is no published factory procedure for PPG. A fixed grey target (or a simpl
 - **Hand tools:** fine-tip iron (0.2 mm conical, 1.2 mm chisel) with a 330 °C setting; hot-air station with a 3 mm nozzle; stereo microscope (10–40×); flat copper clip tweezers.
 - **Consumables:** tacky flux (no-clean), 0.3 mm SAC305 wire, Kapton tape, IPA.
 - **Programmers and meters:** Nordic nRF52840 Dongle for the pod; J-Link for RTT logs and production; WCH-LinkE for the case only; bench supply with a current limit; Nordic PPK2; a 0.1 mm thermocouple for the dummy-cell soldering trial; USB-C power meter.
-- **Jigs:** pod programming jig with P75-class probes (Ø1.02 mm) and a hold-down lid (`mechanical/programming-jig/`); flex-join nest (not drawn yet, O-60); printed shell nest.
+- **Jigs:** pod programming jig (`mechanical/programming-jig/`), which also [charges the first pods](pogo-charging.md), with spring pins of 0.3 N or less and a hold-down lid; flex-join nest (not drawn yet, O-60); printed shell nest.
 - **Adhesives:** medical UV adhesive and lamp; thermal gel; the skin tape for the pads.
 
 ## 12. Open items
@@ -265,7 +274,7 @@ There is no published factory procedure for PPG. A fixed grey target (or a simpl
 | B-4 | Dummy-cell soldering trial with a thermocouple at the seal | Bench, before the first pod |
 | B-5 | Perimeter UV adhesive grade (skin-safe) and leak-test method | Supplier data, bench |
 | B-6 | MSL and protective film on the MAXM86161; reflow bake | ADI data sheet |
-| B-7 | Flex landing peel strength, and the hot-bar or iron settings for heating through the flex (O-60) | Scrap flex |
+| B-7 | Flex joints: prove the opened-film method of section 3 (soldering through the closed film did not join), and measure the landing's peel strength (O-60) | Scrap flex |
 | B-8 | 1N5819WS overload in a pogo short (236–329 mW vs 200–250 mW rated) | Firmware trip ≤ 50 ms: a per-frame check armed from 10 ms after each VIN-on edge, the signature and soft-reset pulses included. Worst cases, host-tested in `firmware/case`: a short present at the edge is cut within 50 ms of it (10 ms + 2 frames), a later short within 40 ms. If the MCU hangs, the 100 ms hardware watchdog (option byte USER 0xDE) resets it, PD0 floats and R10 turns the SY6280 off; after a watchdog reset the feed waits 30 s. Still to be measured with an oscilloscope on a shorted dock (POGO_VIN to GND through 1 Ω, VIN_EN within 50 ms) and with the hang-test image (`case.sh hang-test`, U4.EN within about 100 ms), with the inrush after a VIN-on edge (expected under 2 ms; the 10 µF C50 at the 0.34 A limit charges in 0.15 ms). Inside the 10 ms blanking only the SY6280 limit applies |
 | B-9 | Closed 2026-12-08: every polarised part was checked on JLC's placement pictures against the Gerbers. JLC's engineer had to turn U2, U3, U11, U13 and D10 from the CPL angles, and D10 came back reversed once; all were right before production. Repeat this check on every order: JLC's library angles are not the PCB tool's | – |
 | B-10 | BQ24040: cell-temperature cut-off works, and U2 heat at 200 mA. TH2 sits on the board 3.0 mm from U2, the closest free spot to the charger's TS pin; it may read the charger's own heat (estimate 2–3 °C). Check TH2 against a thermocouple on the cell while charging | First case bring-up (hot air and freeze spray on TH2, thermocouples on U2 and the cell) |

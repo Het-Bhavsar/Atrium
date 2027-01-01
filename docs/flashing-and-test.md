@@ -38,7 +38,7 @@ nRESET (P0.21, ball H1) goes to a test pad on the radio island only; `recover` a
 CAD in `mechanical/programming-jig/` (STEP, STL, drawings).
 
 - The nest is the pod outline + 0.20 mm, 2.0 mm deep. Put the pod in **window end toward the arrow**.
-- Four spring probes, P75 class (Ø1.02 mm plunger) in Ø1.7 mm receptacles [VERIFY with the probe you buy]. Bed-of-nails style: the probes come up from below, and a lid or a finger holds the pod down.
+- Four spring pins in Ø1.7 mm holes, **0.3 N or less each** with a round or flat tip of Ø0.7 mm or less. P75-class probes were the first idea; many push harder than the contacts are designed for, so check the force first (O-67). The same jig [charges the first pods](pogo-charging.md). Bed-of-nails style: the probes come up from below, and a lid or a finger holds the pod down.
 - Wiring: VIN to 5 V through a 100 mA current limit; GND; SWDIO / SWDCLK to the probe; the jig's 1.8 V LDO to the probe's VTref.
 
 ## Probe points
