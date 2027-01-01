@@ -4,7 +4,7 @@ This is the contract between the pod firmware (`firmware/src/ble/`) and the app.
 
 Feature numbers (#n) refer to [`FEATURES.md`](FEATURES.md).
 
-**Rev 19** opens every raw signal (firmware after 0.2.0); nothing earlier changes, so a rev 18 app still works:
+**Rev 19** opens every raw signal (pod firmware 0.3.0); nothing earlier changes, so a rev 18 app still works:
 - New Gyro Data (0x0208, N): the gyroscope, in the same packet layout and pod axes as Motion Data.
 - PPG Control bit 3 switches it on, in every mode that runs the motion sensor. On firmware 0.2.0 and earlier the characteristic is missing and a value above 7 is refused (0x13): write 3 instead.
 - Mode (0x0601) takes 12: light, motion, gyroscope and bone vibration at the same time (§4.4).

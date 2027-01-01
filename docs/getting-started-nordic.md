@@ -41,8 +41,8 @@ nrfutil install nrf5sdk-tools
 brew install open-ocd
 ```
 
-Get this repository, and download `atrium-pod-0.2.0-merged.hex` from the
-[v0.2.0-evt release](https://github.com/Het-Bhavsar/Atrium/releases/tag/v0.2.0-evt) into `firmware/flasher/`. **Don't use
+Get this repository, and download `atrium-pod-0.3.0-merged.hex` from the
+[v0.3.0-evt release](https://github.com/Het-Bhavsar/Atrium/releases/tag/v0.3.0-evt) into `firmware/flasher/`. **Don't use
 pod firmware 0.1.1:** it does not support the motion sensor on these boards.
 
 ## 1. Turn the dongle into the flasher
@@ -171,7 +171,7 @@ skin side. For a pod that will be worn, use the [programming jig](flashing-and-t
    stays open and starts the pod:
 
    ```bash
-   ./flash.sh pod atrium-pod-0.2.0-merged.hex
+   ./flash.sh pod atrium-pod-0.3.0-merged.hex
    ```
 
 Every run ends with **DONE** or **STOP**. Keep the supply on from erase to finish: a power cut in between can lock the chip

@@ -36,7 +36,7 @@ module, the LSM6DSV16BX motion sensor, the BQ21061 charger, the cell and its pro
 case MCU and the passives. Their internal designs are not open, and OSHWA does not require them to be. The names
 "Atrium" and "Local Forge" and their logos are not licensed (see the README).
 
-**Later versions.** The certificate names version 0.1.0-evt. Releases since then (v0.1.1-evt to v0.2.0-evt) keep the
+**Later versions.** The certificate names version 0.1.0-evt. Releases since then (v0.1.1-evt to v0.3.0-evt) keep the
 same licences and publish the same kinds of files. Register a later version that changes the hardware materially under
 a new UID at [application.oshwa.org](https://application.oshwa.org/) instead of editing this one.
 

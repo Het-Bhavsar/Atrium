@@ -5,11 +5,11 @@
 #   ./flash.sh status      the flasher's own voltage. No pod needed.
 #   ./flash.sh check       does the pod's chip answer? Reads only, changes nothing.
 #   ./flash.sh pod [file]  erase the chip, write, verify, start.
-#                          file: atrium-pod-0.2.0-merged.hex from the release, or your own build
+#                          file: atrium-pod-0.3.0-merged.hex from the release, or your own build
 #                          (default: firmware/build/atrium_pod_merged.hex).
 # Every run ends with DONE or STOP. Guide: docs/getting-started-nordic.md
 HERE=$(cd "$(dirname "$0")" && pwd)
-RELEASED=d37e5e13709f6b4e9f37caefce0a28c9236f4c25f131e3249aaf98db05a6c9aa
+RELEASED=de9e3192123363fb46aed34661acd4e4544d460fc32c10ce5f8f2e7f2eae21be
 stop() { echo "STOP: $*"; exit 1; }
 case "$1" in status|check|pod) ;; *) sed -n '4,11s/^# \{0,1\}//p' "$0"; exit 2;; esac
 
@@ -32,7 +32,7 @@ if [ "$1" = pod ]; then
   [ -f "$HEX" ] || stop "no such file: $HEX"
   HEX=$(cd "$(dirname "$HEX")" && pwd)/$(basename "$HEX")
   SUM=$( (shasum -a 256 "$HEX" || sha256sum "$HEX") 2>/dev/null | cut -c1-64)
-  if [ "$SUM" = "$RELEASED" ]; then echo "File: released pod firmware 0.2.0"; else echo "File: your own build, not the released 0.2.0"; fi
+  if [ "$SUM" = "$RELEASED" ]; then echo "File: released pod firmware 0.3.0"; else echo "File: your own build, not the released 0.3.0"; fi
   read -r -p "This erases the pod's chip. Type pod to go on: " a
   [ "$a" = pod ] || stop "cancelled, nothing was done"
 fi

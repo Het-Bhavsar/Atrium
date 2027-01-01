@@ -121,14 +121,14 @@ From the EVT baseline netlist (`hardware/design-data/netlist/atrium_nets.yaml`) 
 | Flash (internal, 512 KB) | Offset | Size |
 |---|---|---|
 | MCUboot | 0x00000 | 32 KB (26.2 KB used) |
-| Slot 0, app | 0x08000 | 220 KB (211.2 KB of the 216.9 KB the linker allows with swap-move) |
+| Slot 0, app | 0x08000 | 220 KB (184.7 KB of the 216.9 KB the linker allows with swap-move) |
 | Slot 1, update image | 0x3F000 | 220 KB |
 | Settings and bonds (NVS) | 0x76000 | 8 KB, the two-sector minimum |
 | Log | 0x78000 | 32 KB, 8 pages |
 
-RAM use is 57.3 KB of 64 KB. These are 0.2.0's figures; the gyroscope and mode 12 add about 2.0 KB of flash and 2.5 KB of RAM.
+RAM use is 58.8 KB of 64 KB. Both figures are 0.3.0's.
 
-**Fitting 220 KB.** With logging the app is 252 KB. The release image turns logging off (32.5 KB), GATT robust caching, LE ping, controller privacy and the coded PHY (the nRF52832 has none) off, and uses the small printf: 213.8 KB. MCUboot fits 32 KB only with ECDSA P-256: the default RSA-2048 is 2.1 KB over and Ed25519 5.5 KB over, and serial recovery is 1.3 KB over (there is no UART for it anyway).
+**Fitting 220 KB.** With logging the first release was 252 KB. The release image turns logging off (32.5 KB), GATT robust caching, LE ping, controller privacy and the coded PHY (the nRF52832 has none) off, and uses the small printf, which took it to 213.8 KB (0.3.0: 184.7 KB). MCUboot fits 32 KB only with ECDSA P-256: the default RSA-2048 is 2.1 KB over and Ed25519 5.5 KB over, and serial recovery is 1.3 KB over (there is no UART for it anyway).
 
 ## Programming and debug
 
@@ -171,7 +171,7 @@ nrfutil device program --firmware build/atrium_pod_merged.hex --options chip_era
 - There is no upload below 3.60 V (VSYS) off the dock.
 - A new image confirms itself once it is healthy after 60 s. If it is still unhealthy at 300 s, it reboots, and MCUboot restores the previous image.
 - Signing key. `fw.sh build` signs with MCUboot's public development key unless `ATRIUM_SIGNING_KEY` names your own ECDSA P-256 key (`imgtool keygen -k atrium-ecdsa-p256.pem -t ecdsa-p256`): `ATRIUM_SIGNING_KEY=$HOME/keys/atrium-ecdsa-p256.pem firmware/tests/fw.sh build`. The key goes into MCUboot as the trusted public key and signs the app, so a pod flashed with a production build accepts only updates signed with that key. Keep the key outside the repository (`*.pem` is ignored) and in a folder Docker can share.
-- Version. `src/VERSION` sets the image version (0.2.0) that MCUboot and MCUmgr report; bump it with every release. The DIS Firmware Revision adds the commit (`0.2.0+<commit>`). A signing version set by hand must match `VERSION`, or the build stops; `fw.sh build` then checks the signed image with `tests/check_version.py`.
+- Version. `src/VERSION` sets the image version (0.3.0) that MCUboot and MCUmgr report; bump it with every release. The DIS Firmware Revision adds the commit (`0.3.0+<commit>`). A signing version set by hand must match `VERSION`, or the build stops; `fw.sh build` then checks the signed image with `tests/check_version.py`.
 
 ## Power and charge logic
 

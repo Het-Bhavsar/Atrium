@@ -35,8 +35,7 @@ Motion is the accelerometer, in three directions. Turning is the gyroscope: how 
 vibration is the accelerometer running much faster, in the one direction that points into the skin, so it can pick up your voice. On its
 own it runs with the light off, which saves battery.
 
-**Turning** and **Everything at once** are in the pod software in this repo, and come with the next release after 0.2.0. With 0.2.0 the
-page shows everything else.
+**Turning** and **Everything at once** need pod software 0.3.0 or newer. With 0.2.0 the page shows everything else.
 
 ## Use it in your own program
 

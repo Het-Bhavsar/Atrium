@@ -79,7 +79,7 @@ We're at the EVT stage, our first engineering build. Follow along, or come and h
 | **Charging** | First pods charge on [two spring pins in a printed holder](docs/pogo-charging.md) |
 | **Charging case** | Board made, bring-up next |
 | **Plastic parts** | Designed and [checked in 3D](mechanical/README.md#see-it-move). Ready to print at home |
-| **Pod software** | Version 0.2.0, tested in simulators, ready to load |
+| **Pod software** | Version 0.3.0, tested in simulators, ready to load |
 | **App** | Android and iPhone. [Try it now](#get-the-app) with sample data |
 
 What we're working on next is in the [roadmap](docs/roadmap.md), and the engineering list is in [open items](docs/open-items.md).
