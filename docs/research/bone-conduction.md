@@ -65,7 +65,8 @@ real recordings to be worse. More in [next pod](next-pod.md#3-filtering-for-bone
 - **Train.** Two open datasets may be used commercially with credit: [Vibravox](https://huggingface.co/datasets/Cnam-LMSSC/vibravox)
   (French) and [TAPS](https://huggingface.co/datasets/yskim3271/Throat_and_Acoustic_Pairing_Speech_Dataset) (Korean), both CC BY 4.0.
 
-**Stream it:** the pod's raw bone vibration can go live to your computer and into your own code: [live signals](../../app/live-signals/README.md).
+**Stream it:** the pod's raw bone vibration can go live to your computer and into your own code, on its own or together with the
+light, motion and gyroscope: [live signals](../../app/live-signals/README.md).
 
 **Privacy:** recording should only start when you ask, and only with consent. Voice recordings of volunteers never go in this repository.
 

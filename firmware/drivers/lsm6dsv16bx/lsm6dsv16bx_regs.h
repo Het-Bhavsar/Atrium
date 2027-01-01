@@ -28,14 +28,16 @@
 #define LSM6DSV16BX_REG_INT1_CTRL       0x0D /* 0 INT1_DRDY_XL */
 #define LSM6DSV16BX_REG_WHO_AM_I        0x0F
 #define LSM6DSV16BX_REG_CTRL1           0x10 /* ODR_XL[3:0], OP_MODE_XL[6:4] */
-#define LSM6DSV16BX_REG_CTRL2           0x11 /* gyroscope ODR: 0 = off */
+#define LSM6DSV16BX_REG_CTRL2           0x11 /* ODR_G[3:0], OP_MODE_G[6:4]; 0 = gyroscope off */
 #define LSM6DSV16BX_REG_CTRL3           0x12 /* 0 SW_RESET, 2 IF_INC, 6 BDU, 7 BOOT */
 #define LSM6DSV16BX_REG_CTRL4           0x13 /* 1 DRDY_PULSED */
+#define LSM6DSV16BX_REG_CTRL6           0x15 /* FS_G[3:0], LPF1_G_BW[6:4] */
 #define LSM6DSV16BX_REG_CTRL7           0x16 /* 7 AH_QVAR_EN: kept 0 */
 #define LSM6DSV16BX_REG_CTRL8           0x17 /* FS_XL[1:0]: 0 = +-2 g */
 #define LSM6DSV16BX_REG_CTRL9           0x18 /* 3 LPF2_XL_EN */
 #define LSM6DSV16BX_REG_FIFO_STATUS1    0x1B /* DIFF_FIFO[7:0], then FIFO_STATUS2 */
 #define LSM6DSV16BX_REG_STATUS          0x1E /* 0 XLDA */
+#define LSM6DSV16BX_REG_OUTX_L_G        0x22 /* gyroscope X, Y, Z, little-endian: X comes first */
 #define LSM6DSV16BX_REG_OUTZ_L_A        0x28 /* Z, Y, X, little-endian: Z comes first */
 /* tap recognition (ST AN5845 Rev 2, 5.5) */
 #define LSM6DSV16BX_REG_FUNCTIONS_ENABLE 0x50 /* 7 INTERRUPTS_ENABLE */
@@ -62,6 +64,15 @@
 /* +-2 g: 0.061 mg per LSB (ST's lsm6dsv16bx_from_fs2_to_mg) */
 #define LSM6DSV16BX_UG_PER_LSB 61
 
+/* gyroscope: OP_MODE_G 101 is low-power (7.5 to 240 Hz), FS_G 0011 is +-1000 dps at 0.035 dps
+ * per LSB (ST's lsm6dsv16bx_from_fs1000_to_mdps). From power-down ST asks for 70 ms and two
+ * samples (high-performance) or one (low-power) before the data counts: 137 ms at 15 Hz
+ * (AN5845 3.9). */
+#define LSM6DSV16BX_OP_G_LP        0x5
+#define LSM6DSV16BX_FS_G_1000DPS   0x3
+#define LSM6DSV16BX_MDPS_PER_LSB   35
+#define LSM6DSV16BX_GYRO_SETTLE_MS 150
+
 /* ODR_XL code for a rate in mHz, exact: 15000 -> 0x3, 120000 -> 0x6, 3840000 -> 0xB,
  * 7680000 -> 0xC; 0 for 0 (power-down). Returns -1 for a rate the chip does not have. */
 int lsm6dsv16bx_odr_code(uint32_t mhz);
@@ -72,6 +83,9 @@ uint32_t lsm6dsv16bx_odr_mhz(uint8_t code);
 /* CTRL1 for a rate: low-power 2-average up to lp_max_mhz, high-performance above; 0 for
  * power-down. Returns -1 for a rate the chip does not have. */
 int lsm6dsv16bx_ctrl1(uint32_t mhz, uint32_t lp_max_mhz);
+
+/* CTRL2 for a gyroscope rate, with the same power-mode rule; the gyroscope has no 1.875 Hz. */
+int lsm6dsv16bx_ctrl2(uint32_t mhz, uint32_t lp_max_mhz);
 
 /* While taps are watched the accelerometer runs at 240 Hz, the fastest low-power rate: 49 uA
  * against 6.8 uA at 15 Hz (AN5845 Table 10, 1.8 V). ST recommends at least 480 Hz for taps, which
@@ -92,6 +106,9 @@ void lsm6dsv16bx_tap_regs(uint8_t axis, uint8_t threshold,
 
 /* OUTZ_L_A..OUTX_H_A (or one FIFO word's 6 data bytes), in chip order x, y, z */
 void lsm6dsv16bx_xyz(const uint8_t raw[6], int16_t xyz[3]);
+
+/* OUTX_L_G..OUTZ_H_G (or one gyroscope FIFO word's 6 data bytes), in chip order x, y, z */
+void lsm6dsv16bx_gyro_xyz(const uint8_t raw[6], int16_t xyz[3]);
 
 /* One axis in micro m/s^2 at +-2 g */
 int32_t lsm6dsv16bx_lsb_to_ums2(int16_t lsb);

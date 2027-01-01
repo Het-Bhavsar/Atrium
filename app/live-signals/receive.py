@@ -11,10 +11,11 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 
 def on_packet(p):
-    """One packet. p["kind"] is "light", "motion" or "bone".
+    """One packet. p["kind"] is "light", "motion", "gyro" or "bone".
 
     light   p["counts"] = {"green": [...], "ir": [...], "red": [...], "ambient": [...]}  (the ones that are on)
     motion  p["mg"] = [[x, y, z], ...]
+    gyro    p["dps"] = [[x, y, z], ...]  (degrees a second)
     bone    p["mg"] = [...], p["index"] = number of the first sample, p["gap"] = samples were lost before it
     always  p["rate_hz"], p["pod_ms"] (the pod's clock, first sample), p["rx_ms"] (this computer's), p["sequence"]
     """

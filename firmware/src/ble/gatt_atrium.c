@@ -40,6 +40,7 @@ DECL(uuid_motion, 0x0204);
 DECL(uuid_oxygen, 0x0205);
 DECL(uuid_fitq, 0x0206);
 DECL(uuid_vib, 0x0207);
+DECL(uuid_gyro, 0x0208);
 DECL(uuid_temp_svc, 0x0300);
 DECL(uuid_temp, 0x0301);
 DECL(uuid_act_svc, 0x0400);
@@ -72,20 +73,22 @@ extern const struct bt_gatt_service_static log_svc;
 static const struct ble_handlers *handlers;
 static bool ppg_stream;
 static bool motion_stream;
+static bool gyro_stream;
 static uint16_t ppg_seq;
 static uint16_t motion_seq;
+static uint16_t gyro_seq;
 static uint8_t pulse_detail[5];
 /* fit mode (PPG Control bit 2): green at 25 Hz before wear says worn, for the fit guide */
 #define FIT_MAX_MS (180U * 1000U)
 static atomic_t fit_on;
 static uint32_t fit_t0;
-/* research mode (6 to 11) for this connection only: never stored, so a reboot, a disconnect or
+/* research mode (6 to 12) for this connection only: never stored, so a reboot, a disconnect or
  * the Plinth ends it, and the stored choice comes back */
 static atomic_t research;
 /* Vibration Data notifications queued and not yet sent: the drain thread must never block on
  * the BLE buffers, so past VIB_INFLIGHT_MAX a packet is dropped (the sample index shows it).
- * 2 of the 3 ATT and ACL TX buffers (CONFIG_BT_ATT_TX_COUNT, BT_BUF_ACL_TX_COUNT), so the
- * other notifications keep one: 2 x 244 B per connection event, 32.5 kB/s at 15 ms */
+ * 2 of the 5 ATT and ACL TX buffers (CONFIG_BT_ATT_TX_COUNT, BT_BUF_ACL_TX_COUNT), so the
+ * other notifications keep three (mode 12 has light, motion and gyroscope beside it): 2 x 244 B per connection event, 32.5 kB/s at 15 ms */
 #define VIB_INFLIGHT_MAX 2
 static atomic_t vib_inflight;
 
@@ -146,15 +149,17 @@ static void ppg_sink(const uint8_t *raw, size_t len)
 	}
 }
 
-static void motion_sink(const int16_t (*xyz)[3], size_t n, uint32_t t_first_ms, uint32_t rate_mhz)
+/* Motion Data and Gyro Data: one layout */
+static void xyz_notify(const struct bt_gatt_attr *attr, uint16_t *seq, const int16_t (*xyz)[3],
+		       size_t n, uint32_t t_first_ms, uint32_t rate_mhz)
 {
 	struct bt_conn *c = ble_conn();
 	uint8_t pkt[8 + SENSORS_MOTION_BATCH * 6];
 
-	if (!c || !motion_stream || bt_gatt_get_mtu(c) - 3U < 8U + n * 6U) {
+	if (!c || bt_gatt_get_mtu(c) - 3U < 8U + n * 6U) {
 		return;
 	}
-	sys_put_le16(motion_seq++, pkt);
+	sys_put_le16((*seq)++, pkt);
 	sys_put_le16(gatt_motion_rate(rate_mhz), &pkt[2]);
 	sys_put_le32(t_first_ms, &pkt[4]);
 	for (size_t i = 0; i < n; i++) {
@@ -162,7 +167,21 @@ static void motion_sink(const int16_t (*xyz)[3], size_t n, uint32_t t_first_ms, 
 			sys_put_le16((uint16_t)xyz[i][k], &pkt[8 + i * 6 + k * 2]);
 		}
 	}
-	(void)bt_gatt_notify(c, &ppg_svc.attrs[10], pkt, (uint16_t)(8 + n * 6));
+	(void)bt_gatt_notify(c, attr, pkt, (uint16_t)(8 + n * 6));
+}
+
+static void motion_sink(const int16_t (*xyz)[3], size_t n, uint32_t t_first_ms, uint32_t rate_mhz)
+{
+	if (motion_stream) {
+		xyz_notify(&ppg_svc.attrs[10], &motion_seq, xyz, n, t_first_ms, rate_mhz);
+	}
+}
+
+static void gyro_sink(const int16_t (*xyz)[3], size_t n, uint32_t t_first_ms, uint32_t rate_mhz)
+{
+	if (gyro_stream) {
+		xyz_notify(&ppg_svc.attrs[22], &gyro_seq, xyz, n, t_first_ms, rate_mhz);
+	}
 }
 
 static void vib_sent(struct bt_conn *c, void *user)
@@ -198,20 +217,23 @@ static ssize_t write_ppg_ctrl(struct bt_conn *c, const struct bt_gatt_attr *a, c
 	ARG_UNUSED(c);
 	ARG_UNUSED(a);
 	ARG_UNUSED(flags);
-	if (off || len != 1 || ((const uint8_t *)buf)[0] > 7) {
+	if (off || len != 1 || ((const uint8_t *)buf)[0] > 15) {
 		return BT_GATT_ERR(BT_ATT_ERR_VALUE_NOT_ALLOWED);
 	}
-	/* bit 0: raw PPG stream, bit 1: raw accelerometer stream, bit 2: fit mode */
+	/* bit 0: raw PPG stream, bit 1: raw accelerometer stream, bit 2: fit mode, bit 3: raw
+	 * gyroscope stream, which also powers the gyroscope */
 	uint8_t v = ((const uint8_t *)buf)[0];
 
 	ppg_stream = v & 0x01;
 	motion_stream = v & 0x02;
+	gyro_stream = v & 0x08;
 	if (v & 0x04) {
 		fit_t0 = k_uptime_get_32();
 	}
 	atomic_set(&fit_on, (v & 0x04) ? 1 : 0);
 	sensors_set_ppg_sink(ppg_stream ? ppg_sink : NULL);
 	sensors_set_motion_sink(motion_stream ? motion_sink : NULL);
+	sensors_set_gyro_sink(gyro_stream ? gyro_sink : NULL);
 	return len;
 }
 
@@ -269,6 +291,10 @@ BT_GATT_SERVICE_DEFINE(ppg_svc,
 	BT_GATT_CCC(NULL, CCC_P),
 	/* attrs[19]: vib_sink */
 	BT_GATT_CHARACTERISTIC(&uuid_vib.uuid, BT_GATT_CHRC_NOTIFY, BT_GATT_PERM_NONE, NULL, NULL,
+			       NULL),
+	BT_GATT_CCC(NULL, CCC_P),
+	/* attrs[22]: gyro_sink */
+	BT_GATT_CHARACTERISTIC(&uuid_gyro.uuid, BT_GATT_CHRC_NOTIFY, BT_GATT_PERM_NONE, NULL, NULL,
 			       NULL),
 	BT_GATT_CCC(NULL, CCC_P),
 );
@@ -703,9 +729,11 @@ void gatt_atrium_disconnected(void)
 	atomic_set(&research, 0);
 	ppg_stream = false;
 	motion_stream = false;
+	gyro_stream = false;
 	atomic_set(&fit_on, 0);
 	sensors_set_ppg_sink(NULL);
 	sensors_set_motion_sink(NULL);
+	sensors_set_gyro_sink(NULL);
 	sensors_set_vib_sink(NULL, 0);
 	atomic_set(&vib_inflight, 0);
 	k_mutex_lock(&xfer_lock, K_FOREVER);

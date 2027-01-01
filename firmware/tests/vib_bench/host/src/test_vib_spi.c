@@ -3,9 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * The bench rig's SPI drain (vib_spi.c) against a simulated LSM6DSV16BX: register file, FIFO of
- * 438 words (the LSM6DSOX's 3 kB / 7 B, kept as the smaller, harder case [VERIFY the LSM6DSV16BX
- * FIFO depth in DS13771]) filled at 7680 Hz in FIFO mode (stops when full), burst reads that roll from 0x7E back to 0x78, and SPI time at 8 MHz plus a fixed
- * per-transfer overhead. The drain runs as main.c runs it: poll, sleep 1 ms when idle.
+ * 256 words (ST AN5845 Rev 2, 8) filled at 7680 Hz in FIFO mode (stops when full), burst reads
+ * that roll from 0x7E back to 0x78, and SPI time at 8 MHz plus a fixed per-transfer overhead. The drain runs as main.c runs it: poll, sleep 1 ms when idle.
  */
 #include <zephyr/ztest.h>
 
@@ -14,7 +13,7 @@
 
 #include "vib_spi.h"
 
-#define CAP          438
+#define CAP          256
 #define PERIOD_NS    130208ULL /* 1e12 / 7680000 mHz, truncated as vib_cap does */
 #define BYTE_NS      1000ULL   /* 8 MHz SPI */
 #define XFER_OVH_NS  40000ULL  /* driver call, chip-select and DMA set-up [ASSUMED, generous] */
@@ -299,20 +298,20 @@ ZTEST(vib_spi, test_gap_free_7680hz_60s)
 	zassert_equal(rl.samples + vs.cap.n + sim.count, made, "every sample out or in flight");
 	zassert_true(made >= 7679 * 60);
 	zassert_true(abs(rl.worst_t_err_us) <= 1200, "%d", rl.worst_t_err_us);
-	zassert_true(vs.st.max_level < CAP / 4, "%u", vs.st.max_level);
+	zassert_true(vs.st.max_level < CAP / 3, "%u", vs.st.max_level);
 	zassert_equal(sim.short_xfers, 0);
 }
 
-ZTEST(vib_spi, test_50ms_hold_off_still_gap_free)
+ZTEST(vib_spi, test_25ms_hold_off_still_gap_free)
 {
 	start();
-	/* the FIFO holds 438 words, 57 ms: a 50 ms hold-off once a second loses nothing */
-	drain(5ULL * 1000000000ULL, 50000000, 1000000000);
+	/* the FIFO holds 256 words, 33 ms: a 25 ms hold-off once a second loses nothing */
+	drain(5ULL * 1000000000ULL, 25000000, 1000000000);
 	zassert_equal(sim.lost, 0);
 	zassert_equal(rl.gap_pkts, 0);
 	zassert_equal(rl.bad, 0);
 	zassert_equal(rl.value_err, 0);
-	TC_PRINT("50 ms hold-off: max FIFO %u of %u words\n", vs.st.max_level, CAP);
+	TC_PRINT("25 ms hold-off: max FIFO %u of %u words\n", vs.st.max_level, CAP);
 }
 
 ZTEST(vib_spi, test_fifo_full_is_flagged)

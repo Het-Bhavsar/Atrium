@@ -39,6 +39,21 @@ int lsm6dsv16bx_ctrl1(uint32_t mhz, uint32_t lp_max_mhz)
 	return odr | ((lp ? LSM6DSV16BX_OP_LP_2AVG : LSM6DSV16BX_OP_HP) << 4);
 }
 
+int lsm6dsv16bx_ctrl2(uint32_t mhz, uint32_t lp_max_mhz)
+{
+	int odr = lsm6dsv16bx_odr_code(mhz);
+
+	if (odr <= 0) {
+		return odr;
+	}
+	if (odr == 1) {
+		return -1; /* 1.875 Hz is the accelerometer's alone */
+	}
+	bool lp = mhz <= lp_max_mhz && mhz <= LP_MAX_ODR_MHZ;
+
+	return odr | ((lp ? LSM6DSV16BX_OP_G_LP : 0) << 4);
+}
+
 void lsm6dsv16bx_tap_regs(uint8_t axis, uint8_t threshold,
 			  struct lsm6dsv16bx_reg w[LSM6DSV16BX_TAP_WRITES])
 {
@@ -61,6 +76,13 @@ void lsm6dsv16bx_xyz(const uint8_t raw[6], int16_t xyz[3])
 	xyz[2] = (int16_t)(raw[0] | (raw[1] << 8));
 	xyz[1] = (int16_t)(raw[2] | (raw[3] << 8));
 	xyz[0] = (int16_t)(raw[4] | (raw[5] << 8));
+}
+
+void lsm6dsv16bx_gyro_xyz(const uint8_t raw[6], int16_t xyz[3])
+{
+	for (int i = 0; i < 3; i++) {
+		xyz[i] = (int16_t)(raw[2 * i] | (raw[2 * i + 1] << 8));
+	}
 }
 
 int32_t lsm6dsv16bx_lsb_to_ums2(int16_t lsb)

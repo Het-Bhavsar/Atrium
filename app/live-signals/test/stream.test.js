@@ -29,6 +29,18 @@ test('motion: both ways of writing the rate, and the ends of the range', () => {
   assert.deepEqual([a.samples.length, a.samples[0], a.samples[11]], [12, [-1000, 32767, -32768], [-989, 32756, -32757]]);
 });
 
+test('gyroscope: like motion, in degrees a second', () => {
+  const [a, b] = of(A.GYRO);
+  assert.deepEqual([a.kind, a.rate_hz, b.rate_hz, b.uptime_ms, a.samples.length], ['gyro', 15, 120, 777000, 12]);
+  assert.deepEqual([a.samples[0], a.samples[11]], [[1000, -32768, 32767], [989, -32757, 32756]]);
+  assert.deepEqual(A.message(a, 1).dps[0], [35, -1146.88, 1146.845]);
+  assert.equal(of(A.MOTION).every((p) => p.kind === 'motion'), true);
+  const file = Buffer.concat([A.MAGIC, A.record(A.GYRO, packets.find((p) => p.char === A.GYRO).bytes, 1798761600000)]);
+  const [head, row] = A.tables(new Uint8Array(file)).gyro.join('').split('\n');
+  assert.equal(head, 'phone_rx_utc,phone_rx_ms,pod_uptime_ms,sequence,x_dps,y_dps,z_dps,rate_hz');
+  assert.equal(row, '2027-01-01T00:00:00.000Z,1798761600000,123460.0,0,35.000,-1146.880,1146.845,15');
+});
+
 test('bone: every sample in order, and the gap is marked', () => {
   const ps = of(A.BONE), got = ps.flatMap((p) => p.samples);
   assert.ok(got.length > 300);

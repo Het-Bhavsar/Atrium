@@ -13,6 +13,7 @@
 #include <zephyr/logging/log.h>
 
 #include "lsm6dsv16bx.h"
+#include "lsm6dsv16bx_regs.h"
 #include "mlc.h"
 #include "ppg.h"
 #include "pulse.h"
@@ -52,11 +53,15 @@ static uint32_t g_n;
  * The hold matches interpolation on the 44 walk and run records (ML_PLAN.md 4). */
 static int16_t acc_now[3];
 static bool acc_valid;
-static sensors_motion_sink_t motion_sink;
-static int16_t mbuf[SENSORS_MOTION_BATCH][3];
-static uint8_t mbuf_n;
-static uint32_t mbuf_t0;
-static uint32_t imu_rate_mhz;
+/* three-axis samples on their way to BLE */
+struct batch {
+	sensors_motion_sink_t sink;
+	int16_t buf[SENSORS_MOTION_BATCH][3];
+	uint8_t n;
+	uint32_t t0;
+};
+static struct batch motion_batch, gyro_batch;
+static uint32_t imu_rate_mhz; /* of the motion samples (mode_motion_mhz) */
 /* research modes: PPG samples averaged per 25 Hz filter sample, accelerometer samples per
  * step-rhythm sample (modes.h); 1 in every other mode */
 static uint8_t algo_k = 1;
@@ -76,11 +81,16 @@ static uint8_t norm_len = 1; /* samples in 8 s at the rhythm rate (mlc_rhythm_le
 static uint8_t norm_head;
 static uint8_t norm_n;
 
-/* vibration capture (vibcap.h), research modes 10 and 11: the drain thread reads the FIFO
- * under imu_bus; sensors_set_mode stops it (vib_on 0) and then takes imu_bus, so a burst is
- * never cut */
-static enum pod_mode imu_mode = MODE_DOCKED_IDLE; /* the mode the IMU last took */
+/* vibration capture (vibcap.h), research modes 10 to 12: the drain thread reads the FIFO
+ * under imu_bus; sensors_set_mode stops it (vib_on 0) and then takes both locks, so a burst is
+ * never cut and none reaches the next capture */
+static enum pod_mode imu_mode = MODE_DOCKED_IDLE; /* the mode the IMU last took; into and out of
+						   * a vibration mode it changes under imu_bus */
 static struct vib_cap vib;
+/* guards vib while its packets go out. A notification may wait for a BLE buffer, which the
+ * Bluetooth receive thread frees, and that thread takes imu_bus to start and stop streams: so the
+ * drain never holds imu_bus here. Order: vib_lock, then imu_bus. */
+static K_MUTEX_DEFINE(vib_lock);
 static atomic_t vib_on;
 static atomic_t vib_gen;
 static K_SEM_DEFINE(vib_go, 0, 1);
@@ -157,22 +167,56 @@ static void ppg_sample(uint8_t slot, uint8_t channel, int32_t v)
 	k_mutex_unlock(&lock);
 }
 
-static void imu_ready(const struct device *dev, const struct sensor_trigger *trig)
+/* One producer at a time: the driver's work item, or the drain thread in mode 12. */
+static void batch_push(struct batch *b, const int16_t v[3], uint32_t t_ms)
 {
-	struct sensor_value a[3];
+	k_mutex_lock(&lock, K_FOREVER);
+	sensors_motion_sink_t sink = b->sink;
+	uint32_t rate = imu_rate_mhz;
+	bool full = false;
 
-	ARG_UNUSED(trig);
-	if (sensor_sample_fetch_chan(dev, SENSOR_CHAN_ACCEL_XYZ) ||
-	    sensor_channel_get(dev, SENSOR_CHAN_ACCEL_XYZ, a)) {
-		return;
+	if (sink) {
+		if (b->n == 0) {
+			b->t0 = t_ms;
+		}
+		memcpy(b->buf[b->n++], v, sizeof(b->buf[0]));
+		full = b->n == SENSORS_MOTION_BATCH;
 	}
+	k_mutex_unlock(&lock);
+	if (full) {
+		sink((const int16_t (*)[3])b->buf, SENSORS_MOTION_BATCH, b->t0, rate);
+		b->n = 0;
+	}
+}
+
+/* A notification holds samples at one rate with no break inside, as it carries one time: after a
+ * mode change or a gap, start new ones. */
+static void batches_restart(void)
+{
+	k_mutex_lock(&lock, K_FOREVER);
+	motion_batch.n = 0;
+	gyro_batch.n = 0;
+	k_mutex_unlock(&lock);
+}
+
+static void to_pod16(const int32_t chip[3], int16_t out[3])
+{
+	int32_t pod[3];
+
+	axes_to_pod(imu_rot, chip, pod);
+	for (int i = 0; i < 3; i++) {
+		out[i] = (int16_t)CLAMP(pod[i], INT16_MIN, INT16_MAX);
+	}
+}
+
+/* One accelerometer sample in mg, chip axes. */
+static void motion_sample(const int32_t chip[3], uint32_t t_ms)
+{
+	int32_t mg[3];
+	int16_t now[3];
+
 	atomic_set(&imu_seen, 1);
 	k_mutex_lock(&lock, K_FOREVER);
-	int32_t chip[3], mg[3];
-
-	for (int i = 0; i < 3; i++) {
-		chip[i] = (int32_t)(sensor_value_to_milli(&a[i]) * 1000 / 9807);
-	}
 	/* everything downstream (posture, motion stream, HR, activity) is in the pod frame */
 	axes_to_pod(imu_rot, chip, mg);
 	for (int i = 0; i < 3; i++) {
@@ -199,21 +243,61 @@ static void imu_ready(const struct device *dev, const struct sensor_trigger *tri
 		}
 	}
 
-	sensors_motion_sink_t sink = motion_sink;
-	bool flush = false;
-
-	if (sink) {
-		if (mbuf_n == 0) {
-			mbuf_t0 = k_uptime_get_32();
-		}
-		memcpy(mbuf[mbuf_n++], acc_now, sizeof(acc_now));
-		flush = mbuf_n == SENSORS_MOTION_BATCH;
-	}
+	memcpy(now, acc_now, sizeof(now));
 	k_mutex_unlock(&lock);
-	if (flush) {
-		sink((const int16_t (*)[3])mbuf, mbuf_n, mbuf_t0, imu_rate_mhz);
-		mbuf_n = 0;
+	batch_push(&motion_batch, now, t_ms);
+}
+
+/* One gyroscope sample in counts, chip axes. */
+static void gyro_sample(const int16_t raw[3], uint32_t t_ms)
+{
+	const int32_t chip[3] = {raw[0], raw[1], raw[2]};
+	int16_t pod[3];
+
+	to_pod16(chip, pod);
+	batch_push(&gyro_batch, pod, t_ms);
+}
+
+static void imu_ready(const struct device *dev, const struct sensor_trigger *trig)
+{
+	struct sensor_value a[3];
+	int32_t chip[3];
+	int16_t g[3];
+	uint32_t t_ms = k_uptime_get_32();
+
+	ARG_UNUSED(trig);
+	if (sensor_sample_fetch_chan(dev, SENSOR_CHAN_ACCEL_XYZ) ||
+	    sensor_channel_get(dev, SENSOR_CHAN_ACCEL_XYZ, a)) {
+		return;
 	}
+	for (int i = 0; i < 3; i++) {
+		chip[i] = (int32_t)(sensor_value_to_milli(&a[i]) * 1000 / 9807);
+	}
+	if (lsm6dsv16bx_gyro_get(dev, g)) {
+		gyro_sample(g, t_ms);
+	}
+	motion_sample(chip, t_ms);
+}
+
+/* Mode 12's motion and gyroscope samples, from the FIFO (vibcap.h). */
+static uint64_t gyro_from_us; /* settled from here */
+
+static void vib_aux(enum vib_aux kind, const int16_t xyz[3], uint64_t t_us)
+{
+	uint32_t t_ms = (uint32_t)(t_us / 1000U);
+
+	if (kind == VIB_GYRO) {
+		if (t_us >= gyro_from_us) {
+			gyro_sample(xyz, t_ms);
+		}
+		return;
+	}
+	int32_t chip[3];
+
+	for (int i = 0; i < 3; i++) {
+		chip[i] = (int32_t)xyz[i] * 61 / 1000; /* 0.061 mg per count at +-2 g */
+	}
+	motion_sample(chip, t_ms);
 }
 
 static int find_led(const struct mode_cfg *m, uint8_t led)
@@ -270,6 +354,9 @@ static int imu_apply(const struct mode_cfg *m)
 	}
 	int ret = sensor_attr_set(imu, SENSOR_CHAN_ACCEL_XYZ, SENSOR_ATTR_SAMPLING_FREQUENCY, &odr);
 
+	if (ret == 0) {
+		ret = lsm6dsv16bx_gyro_set(imu, gyro_batch.sink != NULL);
+	}
 	if (ret == 0 && m->imu_mhz) {
 		ret = sensor_trigger_set(imu, &trig, imu_ready);
 	}
@@ -316,42 +403,56 @@ static void vib_drain(void *p1, void *p2, void *p3)
 
 		while (atomic_get(&vib_on) && atomic_get(&vib_gen) == gen) {
 			uint8_t st[2];
-			bool idle = true;
+			struct vib_status fs;
+			uint64_t t_us = 0;
+			size_t n_read = 0;
+			bool live = false, got = false, restarted = false;
 
 			k_mutex_lock(&imu_bus, K_FOREVER);
 			if (atomic_get(&vib_on) && atomic_get(&vib_gen) == gen &&
 			    i2c_burst_read_dt(&imu_i2c, VIB_REG_FIFO_STATUS1, st, 2) == 0) {
-				uint64_t t_us = k_ticks_to_us_floor64(k_uptime_ticks());
-				struct vib_status fs = vib_parse_status(st);
+				live = true;
+				t_us = k_ticks_to_us_floor64(k_uptime_ticks());
+				fs = vib_parse_status(st);
 				size_t n = MIN(fs.level, VIB_BURST_WORDS);
 
 				stopped |= fs.stopped;
-				size_t n_read = fs.wtm || stopped ? n : 0;
-				/* a stopped FIFO's words date from when it filled, not from now */
-				uint64_t t_new = vib_cap_clock(&vib, &fs, stopped, n_read, t_us);
-
-				if (n_read &&
-				    i2c_burst_read_dt(&imu_i2c, VIB_REG_FIFO_OUT, raw, n * VIB_WORD) == 0) {
-					vib_cap_burst(&vib, raw, n, fs.level, t_new, vib_emit, NULL);
-					idle = false;
-				}
+				n_read = fs.wtm || stopped ? n : 0;
+				got = n_read && i2c_burst_read_dt(&imu_i2c, VIB_REG_FIFO_OUT, raw,
+								  n * VIB_WORD) == 0;
 				if (stopped && fs.level <= n) {
 					struct vib_reg w[2];
 
 					(void)vib_write(w, vib_restart(w));
-					vib_cap_gap(&vib, vib_emit, NULL);
-					stopped = false;
+					restarted = true;
 				}
 			}
 			k_mutex_unlock(&imu_bus);
-			if (idle) {
+			k_mutex_lock(&vib_lock, K_FOREVER);
+			if (live && atomic_get(&vib_gen) == gen) {
+				/* a stopped FIFO's words date from when it filled, not from now */
+				uint64_t t_new = vib_cap_clock(&vib, &fs, stopped, n_read, t_us);
+
+				if (got) {
+					vib_cap_burst(&vib, raw, n_read, fs.level, t_new, vib_emit, NULL);
+				}
+				if (restarted) {
+					vib_cap_gap(&vib, vib_emit, NULL);
+					batches_restart();
+				}
+			}
+			k_mutex_unlock(&vib_lock);
+			if (restarted) {
+				stopped = false;
+			}
+			if (!got) {
 				k_sleep(K_MSEC(3)); /* 10 or 20 samples */
 			}
 		}
 	}
 }
 
-K_THREAD_DEFINE(vib_tid, 1536, vib_drain, NULL, NULL, NULL, 5, 0, 0);
+K_THREAD_DEFINE(vib_tid, 2048, vib_drain, NULL, NULL, NULL, 5, 0, 0);
 
 /* Into, out of or between the vibration modes (vibcap.h). Out of one, the Zephyr driver then
  * sets the next mode's rate (imu_apply). */
@@ -364,18 +465,25 @@ static int vib_apply(enum pod_mode from, enum pod_mode to)
 
 	atomic_set(&vib_on, 0);
 	atomic_inc(&vib_gen);
+	k_mutex_lock(&vib_lock, K_FOREVER);
 	k_mutex_lock(&imu_bus, K_FOREVER);
+	imu_mode = to;
 	if (mode_is_vibration(to)) {
 		(void)sensor_trigger_set(imu, &trig, NULL); /* no data-ready reads at kHz rates */
+		(void)lsm6dsv16bx_gyro_set(imu, false);     /* mode 12 runs it through the FIFO */
 	}
 	int ret = vib_write(w, n);
 
 	if (ret == 0 && mode_is_vibration(to)) {
 		vib_cap_start(&vib, to, vib_axis, vib_neg, vib_room);
+		vib.aux = vib_aux;
+		gyro_from_us = k_ticks_to_us_floor64(k_uptime_ticks()) +
+			       LSM6DSV16BX_GYRO_SETTLE_MS * 1000U;
 		atomic_set(&vib_on, 1);
 		k_sem_give(&vib_go);
 	}
 	k_mutex_unlock(&imu_bus);
+	k_mutex_unlock(&vib_lock);
 	return ret;
 }
 
@@ -454,12 +562,14 @@ int sensors_set_mode(enum pod_mode mode, bool green_ok, bool optics_on)
 		(void)mode_green_to_ir(m, &low);
 		m = &low;
 	}
-	if (m->imu_mhz != imu_rate_mhz) {
+	uint32_t motion_mhz = mode_motion_mhz(m);
+
+	if (motion_mhz != imu_rate_mhz) {
 		k_mutex_lock(&lock, K_FOREVER);
 		imu_k = mode_imu_decim(m);
 		imu_i = 0;
 		/* the rhythm window and the level window hold one rate */
-		uint32_t algo_mhz = m->imu_mhz ? m->imu_mhz / imu_k : MODE_ALGO_IMU_MHZ;
+		uint32_t algo_mhz = motion_mhz ? motion_mhz / imu_k : MODE_ALGO_IMU_MHZ;
 
 		norm_n = 0;
 		norm_head = 0;
@@ -467,7 +577,7 @@ int sensors_set_mode(enum pod_mode mode, bool green_ok, bool optics_on)
 		mlc_win_init(&mlc_w, mlc_window_len(algo_mhz));
 		k_mutex_unlock(&lock);
 	}
-	imu_rate_mhz = m->imu_mhz;
+	imu_rate_mhz = motion_mhz;
 	if (m->imu_mhz == 0 || mode_is_vibration(mode)) {
 		acc_valid = false; /* no motion samples for the pulse filter */
 	}
@@ -488,9 +598,10 @@ int sensors_set_mode(enum pod_mode mode, bool green_ok, bool optics_on)
 	k_mutex_unlock(&lock);
 	int a = ppg_mode(m);
 	int b = 0;
+	bool changed = mode != imu_mode;
 
 	/* a vibration mode keeps capturing through re-applies of itself (settings, optics) */
-	if (mode != imu_mode && (mode_is_vibration(mode) || mode_is_vibration(imu_mode))) {
+	if (changed && (mode_is_vibration(mode) || mode_is_vibration(imu_mode))) {
 		b = vib_apply(imu_mode, mode);
 	}
 	if (!mode_is_vibration(mode)) {
@@ -499,9 +610,17 @@ int sensors_set_mode(enum pod_mode mode, bool green_ok, bool optics_on)
 		b = b ? b : c;
 	}
 	imu_mode = mode;
+	if (changed) {
+		batches_restart();
+	}
 
 	LOG_INF("mode %s (afe %d, imu %d)", m->name, a, b);
 	return a ? a : b;
+}
+
+bool sensors_gyro_asked(void)
+{
+	return gyro_batch.sink != NULL;
 }
 
 bool sensors_imu_ready(void)
@@ -538,6 +657,8 @@ void sensors_watch(void)
 		k_mutex_lock(&imu_bus, K_FOREVER);
 		int ret = lsm6dsv16bx_restart(imu);
 
+		batches_restart();
+
 		k_mutex_unlock(&imu_bus);
 		ret = ret ? ret : imu_apply(&m);
 		LOG_WRN("IMU silent: set up again (%d)", ret);
@@ -548,9 +669,23 @@ void sensors_watch(void)
 void sensors_set_motion_sink(sensors_motion_sink_t sink)
 {
 	k_mutex_lock(&lock, K_FOREVER);
-	motion_sink = sink;
-	mbuf_n = 0;
+	motion_batch.sink = sink;
+	motion_batch.n = 0;
 	k_mutex_unlock(&lock);
+}
+
+void sensors_set_gyro_sink(sensors_motion_sink_t sink)
+{
+	k_mutex_lock(&imu_bus, K_FOREVER);
+	k_mutex_lock(&lock, K_FOREVER);
+	gyro_batch.sink = sink;
+	gyro_batch.n = 0;
+	k_mutex_unlock(&lock);
+	/* a vibration mode sets the gyroscope itself; leaving it brings this back (imu_apply) */
+	if (!mode_is_vibration(imu_mode) && lsm6dsv16bx_gyro_set(imu, sink != NULL)) {
+		LOG_WRN("gyroscope not set");
+	}
+	k_mutex_unlock(&imu_bus);
 }
 
 void sensors_set_vib_sink(sensors_vib_sink_t sink, size_t room)

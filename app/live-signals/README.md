@@ -1,10 +1,10 @@
 # Live signals
 
-See, record and use the pod's raw signals on your own computer: light (PPG), motion and bone vibration. Nothing is hidden or
+See, record and use the pod's raw signals on your own computer: light (PPG), motion, turning and bone vibration. Nothing is hidden or
 filtered. You get the samples as the sensors made them.
 
 <p align="center">
-  <img src="../../docs/images/app/live_signals.jpg" alt="The live signals page with green, infrared, red and room light traces and three motion traces" width="100%">
+  <img src="../../docs/images/app/live_signals.jpg" alt="The live signals page with light, motion, turning and bone vibration running at once" width="100%">
   <br><sub>The page running its demo, with made-up signals.</sub>
 </p>
 
@@ -21,17 +21,22 @@ them or send them on.
 
 ## What you get
 
-| Choose | Light | Motion | Bone vibration | About how long on a charge |
+| Choose | Light | Motion and turning | Bone vibration | About how long on a charge |
 |---|---|---|---|---|
-| Everyday | Green, 25 a second | 15 a second | | 3 to 4 days |
-| Fast | Green, infrared, red and room light, 100 a second | 120 a second | | 20 hours |
-| Fastest | The same four, 200 a second | 120 a second | | 11 hours |
-| Bone vibration | | | 3,840 a second | 24 hours |
+| Everyday | Green, 25 a second | 15 a second | | 2 days |
+| Fast | Green, infrared, red and room light, 100 a second | 120 a second | | 12 hours |
+| Fastest | The same four, 200 a second | 120 a second | | 8 hours |
+| Bone vibration | | | 3,840 a second | 19 hours |
+| Everything at once | The same four, 100 a second | 120 a second | 3,840 a second | 8 hours |
 
 The battery times are estimates until we measure them. Everyday assumes the pod's normal mode; in another mode you get that mode's lights.
 
-Motion is the accelerometer, in three directions. Bone vibration is the same sensor running much faster, in the one direction that
-points into the skin, so it can pick up your voice. While it runs, the light is off.
+Motion is the accelerometer, in three directions. Turning is the gyroscope: how fast the head turns, in degrees a second. Bone
+vibration is the accelerometer running much faster, in the one direction that points into the skin, so it can pick up your voice. On its
+own it runs with the light off, which saves battery.
+
+**Turning** and **Everything at once** are in the pod software in this repo, and come with the next release after 0.2.0. With 0.2.0 the
+page shows everything else.
 
 ## Use it in your own program
 
@@ -46,6 +51,7 @@ It needs only Python 3. Each packet arrives as one line of JSON, and `on_packet(
 ```json
 {"kind": "light", "rx_ms": 1798815872271, "pod_ms": 5400, "rate_hz": 100, "sequence": 67, "counts": {"green": [91996, 92017], "ir": [140005, 139973]}}
 {"kind": "motion", "rx_ms": 1798815872301, "pod_ms": 5410, "rate_hz": 120, "sequence": 54, "mg": [[-980, 12, 118], [-979, 13, 119]]}
+{"kind": "gyro", "rx_ms": 1798815872302, "pod_ms": 5410, "rate_hz": 120, "sequence": 54, "dps": [[37.345, -16.590, 8.680], [37.310, -16.625, 8.645]]}
 {"kind": "bone", "rx_ms": 1798815880120, "pod_ms": 9012, "rate_hz": 3840, "sequence": 301, "index": 34615, "gap": false, "mg": [0.061, -1.220]}
 ```
 
@@ -55,13 +61,14 @@ To talk to the pod without this page, the whole Bluetooth interface is in [`ble_
 
 ## The files
 
-They're the same as the phone app's, so one script reads both. The columns are explained under
+They're the same as the phone app's, so one script reads both. The gyroscope file comes only from this page. The columns are explained under
 [raw recordings](../android-ios/README.md#raw-recordings-research).
 
 | File | One row is |
 |---|---|
 | `…-ppg.csv` | one light sample: time, colour, value |
 | `…-motion.csv` | one motion sample: time, x, y, z in mg |
+| `…-gyro.csv` | one turning sample: time, x, y, z in degrees a second |
 | `…-vibration.csv` | one bone vibration sample: time, number, mg |
 | `….bin` | every packet exactly as the pod sent it |
 

@@ -9,13 +9,14 @@
 })(this, function () {
   'use strict';
   const uuid = (n) => '8f2a' + n.toString(16).padStart(4, '0') + '-4c46-4154-5249-554d2e706f64';
-  const LIGHT = 0x0202, MOTION = 0x0204, BONE = 0x0207;
+  const LIGHT = 0x0202, MOTION = 0x0204, BONE = 0x0207, GYRO = 0x0208;
   const SLOTS = ['', 'green', 'ir', 'red', 'ambient'];
   const MG_PER_COUNT = 0.061; // +-2 g
+  const DPS_PER_COUNT = 0.035; // +-1000 degrees a second
 
   const view = (b) => new DataView(b.buffer, b.byteOffset, b.byteLength);
 
-  // One notification, or null if it is not one of the three or is cut short.
+  // One notification, or null if it is not one of the four or is cut short.
   function decode(char, b) {
     const v = view(b);
     if (char === LIGHT && b.length >= 8) {
@@ -28,9 +29,9 @@
       }
       return p;
     }
-    if (char === MOTION && b.length >= 8) {
+    if ((char === MOTION || char === GYRO) && b.length >= 8) {
       const r = v.getUint16(2, true); // mHz, or 10 mHz steps when bit 15 is set
-      const p = { kind: 'motion', sequence: v.getUint16(0, true), rate_hz: r & 0x8000 ? (r & 0x7fff) / 100 : r / 1000, uptime_ms: v.getUint32(4, true), samples: [] };
+      const p = { kind: char === GYRO ? 'gyro' : 'motion', sequence: v.getUint16(0, true), rate_hz: r & 0x8000 ? (r & 0x7fff) / 100 : r / 1000, uptime_ms: v.getUint32(4, true), samples: [] };
       for (let o = 8; o + 6 <= b.length; o += 6) p.samples.push([v.getInt16(o, true), v.getInt16(o + 2, true), v.getInt16(o + 4, true)]);
       return p;
     }
@@ -79,6 +80,7 @@
   const HEAD = {
     light: 'phone_rx_utc,phone_rx_ms,pod_uptime_ms,sequence,slot,tag,picket_fence,value,mode,rate_hz\n',
     motion: 'phone_rx_utc,phone_rx_ms,pod_uptime_ms,sequence,x_mg,y_mg,z_mg,rate_hz\n',
+    gyro: 'phone_rx_utc,phone_rx_ms,pod_uptime_ms,sequence,x_dps,y_dps,z_dps,rate_hz\n',
     bone: 'phone_rx_ms,pod_uptime_ms,sample_index,gap_before,skin_normal_mg\n',
   };
   function rows(p, rxMs) {
@@ -90,9 +92,9 @@
     if (p.kind === 'light') {
       return p.samples.map((s) => `${at}${(p.uptime_ms + s.index * dt).toFixed(1)},${p.sequence},${SLOTS[s.slot]},0x${s.tag.toString(16).padStart(2, '0')},${s.tag > 4 ? 1 : 0},${s.value},${p.mode},${p.rate_hz}\n`).join('');
     }
-    return p.samples.map((s, i) => `${at}${(p.uptime_ms + i * dt).toFixed(1)},${p.sequence},${s.join(',')},${p.rate_hz}\n`).join('');
+    return p.samples.map((s, i) => `${at}${(p.uptime_ms + i * dt).toFixed(1)},${p.sequence},${(p.kind === 'gyro' ? s.map((v) => (v * DPS_PER_COUNT).toFixed(3)) : s).join(',')},${p.rate_hz}\n`).join('');
   }
-  // {light, motion, bone}: arrays of text pieces, so a long recording never becomes one huge string
+  // {light, motion, gyro, bone}: arrays of text pieces, so a long recording never becomes one huge string
   function tables(file) {
     const out = {};
     for (const r of read(file)) {
@@ -107,9 +109,10 @@
     const m = { kind: p.kind, rx_ms: rxMs, pod_ms: p.uptime_ms, rate_hz: p.rate_hz, sequence: p.sequence };
     if (p.kind === 'light') for (const s of p.samples) ((m.counts ||= {})[SLOTS[s.slot]] ||= []).push(s.value);
     else if (p.kind === 'motion') m.mg = p.samples;
+    else if (p.kind === 'gyro') m.dps = p.samples.map((s) => s.map((v) => +(v * DPS_PER_COUNT).toFixed(3)));
     else { m.index = p.index; m.gap = p.gap; m.mg = p.samples.map((s) => +(s * MG_PER_COUNT).toFixed(3)); }
     return m;
   }
 
-  return { uuid, LIGHT, MOTION, BONE, SLOTS, MG_PER_COUNT, MAGIC, decode, Missed, record, read, tables, message };
+  return { uuid, LIGHT, MOTION, BONE, GYRO, SLOTS, MG_PER_COUNT, DPS_PER_COUNT, MAGIC, decode, Missed, record, read, tables, message };
 });

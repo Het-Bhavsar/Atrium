@@ -47,8 +47,8 @@ Checked in [`research/next-pod.md`](research/next-pod.md); none of it changes th
 
 - Sleep staging and recovery formulas validated on recorded nights. **Help wanted**
 - Motion-artefact rejection for heart rate during walking and chewing. **Help wanted**
-- **Open raw signals:** light, motion and bone vibration stream live to a computer ([live signals](../app/live-signals/README.md)). Next: the
-  gyroscope, light and bone vibration at the same time, and a shared set of recordings from people who agree to it. **Help wanted**
+- **Open raw signals:** light, motion, turning (gyroscope) and bone vibration stream live to a computer, one at a time or all at
+  once ([live signals](../app/live-signals/README.md)). Next: the first recordings with a pod, and a shared set of recordings from people who agree to it. **Help wanted**
 - Relative blood-oxygen trend (research only), with its limits stated.
 - **Stroke volume: not planned.** Impedance cardiography needs a bioimpedance front end and tetrapolar electrodes across
   the chest, and the pod has neither. PPG from the temporal region reads scalp. A head-ballistocardiography trend at

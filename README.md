@@ -59,7 +59,7 @@ We're at the EVT stage, our first engineering build. Follow along, or come and h
 | write firmware | [`firmware/`](firmware/README.md). You only need Docker to build and test it |
 | design circuit boards | Open the PDFs in [`hardware/`](hardware/README.md). You don't need any special software for those |
 | make batteries, or need a tiny one | [The battery we're looking for](docs/cost/custom-cell-quote-request.md) |
-| want the raw signals | [Stream them live](app/live-signals/README.md) to your own computer: light, motion and bone vibration |
+| want the raw signals | [Stream them live](app/live-signals/README.md) to your own computer: light, motion, turning and bone vibration |
 | study sleep, pulse or speech | [Bone conduction](docs/research/bone-conduction.md) and [light in the head](docs/brain-blood-flow.md) |
 
 ## Status
@@ -67,7 +67,7 @@ We're at the EVT stage, our first engineering build. Follow along, or come and h
 **EVT, January 2027.** The boards are made, and we're bringing up the first pods.
 
 <p align="center">
-  <img src="docs/images/photos/pod_in_palm_2027-01-01.jpg" alt="The inside of an Atrium pod in the palm of a hand, a little wider than a finger: two small boards joined by an orange flex" width="39%">
+  <img src="docs/images/photos/pod_in_palm_2027-01-01.jpg" alt="The inside of an Atrium pod in the palm of a hand, about 2 cm long: two small boards joined by an orange flex" width="39%">
   <img src="docs/images/photos/first_panel_2027-01-01.jpg" alt="An assembled Atrium panel held in a hand: two power islands and two radio islands" width="59%">
   <br><sub>Left: the inside of a pod in the palm of a hand, about 2 cm long. Right: a panel with the boards for two pods. Here's <a href="docs/build-assembly-test.md">how a pod goes together</a>.</sub>
 </p>
@@ -127,12 +127,12 @@ need the one ending in `arm64-v8a`; older ones need `armeabi-v7a`. The file with
 
 ## The raw signals are open
 
-Most wearables show you a score and keep the signal. With Atrium you can have all of it: the light, the motion and the bone vibration,
-live, as the sensors made them. Open [one page](app/live-signals/README.md) in Chrome, connect the pod, and watch, record or send every sample
+Most wearables show you a score and keep the signal. With Atrium you can have all of it: the light, the motion, the turning of the head
+and the bone vibration, one at a time or all at once, live, as the sensors made them. Open [one page](app/live-signals/README.md) in Chrome, connect the pod, and watch, record or send every sample
 to your own program. You can try it now with made-up signals.
 
 <p align="center">
-  <img src="docs/images/app/live_signals.jpg" alt="The live signals page: green, infrared, red and room light, and motion in three directions" width="85%">
+  <img src="docs/images/app/live_signals.jpg" alt="The live signals page: light, motion, turning and bone vibration, all at once" width="85%">
   <br><sub>The live signals page, running its demo.</sub>
 </p>
 

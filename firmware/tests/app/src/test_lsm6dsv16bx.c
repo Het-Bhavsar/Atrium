@@ -57,6 +57,38 @@ ZTEST(lsm6dsv16bx, test_axes_z_first)
 	zassert_equal(xyz[2], 3, "z first");
 }
 
+ZTEST(lsm6dsv16bx, test_gyro_x_first)
+{
+	/* OUTX_L_G at 0x22: x, y, z, the other way round from the accelerometer */
+	const uint8_t raw[6] = {0x03, 0x00, 0xFE, 0xFF, 0x00, 0x80};
+	int16_t xyz[3];
+
+	lsm6dsv16bx_gyro_xyz(raw, xyz);
+	zassert_equal(xyz[0], 3, "x first");
+	zassert_equal(xyz[1], -2);
+	zassert_equal(xyz[2], INT16_MIN, "z last");
+	/* one burst holds both: the gyroscope's six bytes, then the accelerometer's */
+	zassert_equal(LSM6DSV16BX_REG_OUTX_L_G + 6, LSM6DSV16BX_REG_OUTZ_L_A);
+}
+
+ZTEST(lsm6dsv16bx, test_ctrl2_power_mode)
+{
+	/* OP_MODE_G [6:4]: 101 low-power up to the limit, 000 high-performance */
+	zassert_equal(lsm6dsv16bx_ctrl2(0, 15000), 0x00, "off");
+	zassert_equal(lsm6dsv16bx_ctrl2(15000, 15000), 0x53);
+	zassert_equal(lsm6dsv16bx_ctrl2(120000, 15000), 0x06);
+	zassert_equal(lsm6dsv16bx_ctrl2(240000, 10000000), 0x57);
+	zassert_equal(lsm6dsv16bx_ctrl2(480000, 10000000), 0x08);
+	zassert_equal(lsm6dsv16bx_ctrl2(1875, 15000), -1, "the accelerometer's alone");
+	zassert_equal(lsm6dsv16bx_ctrl2(12500, 15000), -1);
+	/* every mode that runs the motion sensor can run the gyroscope with it */
+	for (int m = 0; m < MODE_COUNT; m++) {
+		uint32_t mhz = mode_motion_mhz(mode_get(m));
+
+		zassert_true(lsm6dsv16bx_ctrl2(mhz, 15000) >= 0, "%s: %u mHz", mode_get(m)->name, mhz);
+	}
+}
+
 ZTEST(lsm6dsv16bx, test_scale_2g)
 {
 	/* 0.061 mg per LSB: 16384 LSB = 999.4 mg = 9.8010 m/s^2 */

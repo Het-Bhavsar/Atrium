@@ -13,7 +13,7 @@
 | Folder | Contents |
 |---|---|
 | `agent-connector/` | Optional, for people who host it themselves: lets a person's own AI agent read what they share from the app. Its README has the steps |
-| `live-signals/` | One page that shows, records and passes on the pod's raw light, motion and bone vibration, live on your computer. Nothing to install |
+| `live-signals/` | One page that shows, records and passes on the pod's raw light, motion, turning and bone vibration, live on your computer. Nothing to install |
 | `android-ios/` | The Atrium phone app (Flutter, Android and iOS): pairing, fit guide, daily views, sync and pod updates. Build and run steps are in its README |
 
 Prebuilt Android APKs are on the [Releases page](https://github.com/Het-Bhavsar/Atrium/releases/latest). Licence:

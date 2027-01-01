@@ -56,6 +56,9 @@ enum pod_mode {
 	 * no LEDs, no gyroscope (src/vibcap.h). The names keep the LSM6DSOX's 3.3 and 6.7 kHz */
 	MODE_RESEARCH_VIB3K3,
 	MODE_RESEARCH_VIB6K7,
+	/* research only: every raw signal at once. Mode 6's light, mode 10's vibration, and the
+	 * accelerometer's three axes and the gyroscope at 120 Hz, all through the one FIFO */
+	MODE_RESEARCH_ALL,
 	MODE_COUNT,
 };
 
@@ -68,8 +71,9 @@ struct mode_cfg {
 	uint8_t optics_on_s;   /* optics duty: on this long ... */
 	uint8_t optics_period_s; /* ... in every period; 0 = always on */
 	uint32_t imu_mhz;      /* accelerometer ODR in mHz, 0 = power-down */
+	uint32_t aux_mhz;      /* vibration mode that also gives motion and gyroscope: their rate */
 	uint16_t tmp_period_s; /* NTC reading period */
-	uint16_t stream_bps;   /* raw PPG (vibration in modes 10, 11) stream payload, bytes/s */
+	uint16_t stream_bps;   /* raw PPG (vibration in modes 10, 11; all of it in 12), bytes/s */
 	uint16_t ci_ms;        /* BLE connection interval, or advertising interval when idle */
 	uint16_t budget_typ_ua;
 	uint16_t budget_wc_ua;
@@ -82,6 +86,11 @@ struct mode_cfg {
  * 15 Hz (6.8 uA), low-power mode 1, ST AN5845 Rev 2 Table 10 at 1.8 V; the rail is an LDO, so the
  * cell sees the same [VERIFY on the bench, O-54]. */
 #define TAP_EXTRA_UA 42
+
+/* What the gyroscope adds to the accelerometer, ST AN5845 Rev 2 Table 10 at 1.8 V: 284 - 6.8 uA
+ * at 15 Hz in low-power mode, 600 - 190 uA in high-performance mode [VERIFY on the bench]. */
+#define GYRO_EXTRA_LP_UA 277
+#define GYRO_EXTRA_HP_UA 410
 
 /* Green stays on the 31 mA range, the only one green can reach from the cell (headroom.h). */
 #define GREEN_MAX_MA 30
@@ -98,7 +107,7 @@ const struct mode_cfg *mode_get(enum pod_mode m);
 bool mode_user_selectable(enum pod_mode m);
 bool mode_is_research(enum pod_mode m);
 
-/* Research modes 10 and 11: the accelerometer FIFO capture (src/vibcap.h), no optics. */
+/* Research modes 10, 11 and 12: the accelerometer FIFO capture (src/vibcap.h). */
 bool mode_is_vibration(enum pod_mode m);
 
 /* Samples averaged on the module per FIFO output (1 unless SMP_AVE is used). */
@@ -110,7 +119,14 @@ uint16_t mode_sample_hz(const struct mode_cfg *m);
 /* PPG samples averaged into one for the 25 Hz filters: hz / 25 when that is whole, else 1. */
 uint8_t mode_algo_decim(const struct mode_cfg *m);
 
-/* Accelerometer samples per step-rhythm sample: about imu_mhz / 15 Hz, 1 to 255. */
+/* The rate at which three-axis motion samples arrive: the accelerometer's, or aux_mhz. */
+uint32_t mode_motion_mhz(const struct mode_cfg *m);
+
+/* Current the gyroscope adds when a phone asks for it in this mode, uA; 0 where the mode's own
+ * budget has it, or the motion sensor is off or captures vibration alone. */
+uint16_t mode_gyro_ua(const struct mode_cfg *m);
+
+/* Motion samples per step-rhythm sample: about mode_motion_mhz / 15 Hz, 1 to 255. */
 uint8_t mode_imu_decim(const struct mode_cfg *m);
 
 /* FIFO tag of a LED's slot in the stream (slot index + 1, MAXM86161 Table 3); 0 if absent. */

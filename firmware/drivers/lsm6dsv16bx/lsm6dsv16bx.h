@@ -8,6 +8,7 @@
 #define ATRIUM_DRIVERS_LSM6DSV16BX_H_
 
 #include <stdbool.h>
+#include <stdint.h>
 #include <zephyr/device.h>
 
 /* The chip answered with its WHO_AM_I and took its settings. device_is_ready() only says that
@@ -27,5 +28,13 @@ int lsm6dsv16bx_restart(const struct device *dev);
 typedef void (*lsm6dsv16bx_tap_cb)(uint32_t uptime_ms);
 int lsm6dsv16bx_tap_set(const struct device *dev, uint8_t axis, uint8_t threshold,
 			lsm6dsv16bx_tap_cb cb);
+
+/* The gyroscope on or off, +-1000 dps, at the accelerometer's asked rate and read with it. It
+ * follows every later rate change and lsm6dsv16bx_restart(). */
+int lsm6dsv16bx_gyro_set(const struct device *dev, bool on);
+
+/* The angular rate fetched with the last accelerometer sample: chip axes x, y, z, 0.035 dps per
+ * LSB. False while the gyroscope is off or still settling. */
+bool lsm6dsv16bx_gyro_get(const struct device *dev, int16_t xyz[3]);
 
 #endif /* ATRIUM_DRIVERS_LSM6DSV16BX_H_ */

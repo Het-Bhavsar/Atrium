@@ -281,7 +281,8 @@ int main(void)
 		struct app_settings set;
 		struct power_sm_in in = {.now_ms = now};
 		const struct mode_cfg *mc = mode_get(applied < MODE_COUNT ? applied : MODE_SMART);
-		uint32_t load_ua = mc->budget_typ_ua + (tap_ths ? TAP_EXTRA_UA : 0);
+		uint32_t load_ua = mc->budget_typ_ua + (tap_ths ? TAP_EXTRA_UA : 0) +
+				   (sensors_gyro_asked() ? mode_gyro_ua(mc) : 0);
 		bool temp_due = (tick % mc->tmp_period_s) == 0 || sm.dock.docked;
 
 		watchdog_tick();
