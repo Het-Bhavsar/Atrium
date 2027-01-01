@@ -10,7 +10,7 @@
 
 <p align="center">
   <b>An open optical wearable, small enough to forget.</b><br>
-  Designed in Ahmedabad by <a href="https://localforge.in">Local Forge</a>.
+  Designed in Ahmedabad by <a href="https://hetbhavsar.com">Het Bhavsar</a> at <a href="https://localforge.in">Local Forge</a>.
 </p>
 
 <p align="center">

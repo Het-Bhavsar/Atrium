@@ -88,7 +88,7 @@ class NameStoryView extends StatelessWidget {
                 children: [
                   const LocalForgeLogo(size: 64),
                   const SizedBox(height: Space.m),
-                  Text('Designed in Ahmedabad by $kMaker', textAlign: TextAlign.center, style: AtriumType.caption(t.ink2).copyWith(fontSize: 13)),
+                  Text('Designed in Ahmedabad by Het Bhavsar at $kMaker', textAlign: TextAlign.center, style: AtriumType.caption(t.ink2).copyWith(fontSize: 13)),
                   const SizedBox(height: 2),
                   Text(
                     kMakerSite,
