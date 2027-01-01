@@ -48,7 +48,7 @@ a new UID at [application.oshwa.org](https://application.oshwa.org/) instead of 
 | Electrical safety | IEC 62368-1 | pod, Plinth | plan |
 | Lithium cells | IEC 62133-2; BIS IS 16046 (India) | pod cell | supplier reports |
 | Transport | UN 38.3 | cells | supplier reports |
-| Skin contact | ISO 10993-5 / -10 on the base, gasket, Skin and adhesive materials | pod | supplier reports, then a 7-day patch test |
+| Skin contact | ISO 10993-5 / -10 on the base, gasket and adhesive materials (the production adhesive, not the pimple patches used on early prototypes) | pod | supplier reports, then a 7-day patch test |
 | RF exposure | SAR or MPE exemption for low-power BLE | pod | plan |
 | Materials | RoHS, REACH | all | BOM check |
 

@@ -17,7 +17,7 @@ To flash a pod with a Nordic USB dongle, follow [getting started with the Nordic
 
 **Industry practice this plan follows:**
 - Stick-on wearables commonly over-mould or pot the board, hold the cell on PSA foam and never glue the pouch.
-- Medical adhesive tapes quote 3 days (silicone / acrylic on a film, for example 3M 2477P) to 14 days (for example 3M 4075 / 4076) of wear, with ISO 10993-5/-10 data.
+- Medical adhesive tapes quote 3 days (silicone / acrylic on a film, for example Solventum 2477P) to 14 days (for example Solventum 4075 / 4076) of wear, with ISO 10993-5/-10 data.
 - Cell makers spot-weld tabs at the factory; you solder to the welded tab, never to the cell, at about 350 °C for ≤ 3 s, and keep the cell under about 100 °C.
 - Production flashing of nRF52 parts is done through pogo fixtures with a production J-Link and nrfjprog / nRF Util. A DK's on-board debugger is licensed for development only.
 - Metallic finishes that pass RF: NCVM on PC. Plating and PVD are conductive.
@@ -191,8 +191,12 @@ Covered in full in [mechanical.md](mechanical.md#form):
 
 ## 8. Skin adhesive
 
+- **Early prototypes:** pimple patches, with a hole over the sensor window: [how](mechanical.md#early-prototypes-pimple-patches). The rest
+  of this section is the production pad.
+
 - **Pad:** the disposable 0.10 mm double-coated medical pad in the base bed (the optical module stands 0.05 mm proud of its face), six to a card. Medical acrylic on the pod side; on the skin side, a high-tack acrylic or a silicone.
-- **Candidates [VERIFY thickness ≈ 0.15 mm]:** 3M 1577 and 2477P. For longer wear, compare a 4075 / 4076-class tape (14-day rated).
+- **Supplier:** not chosen. Start with Solventum (3M's former healthcare business) and compare at least one other medical-tape maker.
+- **Candidates [VERIFY thickness: 0.10 mm in total]:** Solventum 1577 and 2477P. For longer wear, compare a 4075 / 4076-class tape (14-day rated).
 - **Change interval:** every charge, when an edge lifts, or after 2 days. That sits inside the 3-day rating of the shorter-wear tapes and the pod's roughly 4-day battery.
 - **EVT cutting:** kiss-cut the die-line (`mechanical/pod/DXF/skin_pad_dieline.dxf`) on a vinyl cutter or a CO₂ laser.
 - **Production:** an ISO 13485 medical converter, with ISO 10993-5/-10 data.

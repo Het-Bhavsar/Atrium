@@ -12,17 +12,18 @@ Where Atrium goes after EVT, and where help is most useful. Items marked **help 
 - Charge the first pods on two pogo pins ([how](pogo-charging.md)); pick the pin (O-67).
 - Next: meter, flash and power the charging-case board ([steps](build-assembly-test.md#9-charging-case)). Choose its four
   pogo pins (O-40), then assemble the first cases.
-- Assemble the first complete pods.
+- Assemble the first complete pods. Wear them with pimple patches for short trials ([how](mechanical.md#early-prototypes-pimple-patches)).
 - Bring-up: rails, radio, optical module, IMU, charging, case feed (`docs/flashing-and-test.md`).
 - Tune the antenna match on a VNA in the closed pod.
 - Measure battery life in Full, Smart and Lite modes.
 - Measure heart rate against a chest strap at rest and walking; publish the result. **Help wanted**
-- Skin-pad wear test: five people, both sides, a night and a day. **Help wanted**
+- Skin-pad wear test on the production tape: five people, both sides, a night and a day. **Help wanted**
 
 ## DVT: make it repeatable
 
 - Production test jig and an end-of-line test that writes a calibration record.
 - Injection-moulded shell and base; NCVM finish trials.
+- Skin-friendly production adhesive: samples from Solventum (3M's former healthcare business) and others, then the wear test (O-34, O-19).
 - Cell supplier drawing with tolerances and a welded tab.
 - Firmware: signed OTA updates, debug lock for production.
 - App: background sync on Android and iOS, Health Connect and HealthKit export. **Help wanted**

@@ -41,7 +41,7 @@ A cell 0.165 mm over its measured 4.1 mm uses the whole swell gap (stack toleran
 - VLED cut-off voltage.
 - HRV timing: the firmware runs at 25 sps with parabolic beat timing; the bench confirms it against ECG (O-18).
 - Flex copper and polyimide thickness.
-- Skin pad material and thickness.
+- Skin pad material and supplier (0.10 mm). Early prototypes use pimple patches.
 
 ## Block diagram
 

@@ -136,6 +136,9 @@ Assembly: the islands, flex and cell drop into the inverted shell onto the ribs,
 
 ## Skin pad
 
+**Where this stands (1 January 2027):** early prototypes are worn with [pimple patches](#early-prototypes-pimple-patches). The pad
+below is the production design. Its tape is not chosen yet (O-34).
+
 The adhesive must not show.
 
 **Frame and bed:**
@@ -146,7 +149,7 @@ The adhesive must not show.
 
 **The pad** (die-line `mechanical/pod/DXF/skin_pad_dieline.dxf`):
 - A disposable double-coated medical pad, 18.8 × 8.9 mm, 1.05 mm inside the pod's outline.
-- **0.15 mm thick:** the bed depth (0.05) plus the module's 0.10 proud [VERIFY a tape of 0.15 mm ± 0.02; the bed depth follows the tape].
+- **0.10 mm thick** (since 2026-11-17, was 0.15): the module then stands 0.05 mm proud of the pad and touches the skin [VERIFY the chosen tape's thickness; the bed depth follows the tape].
 - **Opaque and skin-tone:** a clear pad would pipe LED light sideways into the photodiode.
 - **One hole,** a pill 3.6 × 6.34 mm round the window: 130 mm² bonded, largest hole 13.3 %. It is a full pad, not a ring.
 - **No pull tab.** To take it off, tilt the pod off from its bottom end with a fingertip; the pad comes with the pod, then peels off it.
@@ -173,9 +176,30 @@ The adhesive must not show.
 **Materials to test:**
 - **Pod side:** medical acrylic.
 - **Skin side:** a high-tack medical acrylic for all-day and sport wear (IBOA-free, ISO 10993-5/-10), against a silicone for sensitive skin. A silicone skin side is gentler but weaker in sweat, so test both through running, showers and sleep.
-- **Candidates:** 3M / Solventum 1577 (double-coated PET, die-cuttable) and 2477P (silicone / acrylic) [VERIFY a total near 0.15 mm on each data sheet; the bed depth follows the tape].
+- **Candidates:** Solventum (3M's former healthcare business) 1577, double-coated polyester, up to 7 days of wear by its maker, and 2477P, silicone / acrylic, up to 3 days; or the same class from another medical-tape maker. Both are starting points: the pad needs 0.10 mm in total and an opaque carrier, so check each data sheet [VERIFY].
 
-**Early pieces, before a converter:**
+### Early prototypes: pimple patches
+
+We use pimple patches (hydrocolloid patches from a pharmacy) until a production tape is chosen. They are cheap, made for skin
+and easy to replace. They are for short trials only.
+
+1. **Size:** the pod's base is 20 × 10 mm. Cut the patch from a large one, inside the pod's outline.
+2. **Cut a hole for the sensor window:** a pill at least 3.6 × 6.4 mm, as in the die-line. Never leave the patch over the window.
+   In our optics simulation, clear adhesive across it raises the stray green light to between 27 % and 71 % of the light the sensor collects,
+   depending on skin tone, against 1 % or less with the window on the skin.
+3. **Fix the pod to it:** most patches stick on one side only. Join the pod to the patch's outer film with thin, skin-safe
+   double-sided tape, with the same hole cut in it.
+4. **Skin:** clean, dry, unbroken skin. Many patch makers say 6 to 8 hours and no more than a day, so take it off daily, and at once if
+   the skin gets red or itchy. Follow the packet.
+5. **Take it off before charging.** It covers the contacts.
+
+**What it changes:** patches sold today are roughly 0.1 to 0.3 mm thick, and the tape adds more, so the sensor can sit slightly off the
+skin. An air gap also adds stray light. Don't judge the sensor's accuracy from a patch trial: record which patch and tape were
+used, and compare with the pod held straight on the skin. Wear time and comfort on a patch say nothing about the production tape either.
+
+### Trying the production pad before a converter
+
+**Cutting your own:**
 - **Tape:** skin-safe double-sided medical acrylic tape, sold in pre-cut strips and rolls.
 - **Cutting:** kiss-cut the pad from the die-line on a desktop vinyl cutter (convert the DXF to SVG). Alternatives:
   - a low-power CO₂ laser through the top liner;

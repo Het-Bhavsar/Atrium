@@ -90,7 +90,7 @@ These need recordings from real pods before any of them ships. The pod and the a
 | Battery | About 4 days per charge on a 30 mAh cell (3.6–8 simulated; measure in EVT); charged on pogo pins at first, then in the case | Size beats battery life on the head |
 | Water | Sweat- and shower-resistant [VERIFY: IP rating to set before tooling] | 24/7 wear |
 | Radio | BLE 5, KH-1608-H08 chip antenna | |
-| Skin attachment | A disposable double-coated pad, about 0.15 mm, hidden under the pod: it sits in a 0.05 mm bed inside a flat frame (the shell rim and a base lip), its one hole is a pill round the optical window, 130 mm² bonded, nothing shows. Six to a card; the pod picks a pad up aligned. Off before charging (it covers the contacts) | The adhesive must not show; the frame shields the pad edge from pillows and glasses arms. Expect 1–2 days per pad [EST: wear test on 5 people] |
+| Skin attachment | Early prototypes: pimple patches. Production: a disposable double-coated pad, 0.10 mm, hidden under the pod: it sits in a 0.05 mm bed inside a flat frame (the shell rim and a base lip), its one hole is a pill round the optical window, 130 mm² bonded, nothing shows. Six to a card; the pod picks a pad up aligned. Off before charging (it covers the contacts) | The adhesive must not show; the frame shields the pad edge from pillows and glasses arms. Expect 1–2 days per pad [EST: wear test on 5 people] |
 | Plinth | Desk charger, **designed but not built for EVT**: the first pods charge on [pogo pins](pogo-charging.md), then in the charging case. Two snap clips hold the pod on two spring pins (VIN at the centre, GND either side, so either way round charges) | No cable on the head; the pod drops in aligned |
 
 ## Not features
