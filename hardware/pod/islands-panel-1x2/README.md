@@ -1,7 +1,9 @@
 # Pod islands panel, 1 × 2 (small EVT run)
 
 **Built.** The first Atrium boards were made from this panel, assembled and X-rayed by JLCPCB, and have been in hand since
-1 January 2027. They have not been powered yet.
+1 January 2027. No pod has been programmed yet.
+
+![An assembled 1 × 2 panel: two power islands above two radio islands](../../../docs/images/photos/first_panel_2027-01-01.jpg)
 
 The same panel as [`../islands-panel/`](../islands-panel/) cut down to two sets: 2 radio islands and 2 power islands,
 so an assembled panel gives 2 pods. It exists to keep a first EVT build affordable: JLC's HDI minimum is 3 boards and

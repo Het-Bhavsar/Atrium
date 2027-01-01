@@ -243,7 +243,12 @@ The `.SchDoc` and `.PcbDoc` files are Altium format, exported from EasyEDA Pro, 
 ## Status
 
 Engineering validation (EVT), 1 January 2027. **The circuit boards for the pod and the charging case are
-made.** The pod boards are being soldered and tested now; nothing has been powered or programmed yet.
+made.** The pod boards are being soldered and tested now; no pod has been programmed yet.
+
+<p align="center">
+  <img src="docs/images/photos/first_panel_2027-01-01.jpg" alt="An assembled Atrium panel held in a hand: two power islands and two radio islands" width="60%">
+</p>
+<p align="center"><sub>A real panel, 1 January 2027: the boards for two pods. Each pod uses one small power island (top) and one radio island (below).</sub></p>
 
 | | |
 |---|---|
@@ -251,7 +256,7 @@ made.** The pod boards are being soldered and tested now; nothing has been power
 | Boards | Hand-routed: radio and power islands (6-layer HDI), flex jumper, charging case. DRC: islands and panel 0 errors; flex and case have explained, accepted items ([`hardware/README.md`](hardware/README.md#checks)) |
 | Production files | Gerbers, BOM and CPL for every board, with a 4 × 5 and a 1 × 2 islands panel |
 | **Pod boards** | **Built.** Radio and power islands fabricated, assembled and X-rayed by JLCPCB, and the flex jumpers made. In hand since 1 January 2027 |
-| Bring-up | In progress: resistance checks, [flex soldering](docs/build-assembly-test.md#3-pod-flex-to-islands), first power, then [flashing](docs/getting-started-nordic.md) |
+| Bring-up | In progress. The first hand-joined pod did not answer the flasher: its flex was soldered on turned end for end. Next: a pod [joined the right way round](docs/build-assembly-test.md#3-pod-flex-to-islands), then resistance checks, first power and [flashing](docs/getting-started-nordic.md) |
 | Charging the first pods | [Two pogo pins in the programming jig](docs/pogo-charging.md), not tried yet |
 | **Charging-case board** | **Made.** In hand since 1 January 2027, not powered yet. Its four pogo pins come separately and are [not chosen yet](docs/open-items.md) (O-40), so the first pods charge on the pogo fixture instead |
 | Enclosure | Pod, skin pad, Plinth, case, jig and packaging CAD with fit checks and drawings |

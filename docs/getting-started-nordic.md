@@ -4,7 +4,7 @@ From a bare islands panel to a pod that runs firmware, using Nordic's USB dongle
 end before you start.
 
 **Status, 1 January 2027.** The flasher firmware is running on a real dongle, which reads 1.813 V on a meter. It has not
-programmed a pod yet: the first boards are being soldered now. This page is updated with what the first pod shows.
+programmed a pod yet: the first hand-joined pod had its flex turned end for end and did not answer. This page is updated with what the first pod shows.
 
 ![Wiring: the five flex contacts, the bench supply and the dongle](images/flashing/nordic_dongle_setup.png)
 
@@ -113,8 +113,12 @@ supply for the radio. With the radio island alone on the flex, nothing turns on.
 Follow [section 3 of build, assembly and test](build-assembly-test.md#3-pod-flex-to-islands), and practise on a spare flex.
 In short: **open the flex's film over its 20 solder holes first**, because solder would not join through the closed film. Then
 both islands bottom side up, the flex on top with its five gold contacts facing you, and the two outer contacts (SWDIO,
-SWDCLK) at the **power** end. Solder each hole with a fine tip. No hot air. The flex can stay flat for the first flash. If you
+SWDCLK) at the **power** end: the small island, not the big one with the optical sensor. Solder each hole with a fine tip. No hot air. The flex can stay flat for the first flash. If you
 only want a bench pod, the same section shows how to join the islands with wires instead.
+
+> **Check the direction before you solder and again before you power it.** The flex also fits turned end for end, and then 5 V
+> lands on the radio island's GND. The first hand-joined pod was made that way and did not answer the flasher. If flex VIN reads
+> under 1 Ω to C30 GND, the flex is the wrong way round: don't connect the supply or the dongle.
 
 The pads under the flex can't be seen, so prove every joint with the meter:
 

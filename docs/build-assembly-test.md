@@ -2,7 +2,7 @@
 
 How the first pods and charging cases are fabricated, assembled, flashed and debugged, step by step, with the checks and simulations behind each step.
 
-**Status, 1 January 2027.** The pod islands are fabricated, assembled and X-rayed, and the flexes are made: steps 1 and 2 of the build order are done for the pod. The charging-case boards are in hand too. Flex soldering and bring-up are under way. Nothing has been powered or flashed yet, and no case is assembled. Every `[VERIFY]` is still to be closed on these first boards.
+**Status, 1 January 2027.** The pod islands are fabricated, assembled and X-rayed, and the flexes are made: steps 1 and 2 of the build order are done for the pod. The charging-case boards are in hand too. Flex soldering and bring-up are under way. No pod has been flashed yet, and no case is assembled. Every `[VERIFY]` is still to be closed on these first boards.
 
 To flash a pod with a Nordic USB dongle, follow [getting started with the Nordic dongle](getting-started-nordic.md).
 
@@ -104,7 +104,8 @@ The flex has 10 landing pads at each end (JP1–10 power, JR1–10 radio) that s
      ![The 20 lands to open on the flex, and the bend zones to leave alone](images/flashing/flex_open_film.png)
 
   4. Flux and thinly tin each opened land. Give each of the 20 island pads a small, low dome of leaded solder: the flex pads sit slightly below the film around them, so a flat pad may not touch.
-  5. Lay the flex on, align it under the microscope and tape it with Kapton. Touch each land with a fine tip (about 0.4 mm) at 320 °C and a little solder for 1–2 s, GND lands about 3 s. Hold the flex down until the solder sets. Two opposite corners first. Three tries on a pad at most.
+  5. **Which way round.** With the gold contacts facing you, the two outer contacts (SWDIO and SWDCLK) sit nearest the **small power island**. The **big radio island, with the optical sensor,** goes on the other end. Both ends have ten pads in almost the same places, so the flex also fits turned end for end, and then it puts 5 V on the radio island's GND. The first hand-joined pod was made that way (1 January 2027).
+  6. Lay the flex on, align it under the microscope and tape it with Kapton. Touch each land with a fine tip (about 0.4 mm) at 320 °C and a little solder for 1–2 s, GND lands about 3 s. Hold the flex down until the solder sets. Two opposite corners first. Three tries on a pad at most.
      - Prove one joint before you do all 20: VSYS at the radio end to C30 +, under 1 Ω.
      - **No hot air:** part bodies are 0.21–0.33 mm from the landings and the MAXM86161 is 0.55 mm from the radio landing.
      - This method is worked out from the board files and **has not been proven on a pod yet**.
@@ -113,6 +114,7 @@ The flex has 10 landing pads at each end (JP1–10 power, JR1–10 radio) that s
   ![Islands joined with six wires](images/flashing/join_with_wires.png)
 
 - **Check, before any power:**
+  - **Direction first:** flex VIN contact to C50 + must be under 1 Ω. If flex VIN reads under 1 Ω to C30 GND instead, the flex is turned end for end: don't power it.
   - Continuity on every jumper net.
   - No short between the two pad columns (gap 0.10 mm power, 0.15 mm radio). JP3–JP8 is VIN beside I2C_SCL, and JP2–JP7 and JR2–JR7 are VSYS beside I2C_SDA: a bridge there puts 5 V or 4.5 V on the 1.8 V bus.
   - A pull test on scrap: peel ≥ 3 N per landing [EST].
