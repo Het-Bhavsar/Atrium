@@ -11,15 +11,13 @@ One set is a pod, a charging case, a card of skin pads and the box. Prices were 
 | Box and cable | $1.50 | ₹142 | ₹1.4 lakh |
 | Factory (EMS) charge, 10 % | $3.33 | ₹316 | ₹3.2 lakh |
 | **Total to make** | **$36.61** | **₹3,478** | **₹34.8 lakh** |
-| One-time tooling, spread over 1,000 | $14.50 | ₹1,378 | ₹13.8 lakh |
-| **Total with tooling** | **$51.11** | **₹4,856** | **₹48.6 lakh** |
 
 The pod alone comes to $28.31 (₹2,689) with the 10 % factory charge, and the case to $6.66 (₹632).
 
-**How sure are we?** The electronic parts are real prices at this quantity. The casing, coating, flex, skin pads, box and tooling are
-our estimates: about $8.55 of each set, plus all of the tooling. They need real quotes (O-69). The 10 % factory charge is a planning figure, not a quote.
+**How sure are we?** The electronic parts are real prices at this quantity. The casing, plating, flex, adhesives, box and a few small parts are
+our estimates: about $8.55 of each set. They need real quotes (O-69). The 10 % factory charge is a planning figure, not a quote.
 
-**Not included:** freight, import duty, GST, certification (BIS, WPC, CE, FCC, battery transport tests), rejected units,
+**Not included:** moulds and fixtures, which are a [one-time capital cost](#moulds-a-capital-cost-not-part-of-the-bom), freight, import duty, GST, certification (BIS, WPC, CE, FCC, battery transport tests), rejected units,
 warranty, and our own time. So this is what it costs to make, not a selling price.
 
 ## The pod
@@ -30,11 +28,11 @@ warranty, and our own time. So this is what it costs to make, not a selling pric
 | Two 6-layer HDI boards | $0.44 | ₹42 | November 2026 quote, part estimated |
 | Flex with steel stiffener | $0.50 | ₹48 | Estimate |
 | Battery, 30 mAh stock cell | $1.58 | ₹150 | Supplier price, ₹150 |
-| Casing: shell and base, moulded PC | $1.00 | ₹95 | Estimate |
-| Casing: silver coating and hard coat | $0.80 | ₹76 | Estimate |
+| Casing, plastic: shell and base, moulded PC | $1.00 | ₹95 | Estimate |
+| Casing, plating: silver (NCVM) and hard coat | $0.80 | ₹76 | Estimate |
 | Casing: window gasket | $0.15 | ₹14 | Estimate |
-| Glue, gel and tape | $0.25 | ₹24 | Estimate |
-| Skin pads, one card of six | $0.90 | ₹86 | Estimate |
+| Adhesives inside: glue, gel and tape | $0.25 | ₹24 | Estimate |
+| Adhesive on the skin: one card of six pads | $0.90 | ₹86 | Estimate |
 | **Pod, materials** | **$25.73** | **₹2,445** | |
 
 **Three chips are 86 % of the electronics:**
@@ -57,21 +55,28 @@ those three, and the 1.8 V regulator, are priced at DigiKey or Mouser. Everythin
 | Four spring pins (not chosen yet) | $0.40 | ₹38 | Estimate |
 | Battery, 500 mAh | $1.15 | ₹109 | Retail price, ₹109 before GST |
 | Magnets, hinge pin, foam | $0.35 | ₹33 | Estimate |
-| Casing: tub, deck, lid, button, light pipe | $2.50 | ₹238 | Estimate |
+| Casing, plastic: tub, deck, lid, button, light pipe (not plated) | $2.50 | ₹238 | Estimate |
 | **Case, materials** | **$6.05** | **₹575** | |
 
 LCSC also had fewer than 1,000 of the case's processor (CH32V003F4U6) and its button (SKSCLAE010). Order those early.
 
-## One-time tooling
+## Casing, plating, adhesives and box together
 
-| | Estimate | |
+| | Per set | |
 |---|---:|---:|
-| Pod moulds | $5,000 | ₹475,000 |
-| Case moulds | $8,000 | ₹760,000 |
-| Test and assembly fixtures | $1,500 | ₹142,500 |
-| **Total** | **$14,500** | **₹1,377,500** |
+| Plastic, pod and case | $3.50 | ₹332 |
+| Silver plating and hard coat, pod | $0.80 | ₹76 |
+| Window gasket | $0.15 | ₹14 |
+| Adhesives, inside and on the skin | $1.15 | ₹109 |
+| Box, tray, USB cable, leaflet | $1.50 | ₹142 |
+| **Together** | **$7.10** | **₹674** |
 
-Published guides put a small, simple mould between $1,000 and $5,000. A 3D-printed or resin casing avoids this for a small run.
+These lines are already in the totals above. All of them are estimates.
+
+## Moulds: a capital cost, not part of the BOM
+
+Moulds and fixtures are bought once and used for every pod after that, so they are not in any figure above. As a rough budget: $5,000 for
+the pod, $8,000 for the case and $1,500 for test fixtures, all estimates. Published guides put a small, simple mould between $1,000 and $5,000.
 
 ## The smaller pod, for a bulk order
 

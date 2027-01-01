@@ -229,8 +229,9 @@ For 1,000 sets, each with a pod, a charging case, skin pads and a box:
 | Factory charge, 10 % | $3.33 |
 | **Total** | **$36.61** (about ₹3,478) |
 
-Moulds and fixtures add roughly $14,500 once. The electronics are real prices from 1 January 2027; the casing and tooling are our
-estimates. Freight, tax and certification are extra, so it's a making cost, not a selling price. Every line, and what a smaller pod
+That covers the electronics, battery, plastic casing, silver plating, adhesives and box. The electronics are real prices from
+1 January 2027; the casing, plating, adhesives and box are our estimates. Moulds are a one-time capital cost, so they aren't in here.
+Freight, tax and certification are extra too. It's a making cost, not a selling price. Every line, and what a smaller pod
 with a custom battery would cost, is in [`docs/cost.md`](docs/cost.md).
 
 ## At a glance
