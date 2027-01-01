@@ -32,6 +32,7 @@ Capacity, scaled from today's cell (30 mAh in 9.1 × 8.8 × 4.1 mm, 338 Wh/L):
 - The stepped figures are an upper limit: they ignore the cell's seal, tabs and protection board.
 - The step over the radio board ends 1.5 mm from the antenna. A cell is metal foil, so this needs an antenna simulation first.
 - Suppliers of shaped cells quote tooling plus a minimum of about 2,000 to 3,000 pieces, so this is a production step.
+  Decide it before the injection moulds are cut ([cost](../cost.md#the-smaller-pod-for-a-bulk-order)).
 
 ## 2. Muscle contacts for jaw clenching
 
@@ -66,6 +67,8 @@ which are the real difficulty.
 - **What it may say:** a count or trend of clenching for wellness. It must not diagnose teeth grinding.
 
 ## 3. Filtering for bone-conducted voice
+
+The wider picture, with studies and datasets, is in [bone conduction](bone-conduction.md).
 
 Four computer voices through the pod's voice simulator, three noise seeds each. Scores are STOI (0 to 1, higher is clearer):
 

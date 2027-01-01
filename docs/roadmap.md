@@ -33,10 +33,11 @@ Where Atrium goes after EVT, and where help is most useful. Items marked **help 
 Checked in [`research/next-pod.md`](research/next-pod.md); none of it changes the EVT boards.
 
 - **Custom cell.** A stepped cell and charging contacts turned across the pod: about 18 mm long with today's 30 mAh on paper,
-  or 17 mm with about 27 mAh. A smaller cell alone does not shorten the pod.
+  or 17 mm with about 27 mAh. A smaller cell alone does not shorten the pod. This is the version to make in bulk, so decide it
+  before paying for moulds ([cost](cost.md#the-smaller-pod-for-a-bulk-order)).
 - **Muscle contacts (EMG) for jaw clenching and chewing.** Two or three skin contacts and an EMG chip, if the motion chip
   cannot do it alone. Wellness trend only, no diagnosis.
-- **Voice.** Bone-conduction audio and a voice pickup for tap-to-talk with an AI assistant. Designed on paper, left out of EVT.
+- **Voice** ([all we know](research/bone-conduction.md)). Bone-conduction audio and a voice pickup for tap-to-talk with an AI assistant. Designed on paper, left out of EVT.
   Plain filters add little, so it needs a noise remover and a recogniser trained on real pod recordings. **Help wanted**
 - **Deeper optics (research).** A source–detector spacing of about 3 cm (the fNIRS approach) is what reaches the brain; the
   pod's 2 mm spacing stays in the scalp. Needs a different form factor and validation, and makes no claim until then.

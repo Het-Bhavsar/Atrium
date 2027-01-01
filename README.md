@@ -26,6 +26,8 @@
   <a href="#how-it-sticks-on">How it sticks on</a> ·
   <a href="#the-story">Story</a> ·
   <a href="#inside">Inside</a> ·
+  <a href="#talking-through-bone">Bone conduction</a> ·
+  <a href="#what-it-costs-to-make">Cost</a> ·
   <a href="#whats-next">What's next</a> ·
   <a href="#at-a-glance">At a glance</a> ·
   <a href="#get-the-app">Get the app</a> ·
@@ -178,8 +180,17 @@ First we get a pod working and put it on real heads. After that, these are the t
 contacts turned sideways, about 18 mm looks possible with the same battery life. I've wanted 17 mm from the start, but
 that costs some battery. The sums are in [`docs/research/next-pod.md`](docs/research/next-pod.md).
 
-**Give it a voice.** The pod sits right on bone. A later version could let you tap it, ask an AI assistant something, and hear
-the answer through the bone with nothing in your ear. It's only on paper for now, and we left it out of this build on purpose.
+### Talking through bone
+
+When you speak, your skull vibrates, and the pod sits right on it. So a later version could let you tap the pod and talk to an
+AI assistant with no microphone, and maybe one day hear the answer through the bone with nothing in your ear.
+
+It doesn't do that yet. The motion chip on today's board can feel your voice, and the firmware can record it for research. Turning
+that into words needs speech recognition trained on bone sound, and an answer you can hear needs a part that isn't on the board.
+
+I've put everything we learned in one place, so you don't have to start from zero: how it works, what the studies found, what our
+simulation says, open datasets and what the next board needs. Start with
+[`docs/research/bone-conduction.md`](docs/research/bone-conduction.md).
 
 ### Can it see blood flow in the brain?
 
@@ -205,6 +216,22 @@ data is in [`docs/research/brain-blood-flow/`](docs/research/brain-blood-flow/RE
 If any of this is the part you'd like to build, have a look at the [roadmap](docs/roadmap.md) and open an issue. I'd love the help.
 
 — Het
+
+## What it costs to make
+
+For 1,000 sets, each with a pod, a charging case, skin pads and a box:
+
+| | Per set |
+|---|---:|
+| Pod, materials | $25.73 |
+| Charging case, materials | $6.05 |
+| Box and cable | $1.50 |
+| Factory charge, 10 % | $3.33 |
+| **Total** | **$36.61** (about ₹3,478) |
+
+Moulds and fixtures add roughly $14,500 once. The electronics are real prices from 1 January 2027; the casing and tooling are our
+estimates. Freight, tax and certification are extra, so it's a making cost, not a selling price. Every line, and what a smaller pod
+with a custom battery would cost, is in [`docs/cost.md`](docs/cost.md).
 
 ## At a glance
 
