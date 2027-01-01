@@ -62,7 +62,7 @@ The fit report also records the flex bend radii, the worst-case cell and the mas
 - The round costs about 11 mm³ of inside space; it is clear of the antenna and both islands.
 - The top is flat.
 
-**Look:** bead-blasted satin silver-grey (#A9ADB2) with a metallic sheen, even, with a soft highlight along the round. No polish band, no lights, no logo, no visible seams. The base is uncoated, in a matching plain grey (#A3A6AA).
+**Look:** satin metallic silver (base tone #A9ADB2), bead-blasted, with an even, soft sheen and no bright streak. No polish band, no lights, no logo, no visible seams. The base is uncoated, in a matching plain grey (#A3A6AA).
 
 **It must look metallic without being metal.** The KH-1608 antenna sits 0.30 mm from the shell wall, and the shell is the antenna's window.
 - **Rejected: a metal shell** (bead-blasted or anodised aluminium or titanium). A conductive wall 0.3 mm from a chip antenna shields and detunes it; it would need a non-metal end cap over x ≥ 18.76 and a new antenna study.
@@ -73,6 +73,8 @@ The fit report also records the flex bend radii, the worst-case cell and the mas
 - **RF check:** on the EVT board, measure return loss and efficiency with a bare shell and a coated shell on the VNA. Re-tune the 3.3 nH / 1.0 pF match if the coated shell shifts it [VERIFY].
 - **Weight:** a PC shell is 0.25 g, against 1.27 g in zirconia.
 
+**Fit checks on a filament printer:** print the `_fdm` shell and base, not the resin files ([which file to print](../mechanical/README.md#which-file-to-print)).
+
 **Getting the look on early pieces:**
 1. **SLA print, painted (1–10 pieces).**
    - Print at 25 µm layers, with supports only inside the cavity.
@@ -82,13 +84,13 @@ The fit report also records the flex bend radii, the worst-case cell and the mas
    - Finish the SLA master to satin with a fine bead-blast or 1500 grit; the silicone mould copies the satin into every casting.
    - Cast a grey PU, then paint as in step 1 (mica metallic, matte clear), or send to an NCVM shop. Put the parting line at the skin edge.
    - 0.38 mm walls are thin for vacuum casting: ask for pressure casting and a low-viscosity resin, or accept R 1.5 (0.50 mm walls) for cast pieces.
-3. **Production:** injection-moulded PC with a textured mould, NCVM silver-grey and a matte UV hardcoat. Zirconia with NCVM stays an option for a premium edition, but test its detuning on a coupon first (εr ≈ 30).
+3. **Production:** injection-moulded PC with a textured mould, NCVM satin metallic silver and a matte UV hardcoat. Zirconia with NCVM stays an option for a premium edition, but test its detuning on a coupon first (εr ≈ 30).
 
 ## Pod parts
 
 | Part | Production | Builder version | Notes |
 |---|---|---|---|
-| Top shell | Injection-moulded PC, bead-blast-textured mould, NCVM satin silver-grey, matte UV hardcoat | SLA resin, mica silver paint, matte clear | One continuous side wall, flat top, R 1.8 round, 0.38 mm min wall. Ribs inside hold the islands (below). The coating is non-conductive; measure the antenna with bare and coated shells (O-36). |
+| Top shell | Injection-moulded PC, bead-blast-textured mould, NCVM satin metallic silver, matte UV hardcoat | SLA resin, mica silver paint, matte clear | One continuous side wall, flat top, R 1.8 round, 0.38 mm min wall. Ribs inside hold the islands (below). The coating is non-conductive; measure the antenna with bare and coated shells (O-36). |
 | Base plate | PC or PA12, uncoated plain grey #A3A6AA | SLA, same resin | **0.35 mm** (was 0.45; the 0.1 went to the stiffener). Sits inside the shell wall (no visible step). Skin side: a 0.25 mm lip (the frame, with the shell rim) round a 0.05 mm pad bed, leaving a 0.30 floor. It carries the pill window, 5 contact holes, 7 clamp posts and the TH1 boss. |
 | Window gasket | Black LSR silicone | Black TPU 85A or cut black silicone sheet | Fills the 3.4 × 6.14 window around the MAXM86161, flush with the bed floor; ≥ 0.25 mm ring at the sides, 0.05 at the corners |
 | Contact stiffener | 0.10 mm stainless, 8.35 × 7.90 mm with four U-slots (as made by JLC), bonded by JLC on the flex top under the cell (SUS430 requested) | Same | Spreads the pogo load, carries it to four glued base pins, and is the Plinth magnets' target. Grade and adhesive thickness to confirm with JLC |
@@ -231,7 +233,7 @@ The pod is worn **straight upright**: long axis vertical, in front of the ear, a
 
 ## Programming jig
 
-See [flashing-and-test.md](flashing-and-test.md). A 44 × 30 × 12 mm block with a nest, 4 probe holes (VIN, GND, SWDIO, SWDCLK), an arrow for the window end and a cable channel. It also [charges the first pods](pogo-charging.md). CAD in `mechanical/programming-jig/`.
+See [flashing-and-test.md](flashing-and-test.md). A 44 × 30 × 12 mm block with a nest (21.3 × 11.4 mm, 0.20 mm clearance all round, 2.0 mm deep), 4 probe holes (VIN, GND, SWDIO, SWDCLK), an arrow for the window end and a cable channel. It also [charges the first pods](pogo-charging.md). CAD in `mechanical/programming-jig/`.
 
 ## Retail packaging
 

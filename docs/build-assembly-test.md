@@ -183,7 +183,7 @@ From [mechanical.md](mechanical.md):
 ## 7. Finish (pod shell)
 
 Covered in full in [mechanical.md](mechanical.md#form):
-- **Satin silver-grey that stays non-conductive** (the antenna is 0.3 mm behind the wall).
+- **Satin metallic silver that stays non-conductive** (the antenna is 0.3 mm behind the wall).
 - **EVT:** SLA at 25 µm layers, sanded 400 → 800 → 1500, fine bead-blast, filler primer, mica or pearl silver (no aluminium flake), matte 2K clear. An NCVM shop can also coat SLA parts.
 - **Production:** textured PC moulding, NCVM and a matte UV hardcoat.
 - **Before choosing the coating:** measure S11 and efficiency with a bare shell and a coated shell (O-36).

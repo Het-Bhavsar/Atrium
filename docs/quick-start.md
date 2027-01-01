@@ -96,7 +96,8 @@ Add `--dart-define=ATRIUM_REAL_DATA=true` to `flutter run` to use a real pod ins
 4. **Parts not on the boards:** the 30 mAh cell, the case cell, magnets, spring pins and the skin pads are listed in
    [build, assembly and test](build-assembly-test.md).
 5. **Enclosures:** print the STL files in `mechanical/pod/`, `mechanical/case/`, `mechanical/plinth/` (optional) and
-   `mechanical/programming-jig/` for EVT fit checks; the drawings give the tolerances.
+   `mechanical/programming-jig/` for EVT fit checks; the drawings give the tolerances. On a filament printer use the `_fdm`
+   shell and base: [which file to print](../mechanical/README.md#which-file-to-print).
 6. **Assemble** in the order of [build, assembly and test](build-assembly-test.md): join the islands with the flex, bring
    and flash the pod on the bench before the cell, fit the cell, close the shell, then run the end-of-line test. Cut the
    panel tabs, never snap them.

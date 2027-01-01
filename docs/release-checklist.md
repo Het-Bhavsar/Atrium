@@ -28,7 +28,7 @@ was on release day.
 | | |
 |---|---|
 | Hardware built | Radio and power islands on the 1 × 2 panel, fabricated, assembled and X-rayed by JLCPCB; flex jumpers [v0.1](../legacy/flex-v0.1/) with the steel stiffener; charging-case boards, without their pogo pins. The differences from the files are listed in the [panel's README](../hardware/pod/islands-panel-1x2/README.md#as-built) |
-| Changed in the files since | Flex v0.2: film open over the solder lands, ends marked RADIO and POWER (O-60). Not made yet |
+| Changed in the files since | Flex v0.2: film open over the solder lands, ends marked RADIO and POWER (O-60). Not made yet. Programming jig: nest clearance 0.20 mm instead of 0.10. New: FDM versions of the pod shell and base. Flex reference body: 0.1 mm shorter, as the released flex |
 | Not built | A complete pod, a complete charging case, the Plinth |
 | Firmware to use | Pod 0.2.0 (`atrium-pod-0.2.0-merged.hex` from the release). Not 0.1.1. Case 0.1.2 (`atrium-case-0.1.2-evt.bin`) |
 

@@ -8,6 +8,7 @@ Where Atrium goes after EVT, and where help is most useful. Items marked **help 
 - Now: solder the flex with its film opened ([how](build-assembly-test.md#3-pod-flex-to-islands)), check the joints, first
   power, first flash ([guide](getting-started-nordic.md)).
 - Order flex v0.2, which needs no scraping and has its ends marked (O-60).
+- Print the jig, then the pod shell and base ([which file](../mechanical/README.md#which-file-to-print)).
 - Charge the first pods on two pogo pins ([how](pogo-charging.md)); pick the pin (O-67).
 - Next: meter, flash and power the charging-case board ([steps](build-assembly-test.md#9-charging-case)). Choose its four
   pogo pins (O-40), then assemble the first cases.

@@ -11,7 +11,8 @@ its boards are made, but its own pogo pins are still to be chosen (O-40 in [open
 
 Use the [programming jig](../mechanical/programming-jig/): print
 [`programming_jig.stl`](../mechanical/programming-jig/STL/programming_jig.stl). Its nest holds the pod, and its four holes sit
-under the contacts, so the same jig charges and flashes.
+under the contacts, so the same jig charges and flashes. **If you downloaded the jig before 1 January 2027, get it again:** the old nest was
+0.1 mm tighter all round, too tight for a filament print.
 
 | Job | Pins to fit |
 |---|---|
