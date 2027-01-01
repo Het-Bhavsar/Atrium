@@ -99,6 +99,9 @@ layers run through both rigid ends, with the gold charging contacts on the flex 
 - **Room.** The 10 joining pads on each board go away.
 - **To work out:** the layer stack and thickness against the pod's 5.45 mm height, the bends beside the rigid ends, the antenna
   feed on the new stack, and price and minimum order from a factory that makes HDI rigid-flex.
+- **Why not a plug-in flex connector?** A 10-way, 0.35 mm pitch board-to-board connector needs about 2.2 × 3.3 mm of board for
+  its solder pads. The radio island has about 1.8 mm between its inner edge and the optical sensor, and bottom parts can be at most
+  0.80 mm tall. It would mean a longer pod and two more parts on each joint; rigid-flex needs neither.
 - **Do it together with the custom cell:** turning the charging contacts needs a new flex anyway, so both changes share one layout.
 
 ## Order of work

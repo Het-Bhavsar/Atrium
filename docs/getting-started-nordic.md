@@ -124,6 +124,10 @@ the whole pod. In both chip simulators the released software starts and keeps ru
 
 ## 3. Solder the flex
 
+Which pad goes to which, traced on the manufactured flex and both boards:
+
+![Connection map from the big board's pads JR1 to JR10, through the flex, to the small board's pads JP1 to JP10](images/flashing/connection_map.png)
+
 To flash through the flex, both islands must be on it. The 5 V contact feeds only the power island, and that island makes the
 supply for the radio. With the radio island alone on the flex, nothing turns on.
 
