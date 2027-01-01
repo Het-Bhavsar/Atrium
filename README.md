@@ -47,8 +47,8 @@ It isn't finished. This is what building it looks like.
 
 ## Status
 
-**1 January 2027.** The first circuit boards are here, and they're on the bench. JLCPCB made them and put every
-part on by machine. The only thing we do by hand is connect the flex, the thin strip that joins a pod's two boards.
+**1 January 2027.** The first circuit boards are here, and they're on the bench. JLCPCB made and
+assembled them. So far the only thing we've done by hand is connect the flex, the thin strip that joins a pod's two boards.
 
 <p align="center">
   <img src="docs/images/photos/first_panel_2027-01-01.jpg" alt="An assembled Atrium panel held in a hand: two power islands and two radio islands" width="60%">
