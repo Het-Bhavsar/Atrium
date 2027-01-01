@@ -1,6 +1,5 @@
 <p align="center">
-  <img src="docs/images/renders/hero_silver.jpg" alt="The Atrium pod in metallic silver" width="100%">
-  <br><sub>The pod, rendered from the part files. The boards are made and the first pods are being built.</sub>
+  <img src="docs/images/plates/pod_placement.jpg" alt="Line drawing of a head from the side, with the Atrium pod glowing green at the temple, beside the eye" width="100%">
 </p>
 
 <p align="center">
@@ -33,7 +32,7 @@
 
 ---
 
-Atrium is a small pod you stick on the side of your head, just behind the eye. It's about as long as a fingertip. It's being built to
+Atrium is a small pod you stick on the side of your head, at your temple. It's about as long as a fingertip. It's being built to
 follow your pulse, your sleep, how much you move and how your skin temperature changes, and to show it all on your phone.
 
 You don't need an account, and there's no cloud. What it learns about you stays on your phone unless you choose to share it.
@@ -43,6 +42,11 @@ change it, or take one piece of it for something of your own.
 
 We're at the EVT stage, the first engineering build: the boards are here and the first pods are coming together. Follow along, or come
 and help.
+
+<p align="center">
+  <img src="docs/images/renders/hero_silver.jpg" alt="The Atrium pod in metallic silver" width="100%">
+  <br><sub>The pod, rendered from the part files. The boards are made and the first pods are being built.</sub>
+</p>
 
 ## Is this for you?
 
@@ -130,11 +134,6 @@ The first board was 28 × 14 mm, far too big to forget you're wearing. So I move
 smaller battery, and split the electronics into two tiny boards, one in each rounded end, with the battery between them.
 
 Every idea along the way is kept, with the reasons, in [the longer story](docs/story.md) and in [`legacy/`](legacy/).
-
-<p align="center">
-  <img src="docs/images/plates/pod_placement.jpg" alt="Line drawing of a head from the side: the pod upright in the temporal hollow, beside the eye" width="100%">
-  <br><sub>You wear it upright in the temporal hollow, about a thumb-width behind the eye.</sub>
-</p>
 
 ## How it sticks on
 
