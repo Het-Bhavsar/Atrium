@@ -154,7 +154,7 @@ The adhesive must not show.
 - **One hole,** a pill 3.6 × 6.34 mm round the window: 130 mm² bonded, largest hole 13.3 %. It is a full pad, not a ring.
 - **No pull tab.** To take it off, tilt the pod off from its bottom end with a fingertip; the pad comes with the pod, then peels off it.
 - **Off before charging:** the skin side would stick in the Plinth nest. The pad covers all five contacts while worn.
-- **Supplied six to a card:** the card is the skin-side liner, under a 0.6 mm die-cut frame with a pod-shaped window round each pad (0.10 mm clearance). Press the pod into a window and the pad lands in the bed. The worst case is 0.10 frame + 0.10 die-cut registration = 0.20, inside the bed's 0.25 [VERIFY the converter's registration].
+- **Supplied six to a card** (for production we plan ten pads, 5 pairs, in the box, so the card will change, O-69)**:** the card is the skin-side liner, under a 0.6 mm die-cut frame with a pod-shaped window round each pad (0.10 mm clearance). Press the pod into a window and the pad lands in the bed. The worst case is 0.10 frame + 0.10 die-cut registration = 0.20, inside the bed's 0.25 [VERIFY the converter's registration].
 
 **Changing the pad** (the app shows the same steps):
 1. **Take the pod off.** Tip it off from its bottom end with a fingertip, low and slow. The pad comes with it; if it stays on the skin, peel it from the bottom edge.

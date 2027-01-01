@@ -219,20 +219,21 @@ If any of this is the part you'd like to build, have a look at the [roadmap](doc
 
 ## What it costs to make
 
-For 1,000 sets, each with a pod, a charging case, skin pads and a box:
+For 1,000 sets, each with a pod, a charging case, ten changeable skin pads (5 pairs) and a box. This is for the smaller pod we'd like to
+make in bulk, with a custom-shaped battery. It isn't designed yet:
 
 | | Per set |
 |---|---:|
-| Pod, materials | $25.73 |
+| Pod and skin pads, materials | $27.25 |
 | Charging case, materials | $6.05 |
 | Box and cable | $1.50 |
-| Factory charge, 15 % | $4.99 |
-| **Total** | **$38.28** (about ₹3,636) |
+| Factory charge, 15 % | $5.22 |
+| **Total** | **$40.02** (about ₹3,802) |
 
 That covers the electronics, battery, plastic casing, silver plating, adhesives and box. The electronics are real prices from
-1 January 2027; the casing, plating, adhesives and box are our estimates. Moulds are a one-time capital cost, so they aren't in here.
-Freight, tax and certification are extra too. It's a making cost, not a selling price. Every line, and what a smaller pod
-with a custom battery would cost, is in [`docs/cost.md`](docs/cost.md).
+1 January 2027; the battery, casing, plating, adhesives and box are our estimates. Moulds are a one-time capital cost, so they aren't in here.
+Freight, tax and certification are extra too. It's a making cost, not a selling price. Every line, and the same
+sum for today's pod, is in [`docs/cost.md`](docs/cost.md).
 
 ## At a glance
 
