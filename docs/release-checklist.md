@@ -38,8 +38,8 @@ was on release day.
 | Flex against both islands | Host, on the fabricated Gerbers, 2027-01-01 | Every line joins the right pads; no opens, no shorts |
 | Flex v0.2 files | EasyEDA DRC and a shape comparison of every Gerber layer with v0.1, 2027-01-01 | 0 errors. Only the bottom film and the printed text differ; all 20 lands are open |
 | Flasher firmware (`firmware/flasher/`) | A real nRF52840 Dongle, 2027-01-01 | Runs; 1.813 V on a meter. OpenOCD connects to it |
-| Flex soldered by hand through its closed film | Bench, 2027-01-01 | Failed: the solder does not join. Next: open the film over the holes ([section 3](build-assembly-test.md#3-pod-flex-to-islands)) |
-| First hand-joined pod | Bench, 2027-01-01 | Failed: no answer on SWD at 100, 400 or 1000 kHz. A photo shows the flex soldered turned end for end. Nothing was erased or written |
+| Flex connected by hand through its closed film | Bench, 2027-01-01 | Failed: the solder does not join. Next: open the film over the holes ([section 3](build-assembly-test.md#3-pod-flex-to-islands)) |
+| First pod, boards assembled by JLCPCB, flex connected by hand | Bench, 2027-01-01 | Failed: no answer on SWD at 100, 400 or 1000 kHz. A photo shows the flex connected end for end. Nothing was erased or written |
 | Pogo-pin charging | Not run | Needs a pod with a cell and a chosen pin ([pogo-charging.md](pogo-charging.md)) |
 | Charging-case board | Not run | Meter check, flash and USB bring-up: [section 9](build-assembly-test.md#9-charging-case) |
 | Pod resistance, rails, flashing, Bluetooth, sensors | Not proven | Next, on a pod joined the right way round, in this order: [getting started](getting-started-nordic.md) |

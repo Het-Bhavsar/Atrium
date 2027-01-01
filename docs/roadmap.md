@@ -5,7 +5,7 @@ Where Atrium goes after EVT, and where help is most useful. Items marked **help 
 ## EVT: build and measure
 
 - Done: the pod islands fabricated, assembled and X-rayed, and the flex jumpers and charging-case boards made. In hand since 1 January 2027.
-- Now: solder the flex with its film opened ([how](build-assembly-test.md#3-pod-flex-to-islands)), check the joints, first
+- Now: connect the flex by hand, with its film opened ([how](build-assembly-test.md#3-pod-flex-to-islands)), check the joints, first
   power, first flash ([guide](getting-started-nordic.md)).
 - Order flex v0.2, which needs no scraping and has its ends marked (O-60).
 - Print the jig, then the pod shell and base ([which file](../mechanical/README.md#which-file-to-print)).

@@ -61,7 +61,7 @@ Put GND on the second layer under the I2C pair where width allows. VIN runs from
    (steps in `docs/build-assembly-test.md`, section 3). On v0.1 the coverlay is open only at the five contacts and H1-H4, and soldering by
    hand through it did not join (2027-01-01, O-60). A production hot-bar through the closed film is untested.
 3. Direction: RADIO and POWER are printed on v0.2. On v0.1: SWDIO and SWDCLK contacts nearest the small power island, the radio island (optical sensor) on the other end.
-   The flex also fits turned end for end, which puts VIN on the radio GND (first hand-joined pod, 2027-01-01).
+   The flex also fits turned end for end, which puts VIN on the radio GND (first pod, 2027-01-01).
    Hold both islands bottom side up in a nest. Lay the flat flex on them, top side down, align it under a microscope and hold it with Kapton. Then solder each opened land with a fine tip.
    - **No hot air.** Part bodies are 0.21-0.33 mm from the landings (C53, C55, D10, U10, R51 on the power island; U2, C21 on the radio island) and U3 is 0.55 mm from the radio landing.
 4. Before power, at each end:

@@ -47,14 +47,15 @@ It isn't finished. This is what building it looks like.
 
 ## Status
 
-**1 January 2027.** The first circuit boards are here. They're on the bench, and we're soldering the first pods by hand.
+**1 January 2027.** The first circuit boards are here, and they're on the bench. JLCPCB made them and put every
+part on by machine. The only thing we do by hand is connect the flex, the thin strip that joins a pod's two boards.
 
 <p align="center">
   <img src="docs/images/photos/first_panel_2027-01-01.jpg" alt="An assembled Atrium panel held in a hand: two power islands and two radio islands" width="60%">
   <br><sub>A real panel: the boards for two pods. Each pod takes one small board (top) and one bigger one (below).</sub>
 </p>
 
-Our first pod didn't work. We soldered the flex, the thin strip that joins the two boards, on back to front. Its two ends look
+Our first pod didn't work. We connected the flex back to front. Its two ends look
 almost the same and nothing on it said which was which. That one is on us, so the next flex has its ends marked. The next
 pod goes together [the right way round](docs/build-assembly-test.md#3-pod-flex-to-islands).
 
@@ -62,8 +63,8 @@ So, plainly: **there is no working pod yet.**
 
 | | Where it stands |
 |---|---|
-| **Pod boards** | Made, assembled and X-rayed. In our hands |
-| **First pod** | Being soldered. Then [meter checks, first power and first flash](docs/getting-started-nordic.md) |
+| **Pod boards** | Made, assembled and X-rayed by JLCPCB. In our hands |
+| **First pod** | Boards ready; the flex gets connected next, the right way round. Then [meter checks, first power and first flash](docs/getting-started-nordic.md) |
 | **Charging the first pods** | [Two spring pins in a printed jig](docs/pogo-charging.md). Not tried yet |
 | **Charging-case board** | Made, not powered yet. Its spring pins [still have to be chosen](docs/open-items.md) (O-40) |
 | **Enclosure** | Designed, and every moving part [checked for clashes](mechanical/README.md#see-it-move) in CAD. Files for a home 3D printer included |
