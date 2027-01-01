@@ -88,7 +88,8 @@ Add `--dart-define=ATRIUM_REAL_DATA=true` to `flutter run` to use a real pod ins
    were made on. For 20 at a time, order `hardware/pod/islands-panel/`. Both are 6-layer HDI, 0.82 mm, as a two-sided
    PCBA. Read the [order notes](../hardware/pod/islands-panel-1x2/README.md#order-notes) first.
 2. **Flex:** order `hardware/pod/flex-jumper/production/` as a 2-layer polyimide flex, 0.11 mm, ENIG, with a 0.10 mm
-   stainless steel stiffener (remark: SUS430, magnetic) as drawn on the Document layer. It has no parts.
+   stainless steel stiffener (remark: SUS430, magnetic) as drawn on the Document layer. It has no parts. This is flex v0.2:
+   follow its [order note](../hardware/README.md#ordering).
 3. **Case board:** order `hardware/case/charging-case/production/` as a one-sided PCBA with a 0.10 mm stencil. It arrives
    **without its four pogo pins**: they are not in the BOM, and the part is still to be chosen
    ([open item O-40](open-items.md)).

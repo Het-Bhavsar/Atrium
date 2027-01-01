@@ -111,7 +111,8 @@ Both islands must be on the flex before you flash. The 5 V contact feeds only th
 supply for the radio. With the radio island alone on the flex, nothing turns on.
 
 Follow [section 3 of build, assembly and test](build-assembly-test.md#3-pod-flex-to-islands), and practise on a spare flex.
-In short: **open the flex's film over its 20 solder holes first**, because solder would not join through the closed film. Then
+In short, for the v0.1 flex in hand: **open its film over the 20 solder holes first**, because solder would not join through
+the closed film (a v0.2 flex comes open and has its ends marked). Then
 both islands bottom side up, the flex on top with its five gold contacts facing you, and the two outer contacts (SWDIO,
 SWDCLK) at the **power** end: the small island, not the big one with the optical sensor. Solder each hole with a fine tip. No hot air. The flex can stay flat for the first flash. If you
 only want a bench pod, the same section shows how to join the islands with wires instead.

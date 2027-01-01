@@ -27,7 +27,8 @@ was on release day.
 
 | | |
 |---|---|
-| Hardware built | Radio and power islands on the 1 × 2 panel, fabricated, assembled and X-rayed by JLCPCB; flex jumpers with the steel stiffener; charging-case boards, without their pogo pins. The differences from the files are listed in the [panel's README](../hardware/pod/islands-panel-1x2/README.md#as-built) |
+| Hardware built | Radio and power islands on the 1 × 2 panel, fabricated, assembled and X-rayed by JLCPCB; flex jumpers [v0.1](../legacy/flex-v0.1/) with the steel stiffener; charging-case boards, without their pogo pins. The differences from the files are listed in the [panel's README](../hardware/pod/islands-panel-1x2/README.md#as-built) |
+| Changed in the files since | Flex v0.2: film open over the solder lands, ends marked RADIO and POWER (O-60). Not made yet |
 | Not built | A complete pod, a complete charging case, the Plinth |
 | Firmware to use | Pod 0.2.0 (`atrium-pod-0.2.0-merged.hex` from the release). Not 0.1.1. Case 0.1.2 (`atrium-case-0.1.2-evt.bin`) |
 
@@ -35,6 +36,7 @@ was on release day.
 |---|---|---|
 | X-ray of an assembled panel | JLCPCB's report, reviewed 2027-01-01 | Every ball present. Some gaps are hidden behind other parts and need a meter check |
 | Flex against both islands | Host, on the fabricated Gerbers, 2027-01-01 | Every line joins the right pads; no opens, no shorts |
+| Flex v0.2 files | EasyEDA DRC and a shape comparison of every Gerber layer with v0.1, 2027-01-01 | 0 errors. Only the bottom film and the printed text differ; all 20 lands are open |
 | Flasher firmware (`firmware/flasher/`) | A real nRF52840 Dongle, 2027-01-01 | Runs; 1.813 V on a meter. OpenOCD connects to it |
 | Flex soldered by hand through its closed film | Bench, 2027-01-01 | Failed: the solder does not join. Next: open the film over the holes ([section 3](build-assembly-test.md#3-pod-flex-to-islands)) |
 | First hand-joined pod | Bench, 2027-01-01 | Failed: no answer on SWD at 100, 400 or 1000 kHz. A photo shows the flex soldered turned end for end. Nothing was erased or written |

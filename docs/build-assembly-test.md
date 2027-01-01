@@ -96,15 +96,16 @@ The table gives the apertures as designed, before the changes below.
 
 The flex has 10 landing pads at each end (JP1–10 power, JR1–10 radio) that solder to the matching pads on the island bottoms.
 - **At PCBA:** the island paste layers include the landing pads, so the islands should come back with solder on them. Check on arrival and tin any bare pad.
+- **Which flex you have:** the flexes in hand are **v0.1**, with closed film and no marks at the ends. **v0.2** (2027-01-01, not made yet) has the film open at both ends and RADIO and POWER printed on it. With v0.2, skip step 3.
 - **Join (EVT, by hand):**
   1. Cut the islands out of the panel first, never snap them: the two landings are 2.9 mm apart in the panel and 11.59 mm apart on the flat flex.
   2. Put both islands, bottom side up, and the flat flex, top side down, in a fixture: a 3D-printed nest that holds the island edges, and two dowel-located clamp plates. The nest is not drawn yet (O-60).
-  3. **Open the film on the flex.** Its bottom film (coverlay) covers the 20 solder holes, so an iron can't touch metal through it. Soldering by hand through the closed film was tried on 1 January 2027 and the solder did not join (O-60). Lay the bare flex on a hard surface, contact side up. Under a microscope, scrape the film off the 20 round lands with a new scalpel tip, down to bright metal. Stay inside the lands: never in the bend zones, and at the power end a GND track runs between them.
+  3. **v0.1 only: open the film on the flex.** Its bottom film (coverlay) covers the 20 solder holes, so an iron can't touch metal through it. Soldering by hand through the closed film was tried on 1 January 2027 and the solder did not join (O-60). Lay the bare flex on a hard surface, contact side up. Under a microscope, scrape the film off the 20 round lands with a new scalpel tip, down to bright metal. Stay inside the lands: never in the bend zones, and at the power end a GND track runs between them.
 
      ![The 20 lands to open on the flex, and the bend zones to leave alone](images/flashing/flex_open_film.png)
 
-  4. Flux and thinly tin each opened land. Give each of the 20 island pads a small, low dome of leaded solder: the flex pads sit slightly below the film around them, so a flat pad may not touch.
-  5. **Which way round.** With the gold contacts facing you, the two outer contacts (SWDIO and SWDCLK) sit nearest the **small power island**. The **big radio island, with the optical sensor,** goes on the other end. Both ends have ten pads in almost the same places, so the flex also fits turned end for end, and then it puts 5 V on the radio island's GND. The first hand-joined pod was made that way (1 January 2027).
+  4. Flux and thinly tin each open land. At the power end the GND track between the lands is bare too, 0.125 mm from VSYS: keep solder off it. Give each of the 20 island pads a small, low dome of leaded solder: the flex pads sit slightly below the film around them, so a flat pad may not touch.
+  5. **Which way round.** On v0.2, RADIO goes to the radio island and POWER to the power island. On v0.1, with the gold contacts facing you, the two outer contacts (SWDIO and SWDCLK) sit nearest the **small power island**. The **big radio island, with the optical sensor,** goes on the other end. Both ends have ten pads in almost the same places, so the flex also fits turned end for end, and then it puts 5 V on the radio island's GND. The first hand-joined pod was made that way (1 January 2027).
   6. Lay the flex on, align it under the microscope and tape it with Kapton. Touch each land with a fine tip (about 0.4 mm) at 320 °C and a little solder for 1–2 s, GND lands about 3 s. Hold the flex down until the solder sets. Two opposite corners first. Three tries on a pad at most.
      - Prove one joint before you do all 20: VSYS at the radio end to C30 +, under 1 Ω.
      - **No hot air:** part bodies are 0.21–0.33 mm from the landings and the MAXM86161 is 0.55 mm from the radio landing.
@@ -116,6 +117,7 @@ The flex has 10 landing pads at each end (JP1–10 power, JR1–10 radio) that s
 - **Check, before any power:**
   - **Direction first:** flex VIN contact to C50 + must be under 1 Ω. If flex VIN reads under 1 Ω to C30 GND instead, the flex is turned end for end: don't power it.
   - Continuity on every jumper net.
+  - No short from VSYS or SWDIO to GND at the power end.
   - No short between the two pad columns (gap 0.10 mm power, 0.15 mm radio). JP3–JP8 is VIN beside I2C_SCL, and JP2–JP7 and JR2–JR7 are VSYS beside I2C_SDA: a bridge there puts 5 V or 4.5 V on the 1.8 V bus.
   - A pull test on scrap: peel ≥ 3 N per landing [EST].
   - No solder may reach the bend zones; they start 0.47 / 0.51 mm past the stiffener ends.
