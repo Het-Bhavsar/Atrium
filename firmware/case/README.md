@@ -1,6 +1,6 @@
 # Charging case firmware
 
-Firmware for the Atrium charging case (see [`docs/charging-case.md`](../../docs/charging-case.md)): a CH32V003F4U6 (WCH RISC-V, QFN-20, LCSC C5299908) in C, with no RTOS. It builds, and the host tests pass. It has not run on a case board yet: see [What needs hardware](#what-needs-hardware).
+Firmware for the Atrium charging case (see [`docs/charging-case.md`](../../docs/charging-case.md)): a CH32V003F4U6 (WCH RISC-V, QFN-20, LCSC C5299908) in C, with no RTOS. It builds, and the host tests pass. The boards are in hand (1 January 2027), but it has not run on one yet: see [What needs hardware](#what-needs-hardware).
 
 | Folder | Contents |
 |---|---|
@@ -27,7 +27,7 @@ Firmware for the Atrium charging case (see [`docs/charging-case.md`](../../docs/
 
 **Flashing.** Over the SWIO pad (PD1) with a WCH-LinkE and `minichlink`. The MCU stays awake for 5 s after a reset and whenever USB is in, because SWIO does not answer in standby.
 
-1. `minichlink -w firmware/case/build/atrium_case.bin flash -b`
+1. `minichlink -w firmware/case/build/atrium_case.bin flash -b` (the ready-made file is `atrium-case-0.1.2-evt.bin` on the [release page](https://github.com/Het-Bhavsar/Atrium/releases/tag/v0.2.0-evt))
 2. Write the user option byte, once per board. Use **USER = 0xDE** (complement 0x21):
    - bit 0 = 0: hardware watchdog, running from reset;
    - bits 1 and 2 = 1: no reset on stop or standby;
@@ -52,7 +52,7 @@ From CH32V003DS0 V1.8, table 2-1. The OPA pins are fixed by the silicon. The cas
 
 **Inrush and the 10 ms blanking.** The shunt (RS1) is in the pod's ground return, so it sees only what the pod draws, not C6 on the case side. At a VIN-on edge the pod charges C50 (10 µF 0402 on the BQ21061 input, about 2 µF left at 5 V bias) and, with a flat cell, its VSYS capacitors through the charger; at the SY6280's 0.34 A minimum limit even 10 µF reaches 5 V in about 0.15 ms, and with no limit the edge is set by the SY6280's turn-on slew, assumed at most about 2 ms [VERIFY SY6280 data sheet and on a scope]. After that the pod draws its charge current (15 mA) plus its system load, far under 80 mA. The OPA input filter (10k, 100 pF) settles in microseconds. 10 ms is a 5× margin on 2 ms and keeps a short that is there at the edge within the 50 ms of B-8. If the scope shows a longer inrush, raise `oc_blank_ms` in `case_sm.h`, and keep blank + 40 ms ≤ 50 ms or re-check the diodes.
 
-Board values the firmware depends on, from that netlist: BQ24040 ISET 2.7k (about 200 mA), boost 5.21 V (768k / 100k), SY6280 ISET 15k (0.45 A backstop above the 80 mA firmware trip), LED XL-1615RGBC-RF common anode to VDD with red 1k and green and blue 330 Ω, HAL248 pull-up R19 4.7M fitted only if the output is open drain (DNP).
+Board values the firmware depends on, from that netlist: BQ24040 ISET 2.7k (about 200 mA), boost 5.21 V (768k / 100k), SY6280 ISET 15k (0.45 A backstop above the 80 mA firmware trip), LED XL-1615RGBC-RF common anode to VDD with red 1k and green and blue 330 Ω, HAL248 pull-up R19 330k, fitted (the output is open drain).
 
 | Pin | Port | Net | Notes |
 |---|---|---|---|

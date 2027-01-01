@@ -27,16 +27,17 @@ was on release day.
 
 | | |
 |---|---|
-| Hardware built | Radio and power islands on the 1 × 2 panel, fabricated, assembled and X-rayed by JLCPCB; flex jumpers with the steel stiffener. The differences from the files are listed in the [panel's README](../hardware/pod/islands-panel-1x2/README.md#as-built) |
-| Not built | A complete pod, a charging case, the Plinth |
-| Firmware to use | Pod 0.2.0 (`atrium-pod-0.2.0-merged.hex` from the release). Not 0.1.1 |
+| Hardware built | Radio and power islands on the 1 × 2 panel, fabricated, assembled and X-rayed by JLCPCB; flex jumpers with the steel stiffener; charging-case boards, without their pogo pins. The differences from the files are listed in the [panel's README](../hardware/pod/islands-panel-1x2/README.md#as-built) |
+| Not built | A complete pod, a complete charging case, the Plinth |
+| Firmware to use | Pod 0.2.0 (`atrium-pod-0.2.0-merged.hex` from the release). Not 0.1.1. Case 0.1.2 (`atrium-case-0.1.2-evt.bin`) |
 
 | Check | Where it ran | Result |
 |---|---|---|
 | X-ray of an assembled panel | JLCPCB's report, reviewed 2027-01-01 | Every ball present. Some gaps are hidden behind other parts and need a meter check |
 | Flex against both islands | Host, on the fabricated Gerbers, 2027-01-01 | Every line joins the right pads; no opens, no shorts |
 | Flasher firmware (`firmware/flasher/`) | A real nRF52840 Dongle, 2027-01-01 | Runs; 1.813 V on a meter. OpenOCD connects to it |
-| Resistance, rails, flashing, Bluetooth, sensors | Not run | Next, in this order: [getting started](getting-started-nordic.md) |
+| Charging-case board | Not run | Meter check, flash and USB bring-up: [section 9](build-assembly-test.md#9-charging-case) |
+| Pod resistance, rails, flashing, Bluetooth, sensors | Not run | Next, in this order: [getting started](getting-started-nordic.md) |
 
 ## v0.2.0-evt (EVT, 30 December 2026)
 

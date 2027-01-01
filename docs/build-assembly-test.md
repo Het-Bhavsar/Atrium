@@ -2,7 +2,7 @@
 
 How the first pods and charging cases are fabricated, assembled, flashed and debugged, step by step, with the checks and simulations behind each step.
 
-**Status, 1 January 2027.** The pod islands are fabricated, assembled and X-rayed, and the flexes are made: steps 1 and 2 of the build order are done for the pod. Flex soldering and bring-up are under way. No pod has been powered or flashed yet, and no case is assembled. Every `[VERIFY]` is still to be closed on these first boards.
+**Status, 1 January 2027.** The pod islands are fabricated, assembled and X-rayed, and the flexes are made: steps 1 and 2 of the build order are done for the pod. The charging-case boards are in hand too. Flex soldering and bring-up are under way. Nothing has been powered or flashed yet, and no case is assembled. Every `[VERIFY]` is still to be closed on these first boards.
 
 To flash a pod with a Nordic USB dongle, follow [getting started with the Nordic dongle](getting-started-nordic.md).
 
@@ -189,12 +189,22 @@ Covered in full in [mechanical.md](mechanical.md#form):
 ## 9. Charging case
 
 1. **PCBA (JLC, one side, 0.10 mm foil):** CH32V003, BQ24040 (WSON-10, thermal pad), TPS61023, SY6280, translators, LDO, LEDs and button. D1 / D2 are 1N5819WS SOD-323 (C191023). In a pogo short the SY6280 limits at 0.34–0.57 A and the conducting diode dissipates 236–329 mW against a 200–250 mW rating, so firmware must cut VIN_EN within 50 ms of the 80 mA trip (B-8).
-2. **Flash (before the cell):** WCH-LinkE on TP1 SWIO / TP3 GND, with TP2 at 3.3 V from the programmer. Firmware source is in `firmware/case/`.
+2. **Meter check, no power:** resistance to GND (TP3), black lead on GND. Let each reading settle. None may be a short.
+
+   | Net | Where | Good |
+   |---|---|---|
+   | VDD (the cell's + rail) | TP2 | above 1 kΩ |
+   | VBUS (USB 5 V) | C1 | about 4 kΩ or more: R3 + R4 are 4.4 kΩ |
+   | Boost output | C4 | above 1 kΩ |
+   | 5V_POD | C5 | above 1 kΩ |
+   | POGO_VIN | C6 | above 1 kΩ |
+   | 1.8 V for the level shifters | C10 | above 1 kΩ |
+3. **Flash (before the cell):** WCH-LinkE on TP1 SWIO / TP3 GND, with TP2 at 3.3 V from the programmer. Firmware source is in `firmware/case/`.
    - Run `minichlink -w atrium_case.bin flash -b`.
    - Write the option byte USER = 0xDE once per board ([`firmware/case/README.md`](../firmware/case/README.md)): hardware watchdog, and PD7 as a GPIO (blue LED). Never run `minichlink -D`: it turns the watchdog back to software mode.
    - With a cell fitted, connect only SWIO and GND; don't back-feed VDD.
    - The MCU answers SWIO for 5 s after reset and whenever USB is in.
-3. **Bring-up on USB (current-limited 5 V, 500 mA):**
+4. **Bring-up on USB (current-limited 5 V, 500 mA; start at 100 mA with no cell):**
    - VBUS_DET seen.
    - Charge current set by R5 2.7 kΩ on ISET: expect about 200 mA (187–210 mA).
    - Cell temperature cut-off: warm TH2 (hot air, about 50 °C) and cool it (freeze spray) and check that the charge current reduces and stops, and comes back when TH2 returns to room temperature (B-10).
@@ -203,17 +213,17 @@ Covered in full in [mechanical.md](mechanical.md#form):
    - SY6280 limits at about 0.45 A into a short.
    - Pogo VIN switches with VIN_EN.
    - With a golden pod docked: the case reads presence through SWDIO and does a hard reset through CTRL-AP.
-4. **Cell:** KP-502030 with nickel tabs off its protection board (owner 2026-11-17; check: PCM present, tab width, thickness and length past the PCM, exit position).
+5. **Cell:** KP-502030 with nickel tabs off its protection board (owner 2026-11-17; check: PCM present, tab width, thickness and length past the PCM, exit position).
    - Leads up through the two plated 0.8 mm holes, past the cell end, soldered on top: red to BT1 (+), black to BT2 (−).
    - Pre-tin. 2–3 s per joint is within the simulated limit at 5 mm.
    - Small slack loop, a glue dot for strain relief, foam pad under the cell.
-5. **Mechanical** (`mechanical/case/`):
+6. **Mechanical** (`mechanical/case/`):
    - **Tub:** cell on foam, PCB onto its ledges.
    - **Pogo pins:** hand-solder P1–P4 on their Ø1.4 mm pads before the deck goes on. The part is not chosen yet (O-40).
    - **Deck:** two magnets, the four pogo collars, PCB clamp posts.
    - **Lid:** barrel hinge, snap detent, hold-down foam, lid magnet over the hall sensor.
    - Light pipe over D3 (0.41 mm air gap) and the recessed button cap.
-6. **End-of-line test:**
+7. **End-of-line test:**
    - LED patterns.
    - Button: short press, 5 s and 12 s holds.
    - Lid sensor.

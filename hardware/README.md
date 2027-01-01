@@ -3,8 +3,10 @@
 Every board of the Atrium EVT build: the two pod islands, the flex that joins them, a panel of both islands for
 ordering, and the charging-case board. All dimensions are in mm.
 
-**Built, 1 January 2027:** the radio and power islands, on the 1 × 2 panel and assembled and X-rayed by JLCPCB, and the flex
-jumpers. They are in bring-up; see [getting started](../docs/getting-started-nordic.md). No charging case is assembled yet.
+**Made, in hand since 1 January 2027:** the radio and power islands, on the 1 × 2 panel and assembled and X-rayed by JLCPCB;
+the flex jumpers; and the charging-case board. The pod boards are in bring-up: see
+[getting started](../docs/getting-started-nordic.md). The case board comes next:
+[section 9](../docs/build-assembly-test.md#9-charging-case). Nothing has been powered yet.
 
 <p align="center">
   <img src="../docs/images/plates/layout_islands.jpg" alt="Radio and power island layouts, top and bottom" width="100%">

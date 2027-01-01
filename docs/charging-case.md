@@ -1,6 +1,8 @@
 # Charging case
 
-The portable case that carries one pod, charges it from its own cell, and shows the wearer what is going on. The Plinth (desk puck, see [mechanical.md](mechanical.md#plinth)) stays as the optional desk dock; the case is the charger that ships in the box.
+The portable case that carries one pod, charges it from its own cell, and shows the wearer what is going on. The Plinth (desk puck, see [mechanical.md](mechanical.md#plinth)) is an optional desk dock for a later build; the case is the only charger for now.
+
+**Status, 1 January 2027.** The boards are made and in hand, not powered yet. They come without the four pogo pins (P1–P4), which are still to be chosen (O-40). First steps: [section 9 of build, assembly and test](build-assembly-test.md#9-charging-case).
 
 Case cell: **Sharvi KP-502030, 3.7 V 500 mAh LiPo, 30 × 20 × 4 mm** as listed. The 502030 code reads 5.0 × 20 × 30, so the CAD reserves **5.0 mm** until a cell is measured. Enclosure CAD is in `mechanical/case/`; schematic, PCB and production files are in `hardware/case/charging-case/`; firmware is in `firmware/case/`.
 

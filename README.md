@@ -241,8 +241,8 @@ The `.SchDoc` and `.PcbDoc` files are Altium format, exported from EasyEDA Pro, 
 
 ## Status
 
-Engineering validation (EVT), 1 January 2027. **The pod's circuit boards are built.** They are being soldered and tested
-now; no pod has been powered or programmed yet.
+Engineering validation (EVT), 1 January 2027. **The circuit boards for the pod and the charging case are
+made.** The pod boards are being soldered and tested now; nothing has been powered or programmed yet.
 
 | | |
 |---|---|
@@ -251,11 +251,11 @@ now; no pod has been powered or programmed yet.
 | Production files | Gerbers, BOM and CPL for every board, with a 4 × 5 and a 1 × 2 islands panel |
 | **Pod boards** | **Built.** Radio and power islands fabricated, assembled and X-rayed by JLCPCB, and the flex jumpers made. In hand since 1 January 2027 |
 | Bring-up | In progress: resistance checks, flex soldering, first power, then [flashing](docs/getting-started-nordic.md) |
-| Charging case | Board and enclosure files released. Its four pogo pins are [not chosen yet](docs/open-items.md) (O-40); no case is assembled |
+| **Charging-case board** | **Made.** In hand since 1 January 2027, not powered yet. Its four pogo pins come separately and are [not chosen yet](docs/open-items.md) (O-40), so it can't charge a pod yet |
 | Enclosure | Pod, skin pad, Plinth, case, jig and packaging CAD with fit checks and drawings |
 | Firmware | Pod 0.2.0 and case 0.1.2. Unit tests pass and the release file runs in two chip simulators; not run on a pod yet |
 | App | Android and iOS app with demo and real-pod modes; v0.2.0 APKs |
-| Complete pods | None yet: they need the boards proven, then a cell and a shell |
+| Complete pods and cases | None yet: they need the boards proven, then cells and shells |
 
 Open engineering items are tracked in [`docs/open-items.md`](docs/open-items.md).
 

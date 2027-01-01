@@ -53,7 +53,7 @@ phone app, in Flutter for Android and iOS, works without an account or a server:
 ## The first boards
 
 The islands were fabricated, assembled and X-rayed by JLCPCB on a small panel of two pods, and the flexes were made with
-their steel stiffener. They arrived on 1 January 2027. The same day a Nordic USB dongle was turned into the pod's 1.8 V
+their steel stiffener. They arrived on 1 January 2027, with the charging-case boards. The same day a Nordic USB dongle was turned into the pod's 1.8 V
 programmer ([guide](getting-started-nordic.md)), and the first flex went under the iron.
 
 ## What is next
