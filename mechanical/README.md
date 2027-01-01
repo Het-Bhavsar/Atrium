@@ -15,7 +15,7 @@ The enclosure parts of the Atrium EVT build, as drawings, solid models and meshe
   <img src="renders/hero_pod_three_quarter.png" alt="Pod, three-quarter view" width="49%">
   <img src="renders/hero_on_plinth.png" alt="Pod on the Plinth" width="49%">
   <img src="renders/case_section_button.png" alt="Charging case section through the button" width="49%">
-  <img src="renders/packaging_open_xray.png" alt="Packaging, open" width="49%">
+  <img src="renders/packaging_open.png" alt="Packaging, open" width="49%">
 </p>
 
 <p align="center">
@@ -37,8 +37,9 @@ The enclosure parts of the Atrium EVT build, as drawings, solid models and meshe
 | `plinth/` | Plinth housing and the pod on the Plinth |
 | `programming-jig/` | Jig that holds a pod on its contacts, to flash it and to [charge the first pods](../docs/pogo-charging.md) |
 | `packaging/` | Box, pulp tray and card insert |
+| `motion/` | One moving 3D model of everything: [see it move](#see-it-move) |
 | `renders/` | Product renders and sections |
-| `reports/` | Interference and fit-check results |
+| `reports/` | Interference, fit and motion-check results |
 
 Each part folder holds:
 
@@ -49,6 +50,16 @@ Each part folder holds:
 | `STL/` | STL | 3D printing: see [which file to print](#which-file-to-print) |
 | `GLB/` | glTF binary | Viewing in a browser and product renders |
 | `DXF/` | DXF | Die-cut lines for the skin pad and adhesive; case PCB outline and keep-outs |
+
+## See it move
+
+[`motion/GLB/atrium_simulation.glb`](motion/GLB/atrium_simulation.glb) shows the pod built up part by part, then a pod going into
+the programming jig, onto the Plinth and into the charging case as its lid opens and closes. Open it in any glTF viewer that
+plays animations and choose `all_stations`, or one of the four numbered ones.
+
+Every move was checked for clashes in CAD: [`reports/motion_report.txt`](reports/motion_report.txt). Parts touch only where they
+should: the base snap, the ribs that clamp the boards, the spring clips and the lid latch. This is a check of shapes, not of
+forces or of printed parts, and it leaves out the spring pins.
 
 ## Which file to print
 

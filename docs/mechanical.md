@@ -19,21 +19,22 @@ The pod housing, battery bay, board clamp, skin pad, Plinth, charging case enclo
 | Programming jig | `mechanical/programming-jig/` |
 | Retail packaging | `mechanical/packaging/` |
 | Renders | `mechanical/renders/` |
-| Interference and fit reports | `mechanical/reports/interference_report.txt`, `mechanical/reports/case_check_report.txt` (re-run 2026-11-10 on the released boards: the islands after the spacing change, O-45, and the case board with the BQ24040 and TH2) |
+| Interference and fit reports | `mechanical/reports/interference_report.txt`, `mechanical/reports/case_check_report.txt` (re-run 2027-01-01 on the released boards with flex v0.2); moves: `mechanical/reports/motion_report.txt` |
 | Pod board outlines (DXF) | `hardware/design-data/` |
 | Case PCB outline | `mechanical/case/DXF/case_pcb_outline.dxf` |
 
 ## Checks at 20.9 mm
 
-Every check below passes on the current CAD.
+Checked on the current CAD. Two rows are marked where the report is not a plain pass.
 
 | Check | Result |
 |---|---|
 | Envelope | 20.90 × 11.00 × 5.45 |
 | Z stack | 0.5 top + 0.165 swell + 4.1 cell + 0.065 cell tape + 0.1 stiffener + 0.14 flex (0.11 JLC flex + 0.03 PSA) + 0.03 bond + 0.35 base = 5.45 |
-| Interference: housing, islands, all 61 placed parts, cell, stiffener, flex | None |
+| Interference on the routed boards: housing, islands, parts, cell, stiffener, flex | None. The report also runs the older placeholder blocks, which include the solder pads, and shows FAIL for two overlaps under 0.002 mm³ (C9 with U1, C21 with the flex). The real parts there are 0.25 and 0.13 mm apart |
 | Islands clamped: posts under, ribs over, 6 points | Pass |
-| Clamp bands clear of part courtyards (61 parts as placed) | Pass |
+| Clamp bands clear of part courtyards | Open: C30 and TH4 reach into two bands. No part body touches the housing; the shell has a relief at C30 |
+| Moves: building the pod, jig, Plinth, case nest, lid 0–100° | Contact only at the snap, clamp ribs, clips and latch |
 | Shell wall, with the R 1.8 round | 0.38 mm (min 0.30) |
 | Module corners inside the window | ≥ 0.05 (window 3.4 × 6.14) |
 | No module metal in the antenna zone | Module to x 18.56, zone from 18.76 (the window and gasket reach 18.81; no metal) |
@@ -62,7 +63,7 @@ The fit report also records the flex bend radii, the worst-case cell and the mas
 - The round costs about 11 mm³ of inside space; it is clear of the antenna and both islands.
 - The top is flat.
 
-**Look:** satin metallic silver (base tone #A9ADB2), bead-blasted, with an even, soft sheen and no bright streak. No polish band, no lights, no logo, no visible seams. The base is uncoated, in a matching plain grey (#A3A6AA).
+**Look:** satin metallic silver (#D3D6DA in the 3D files), bead-blasted, with an even, soft sheen and no bright streak. No polish band, no lights, no logo, no visible seams. The base is uncoated, in a matching plain grey (#A3A6AA).
 
 **It must look metallic without being metal.** The KH-1608 antenna sits 0.30 mm from the shell wall, and the shell is the antenna's window.
 - **Rejected: a metal shell** (bead-blasted or anodised aluminium or titanium). A conductive wall 0.3 mm from a chip antenna shields and detunes it; it would need a non-metal end cap over x ≥ 18.76 and a new antenna study.
@@ -259,6 +260,6 @@ CAD in `mechanical/packaging/`.
 
 ## Renders
 
-In `mechanical/renders/`, made on 1 January 2027 from the released part files: `hero_pod_three_quarter`, `hero_pod_top`, `hero_pod_low`, `hero_pod_skin_side`, `hero_pod_clear_three_quarter`, `hero_on_pad_skin_side`, `hero_on_plinth`, `case_open`, and the sections `routed_boards_section_y5`, `case_section_button` and `case_section_x0`; plus `packaging_closed` and `packaging_open_xray`. The November 2026 set is in [`legacy/media-2026-11/`](../legacy/media-2026-11/README.md).
+In `mechanical/renders/`, made on 1 January 2027 from the released part files: `hero_pod_three_quarter`, `hero_pod_top`, `hero_pod_low`, `hero_pod_skin_side`, `hero_pod_clear_three_quarter`, `hero_on_pad_skin_side`, `hero_on_plinth`, `case_open`, and the sections `routed_boards_section_y5`, `case_section_button` and `case_section_x0`; plus `packaging_closed` and `packaging_open`. The November 2026 set is in [`legacy/media-2026-11/`](../legacy/media-2026-11/README.md).
 
 GLBs for product renders are in the `GLB/` folder of each part (pod, clear pod, pod on its pad, pod on Plinth, packaging closed and open).
