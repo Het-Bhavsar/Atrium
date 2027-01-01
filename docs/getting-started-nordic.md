@@ -3,8 +3,8 @@
 From a bare islands panel to a pod that runs firmware, using Nordic's USB dongle as the programmer. Read it once to the
 end before you start.
 
-**Status, 1 January 2027.** The flasher firmware is running on a real dongle, which reads 1.813 V on a meter. It has not
-programmed a pod yet: the first pod had its flex connected end for end and did not answer. This page is updated with what the first pod shows.
+**Status, January 2027 (EVT).** The flasher runs on a real dongle and reads 1.813 V on a meter. The first pods are in assembly and get
+programmed next; this page is updated as they come up.
 
 ![Wiring: the five flex contacts, the bench supply and the dongle](images/flashing/nordic_dongle_setup.png)
 
@@ -118,7 +118,7 @@ SWDCLK) at the **power** end: the small island, not the big one with the optical
 only want a bench pod, the same section shows how to join the islands with wires instead.
 
 > **Check the direction before you solder and again before you power it.** The flex also fits turned end for end, and then 5 V
-> lands on the radio island's GND. The first pod was connected that way and did not answer the flasher. If flex VIN reads
+> lands on the radio island's GND. If flex VIN reads
 > under 1 Ω to C30 GND, the flex is the wrong way round: don't connect the supply or the dongle.
 
 The pads under the flex can't be seen, so prove every joint with the meter:

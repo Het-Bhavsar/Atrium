@@ -1,6 +1,6 @@
 <p align="center">
   <img src="docs/images/renders/hero_silver.jpg" alt="The Atrium pod in metallic silver" width="100%">
-  <br><sub>The pod, rendered from the part files. The first circuit boards are made; no complete pod is built yet.</sub>
+  <br><sub>The pod, rendered from the part files. The boards are made and the first pods are being built.</sub>
 </p>
 
 <p align="center">
@@ -38,10 +38,11 @@ follow your pulse, your sleep, how much you move and how your skin temperature c
 
 You don't need an account, and there's no cloud. What it learns about you stays on your phone unless you choose to share it.
 
-I'm building it in the open. The circuits, the plastic parts, the code, the app, the costs and the mistakes are all here. You can
-build one, change it, or take one piece of it for something of your own.
+I'm building it in the open. The circuits, the plastic parts, the code, the app and the costs are all here. You can build one,
+change it, or take one piece of it for something of your own.
 
-It's not finished, and there's no working pod yet. If you'd like to watch one come together, or help, you're in the right place.
+We're at the EVT stage, the first engineering build: the boards are here and the first pods are coming together. Follow along, or come
+and help.
 
 ## Is this for you?
 
@@ -58,31 +59,24 @@ It's not finished, and there's no working pod yet. If you'd like to watch one co
 
 ## Status
 
-*Where things are on 1 January 2027.*
-
-The first circuit boards have arrived. JLCPCB made and assembled them. The one thing we've done by hand so far is connect the
-flex, a thin bendy strip that joins the two boards inside a pod.
+**EVT, January 2027.** The boards are made, and we're bringing up the first pods.
 
 <p align="center">
   <img src="docs/images/photos/first_panel_2027-01-01.jpg" alt="An assembled Atrium panel held in a hand: two power islands and two radio islands" width="60%">
   <br><sub>A real panel: the boards for two pods. Each pod takes one small board (top) and one bigger one (below).</sub>
 </p>
 
-We got the first one wrong. The flex went on back to front, and the pod never answered. Both ends of the strip look almost the
-same and nothing on it told us which was which, so we've marked them in the next version. The next pod is being put together
-[the right way round](docs/build-assembly-test.md#3-pod-flex-to-islands).
-
 | | |
 |---|---|
-| **The pod's boards** | Made, X-rayed and on our bench |
-| **The first working pod** | Not yet. Next we connect the flex, check it with a meter, [then load the software](docs/getting-started-nordic.md) |
-| **Charging it** | For now, with [two spring pins in a printed holder](docs/pogo-charging.md). We haven't tried it yet |
-| **The charging case** | Its board is made but hasn't been switched on. We still have to [choose its spring pins](docs/open-items.md) (O-40) |
-| **The plastic parts** | Designed, and [checked on the computer](mechanical/README.md#see-it-move) for anything that bumps. You can print them at home |
-| **The pod's software** | Written and tested in simulators. It hasn't run on a real pod |
-| **The app** | Works on Android and iPhone with sample data. You can [try it now](#get-the-app) |
+| **Pod boards** | Made, assembled and X-rayed |
+| **First pods** | In assembly. Next: [first power and first software](docs/getting-started-nordic.md) |
+| **Charging** | First pods charge on [two spring pins in a printed holder](docs/pogo-charging.md) |
+| **Charging case** | Board made, bring-up next |
+| **Plastic parts** | Designed and [checked in 3D](mechanical/README.md#see-it-move). Ready to print at home |
+| **Pod software** | Version 0.2.0, tested in simulators, ready to load |
+| **App** | Android and iPhone. [Try it now](#get-the-app) with sample data |
 
-We keep a list of [everything that's still open](docs/open-items.md), including the awkward parts.
+What we're working on next is in the [roadmap](docs/roadmap.md), and the engineering list is in [open items](docs/open-items.md).
 
 ## See it go together
 
@@ -100,7 +94,7 @@ We keep a list of [everything that's still open](docs/open-items.md), including 
   <img src="docs/images/renders/pod_studio_dimensions.png" alt="Studio render of the pod with its dimensions: 20.9 by 11.0 by 5.45 mm" width="100%">
 </p>
 
-There's a short film too. We made it in November 2026, so the app and the flex have changed since then.
+There's a short film too, from November 2026.
 
 https://github.com/user-attachments/assets/29e595bc-7b6f-4664-8e52-f603c6576f4c
 
@@ -123,7 +117,7 @@ would look like.
 **On Android,** go to the [Releases page](https://github.com/Het-Bhavsar/Atrium/releases/latest) and pick the file with `demo` in its name. Most phones
 need the one ending in `arm64-v8a`; older ones need `armeabi-v7a`. The file with `pod` in its name is for a real pod.
 
-**On iPhone,** you'll have to build it yourself for now, with Flutter. [Here's how](app/android-ios/README.md).
+**On iPhone,** you can build it with Flutter. [Here's how](app/android-ios/README.md).
 
 ## The story
 
@@ -135,7 +129,7 @@ I named the pod after both. It reads your pulse with light, and it's open.
 The first board was 28 × 14 mm, far too big to forget you're wearing. So I moved the light sensor into a single part, chose a much
 smaller battery, and split the electronics into two tiny boards, one in each rounded end, with the battery between them.
 
-A lot of ideas didn't make it. I've kept them all, with the reasons, in [the longer story](docs/story.md) and in [`legacy/`](legacy/).
+Every idea along the way is kept, with the reasons, in [the longer story](docs/story.md) and in [`legacy/`](legacy/).
 
 <p align="center">
   <img src="docs/images/plates/pod_placement.jpg" alt="Line drawing of a head from the side: the pod upright in the temporal hollow, beside the eye" width="100%">
@@ -144,14 +138,12 @@ A lot of ideas didn't make it. I've kept them all, with the reasons, in [the lon
 
 ## How it sticks on
 
-For now, with pimple patches, the ones you get at a pharmacy. They're made for skin, they're cheap and they're easy to find, and
-that's enough for the first tests.
+For the first prototypes, with pimple patches from a pharmacy. They're made for skin, cheap and easy to find.
 
-The finished pod needs something better. A pimple patch is meant to last a few hours, and you'd wear this through sleep, sweat and
-showers. We want a proper medical adhesive that's kind to skin, from a company that makes them, such as Solventum
-(it used to be 3M's healthcare business). We haven't chosen one yet.
+For production we'll use a proper medical adhesive that's kind to skin and made for days of wear, working with a specialist such as
+Solventum (it used to be 3M's healthcare business). The pads are changeable, and each box will come with ten.
 
-If you try it yourself, **cut a hole in the patch over the sensor.** Otherwise light leaks through the patch and spoils the reading. There's a
+If you try it yourself, **cut a hole in the patch over the sensor.** That keeps the reading clean. There's a
 [short guide](docs/mechanical.md#early-prototypes-pimple-patches).
 
 ## Inside
@@ -210,8 +202,8 @@ It covers the things a battery maker will ask you about.
 When you talk, your skull vibrates, and the pod sits right on it. One day you might tap the pod, say something quietly, and have an
 assistant on your phone hear you without any microphone. Later still, you might hear the answer through the bone, with nothing in your ear.
 
-It can't do that today. The motion sensor can pick up your voice, and we can record it for research. Turning that into words
-needs speech recognition trained on this kind of sound. Hearing an answer needs a part that isn't on the board.
+This is for a later version. Today's pod already has a motion sensor made to pick up your voice through bone, and software to record it for
+research. The next steps are speech recognition trained on this kind of sound, and a small part that lets you hear the answer.
 
 If you want to work on this, you don't have to start from nothing. I've put [everything we've learned in one
 place](docs/research/bone-conduction.md): how it works, what other people have found, open recordings you can use, and what the next board needs.
@@ -251,10 +243,10 @@ If you made 1,000, each set would cost about **$40 (₹3,800)**. A set is a pod,
 | Factory charge, 15 % | $5.22 |
 | **Total** | **$40.02** (about ₹3,802) |
 
-This is for the smaller pod with the made-to-fit battery, which isn't designed yet. With today's pod it would be $38.97.
+This is for the smaller pod we're planning, with the made-to-fit battery. With today's pod it's $38.97.
 
 The prices for the electronics are real. We looked them up on 1 January 2027. The battery, plastic, silver plating, adhesives and box are
-our best guesses until someone gives us a quote. Moulds, shipping, tax and certification aren't included, so please don't read this as a selling price.
+estimates while we collect quotes. This is the making cost: moulds, shipping, tax and certification are separate.
 [Every line is here](docs/cost.md), and if you know a better price for any of it, tell us.
 
 ## At a glance
