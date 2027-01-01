@@ -1,6 +1,10 @@
 # Build, assembly and test
 
-How the first pods and charging cases are fabricated, assembled, flashed and debugged, step by step, with the checks and simulations behind each step. Status 2026-11-09; every `[VERIFY]` is an open question to close before the order or on the first boards.
+How the first pods and charging cases are fabricated, assembled, flashed and debugged, step by step, with the checks and simulations behind each step.
+
+**Status, 1 January 2027.** The pod islands are fabricated, assembled and X-rayed, and the flexes are made: steps 1 and 2 of the build order are done for the pod. Flex soldering and bring-up are under way. No pod has been powered or flashed yet, and no case is assembled. Every `[VERIFY]` is still to be closed on these first boards.
+
+To flash a pod with a Nordic USB dongle, follow [getting started with the Nordic dongle](getting-started-nordic.md).
 
 ## Inputs
 
@@ -24,20 +28,20 @@ How the first pods and charging cases are fabricated, assembled, flashed and deb
 |---|---|---|
 | 1 | Order the islands (6-layer HDI) and the flex (2-layer PI) from JLC; islands with JLC PCBA, both sides | Order the 2-layer 0.8 mm board with JLC PCBA, one side |
 | 2 | Incoming check: X-ray report, visual, island current at 5 V with no cell | Incoming check, visual |
-| 3 | Flash and bring up each island pair on the bench harness (before the flex) | Flash the CH32V003 over SWIO, then bring up on USB |
-| 4 | Join the flex to both islands (hot-bar or fine-tip hand solder) | Fit the cell leads through the plated holes, solder |
-| 5 | Fit and solder the cell (clip on the tab) | Mechanical assembly: tub, PCB, deck, pogos, lid |
+| 3 | Join the flex to both islands, then check every joint with a meter | Flash the CH32V003 over SWIO, then bring up on USB |
+| 4 | First power at 5 V, 50 mA through the flex, then flash and bring up | Fit the cell leads through the plated holes, solder |
+| 5 | Fit and solder the cell (clip on the tab) | Solder the four pogo pins, then mechanical assembly: tub, PCB, deck, lid |
 | 6 | Full test in the programming jig | End-of-line test with a golden pod |
 | 7 | Mechanical assembly: shell, gasket, gel, base, perimeter bond | Finish check, packaging |
 | 8 | Final test: seal, RF, PPG, charge in the case | |
 
 ## 1. Fabrication release
 
-| Board | Fab spec | Before ordering |
+| Board | Fab spec | Notes for an order |
 |---|---|---|
-| Radio + power islands | JLC06081H-2313, 6-layer HDI 1+4+1, 0.82 mm, ENIG, impedance control (CPWG 0.124 / 0.127), Tg170 | Buried-via and lamination fees are "manual quote"; confirm the stacked skip via and filled via-in-pad on the WLCSP / DSBGA with JLC engineering (O-32). WLCSP microvia capture pad vs Nordic's land (O-33). Mask openings on both sides of the six clamp bands. |
-| Flex jumper | 2-layer polyimide, 0.11 mm finished (JLC: 25 µm PI core, 1/3 oz Cu, yellow coverlay PI 12.5 / AD 15; ±0.05), ENIG both sides, flat pattern (bend allowances 0.47 / 0.51 mm), 0.10 mm stainless stiffener bonded by JLC on the body (SUS430 requested), 4 NPTH Ø0.60 | Single-copper-layer bend zones; JLC minimum static bend radius vs r 0.38–0.43 mm (O-25); stiffener material options (O-9). No SMT parts on the flex. |
-| Charging case | 2-layer FR-4 0.8 mm (35 µm / 0.71 core / 35 µm), 1 oz, ENIG or lead-free HASL, green or black mask | Vias 0.30 / 0.45 mm, JLC's standard (no via surcharge); two plated 0.8 mm cell-lead holes at (−15.5, ±2.0). |
+| Radio + power islands | JLC06081H-2313, 6-layer HDI 1+4+1, 0.82 mm, ENIG, impedance control (CPWG 0.124 / 0.127), Tg170 | Buried-via and lamination fees are "manual quote". The first boards were made on JLC's own stack-up JLCH060811Y1-1078, with the skip vias split into stacked vias (O-32, O-57). Mask openings on both sides of the six clamp bands. |
+| Flex jumper | 2-layer polyimide, 0.11 mm finished (JLC: 25 µm PI core, 1/3 oz Cu, yellow coverlay PI 12.5 / AD 15; ±0.05), ENIG both sides, flat pattern (bend allowances 0.47 / 0.51 mm), 0.10 mm stainless stiffener bonded by JLC on the body (SUS430 requested), 4 NPTH Ø0.60 | Single-copper-layer bend zones, tighter than JLC's rule of thumb on purpose (O-25): order spares. No SMT parts on the flex. |
+| Charging case | 2-layer FR-4 0.8 mm (35 µm / 0.71 core / 35 µm), 1 oz, ENIG or lead-free HASL, green or black mask | Vias 0.30 / 0.45 mm, JLC's standard (no via surcharge); two plated 0.8 mm cell-lead holes at (−15.5, ±2.0). **P1–P4 arrive as bare pads:** the pogo pins are not in the BOM (O-40). |
 
 Production files are in each board's `production/` folder: `hardware/pod/radio-island/production/` (`Atrium_Radio_Island_gerber.zip`, `Atrium_Radio_Island_BOM.csv`, `Atrium_Radio_Island_CPL.csv`), `hardware/pod/power-island/production/`, `hardware/pod/flex-jumper/production/`, `hardware/pod/islands-panel/` and `hardware/case/charging-case/production/`.
 
@@ -45,12 +49,14 @@ Production files are in each board's `production/` folder: `hardware/pod/radio-i
 
 Both 6-layer islands go on one panel so they share one PCB order, one stencil pair and one PCBA setup. The panel is a PCB design of its own in `hardware/pod/islands-panel/`, built from the radio and power island boards. It was checked part by part against both source boards and, as Gerbers, against an independently merged Gerber set: identical except the copper keep-outs at the tab joints. Production files: `Pod_Islands_Panel_gerber.zip` (with the adjusted paste apertures), the panel BOM and CPL, and a panel preview image.
 
+The first boards were made on the smaller `hardware/pod/islands-panel-1x2/` (26.0 × 35.6 mm, 2 pods), cut down from this panel.
+
 - **83.0 × 71.0 mm, 4 × 5 sets = 20 pods**, above JLC's 70 × 70 mm minimum for Standard PCBA. 5 mm frame, 3 mm bar between columns, 3 asymmetric fiducials per side, 4 × 1.152 mm tooling holes.
 - **Tabs:** every pod is held at both ends. The radio island hangs from the bar (or the right frame) by two tip tabs at −29° / +28°, inside the copper-free antenna zone. The power island holds to the frame (or the bar) on its left by one tab at 133°, 0.45 mm from U12 and 15° clear of the clamp band. The two islands are joined by two corner tabs. There is only one outer tab on the power island: on the lower arc U10's DSBGA balls and the 0201s sit 0.22–0.32 mm from the edge, too close to cut a tab. Mouse bites 0.50 mm at 0.65 mm pitch, centres 0.30 mm outside the edge (280 per panel). Nearest pad to a tab end: 0.40 mm (radio inner corner).
 - **Stiffness check** (islands rigid, tabs as beams, the 0.15 mm web between two bites as the weak link, 2 N nozzle force anywhere on an island): worst deflection 0.93 mm with the radio tips alone, 64 µm with the 133° power tab, 25 µm with a second power tab. The second tab isn't used: its only spot (227°) is 0.22 mm from R50 and 0.31 mm from C53 (0402 MLCC, crack-prone). Ask for board support under the frame and bars on both passes; deflection scales with the nozzle force.
 - **Checks on the merged Gerbers:** no copper or paste outside the islands, the panel is one piece of material, and all 1,040 placements (580 top, 460 bottom) land on their own island.
 - **Depanel by cutting the tabs, never snapping.** WLCSP / DSBGA balls sit within a few mm of the tabs on a 0.82 mm board. Sand the nubs flush.
-- **CPL** matches the PCB tool's own pick-and-place export of the panel (position within 0.002 mm, same side and rotation for all 1,040 parts). An earlier version had D10 / D12 / D13, U2, U12, U13 and L1 wrong by 45–180°; fixed. Still check the fine-pitch parts in JLC's preview (B-9).
+- **CPL** matches the PCB tool's own pick-and-place export of the panel (position within 0.002 mm, same side and rotation for all 1,040 parts). An earlier version had D10 / D12 / D13, U2, U12, U13 and L1 wrong by 45–180°; fixed. Still check the fine-pitch parts in JLC's preview: on the first order five parts had to be turned (B-9).
 
 - **Gerbers:** export straight after a pour refill, then render and check them (for the case: both pours solid, the outline one contour, the drill file with 0.2 / 0.6 / 0.8 mm tools).
 - **Electrical test:** keep JLC's flying-probe test on.
@@ -83,10 +89,7 @@ The table gives the apertures as designed, before the changes below.
 - **Double-sided islands:** both sides go through reflow, and the second-pass parts hang upside down. The retention simulation puts every bottom-side part far below the 30 g/in² limit (MAXM86161 6.7, BQ21061 3.8, AP6683 2.2), so no glue dots are needed.
 - **Reflow:** SAC305, peak 240–250 °C, 45–75 s above liquidus. Bake moisture-sensitive parts before reflow if their bags are open (MAXM86161 and the WLCSP MSL [VERIFY]).
 - **Inspection:** ask for X-ray on U1, U2, U10, U13 and the MAXM86161 (OLGA-14, hidden pads). AOI on the rest.
-- **JLC capability to confirm before the order [VERIFY]:**
-  - 0.4 mm-pitch WLCSP and 0.35 mm DSBGA;
-  - 0201 parts on both sides of a 0.82 mm HDI board;
-  - an OLGA optical module placed with its lens tape on.
+- **JLC built the first islands with all of this:** 0.4 mm-pitch WLCSP, 0.35 mm DSBGA, 0201 parts on both sides of an 0.8 mm HDI board and the OLGA optical module. On the X-ray every ball is present. Some gaps are hidden behind other parts, so the resistance checks in section 4 come before any power.
 - **Flux and cleaning:** no-clean paste, but keep flux off the MAXM86161 window. Leave its protective film on until final assembly [VERIFY the module ships with one]; clean with IPA if needed.
 
 ## 3. Pod: flex to islands
@@ -94,7 +97,7 @@ The table gives the apertures as designed, before the changes below.
 The flex has 10 landing pads at each end (JP1–10 power, JR1–10 radio) that solder to the matching pads on the island bottoms.
 - **At PCBA:** the island paste layers include the landing pads, so the islands should come back with solder on them. Check on arrival and tin any bare pad.
 - **Join (EVT, by hand):**
-  1. Break the islands out of the panel first: the two landings are 2.9 mm apart in the panel and 11.59 mm apart on the flat flex.
+  1. Cut the islands out of the panel first, never snap them: the two landings are 2.9 mm apart in the panel and 11.59 mm apart on the flat flex.
   2. Put both islands, bottom side up, and the flat flex, top side down, in a fixture: a 3D-printed nest that holds the island edges, and two dowel-located clamp plates. The nest is not drawn yet (O-60).
   3. Add tacky flux and align each end under a microscope.
   4. Heat each landing through the flex: hot-bar if available, otherwise a flat blade or chisel tip, about 1 mm across and no longer than the row (3.9 mm power, 4.5 mm radio), pressed on the flex over the pads at 320–340 °C for 3–5 s [EST: set on scrap flex, B-7].
@@ -110,23 +113,24 @@ The flex has 10 landing pads at each end (JP1–10 power, JR1–10 radio) that s
 ## 4. Pod: bring-up before the cell (bench harness)
 
 1. Before power, measure resistance to GND from VIN, VSYS, VDD_1V8 and VDD_IMU. Each should read > 1 kΩ.
-2. **Jig:** the four probes on VIN, GND, SWDIO and SWDCLK ([flashing-and-test.md](flashing-and-test.md)).
-   - **Supply:** VIN = 5 V with a 50 mA limit.
-   - **Probe:** J-Link with VTref fed from the jig's 1.8 V. SWD is 1.8 V; never use a fixed 3.3 V probe.
-3. **Rails:** VIN current under 20 mA with no cell. VSYS 4.5 V and VDD_1V8 1.80 V at the test points (0.5 mm pads: VSYS, VDD_1V8, VDD_IMU, CELL+, SWDIO, SWDCLK, nRESET).
-4. **Flash:** `nrfjprog --recover`, then MCUboot plus the bring-up build (`west flash --runner jlink`). At 4 MHz SWD the image (MCUboot + app, about 250 KB) takes about 5–10 s [measure].
-5. **RTT check:**
-   - all three I2C parts answer: IMU 0x6A, MAXM86161 0x62 and PART_ID, BQ21061 0x6B while VIN is present;
+   The rails have no test pads: probe the capacitors listed under [Probe points](flashing-and-test.md#probe-points).
+2. **Connect** VIN, GND, SWDIO and SWDCLK at the flex's gold contacts: thin wires on a bench-only pod, the spring-pin jig for any other ([flashing-and-test.md](flashing-and-test.md)).
+   - **Supply:** VIN = 5 V with a 50 mA limit. Both islands must be on the flex: VIN feeds the power island, which feeds the radio.
+   - **Probe:** 1.8 V only. The [Nordic dongle](getting-started-nordic.md), or a J-Link with VTref fed from 1.8 V. Never a fixed 3.3 V probe.
+3. **Rails, before the probe is connected to USB:** VIN current under 20 mA with no cell, VSYS 4.5 V (C30) and VDD_1V8 1.80 V (C8).
+4. **Flash:** `./flash.sh check`, then `./flash.sh pod` from `firmware/flasher/`; with a J-Link, the commands in [flashing and test](flashing-and-test.md#programming-the-nrf52832).
+5. **RTT check** (needs a J-Link and the debug build):
+   - the three I2C parts answer: IMU 0x6A, MAXM86161 0x62 and PART_ID, BQ21061 0x6B while VIN is present;
    - TH1 and TH4 read near room temperature.
 6. **RF:** a conducted check through a pigtail at the pi-match pads, then RSSI from a phone ("Atrium" advertising). Tune the 3.3 nH / 1.0 pF match on the VNA (O-13).
 
-**Debug kit:** J-Link (production licence) with RTT, a Nordic PPK2 for current profiles (compare with the power budget in `hardware/simulation/`, 189 µA typical), nRF Connect on a phone, a microscope and a hot-air station.
+**Debug kit:** the Nordic dongle for flashing, a J-Link for RTT logs, a Nordic PPK2 for current profiles (compare with the power budget in `hardware/simulation/`, 189 µA typical), nRF Connect on a phone, a microscope and a hot-air station (not for the flex).
 
 | Symptom | Likely cause | Check |
 |---|---|---|
-| No SWD connection | No VIN, VTref not 1.8 V, or APPROTECT set | Jig 5 V and 1.8 V present; `nrfjprog --recover` |
+| No SWD connection | No 1.8 V, SWDIO and SWDCLK swapped, an open flex joint at the radio end, or a locked chip | 1.80 V at C8; the joints again; then erase the chip (`flash.sh pod`, or `nrfutil device recover`) |
 | VIN current > 50 mA | Short at a WLCSP / DSBGA ball or a 0201 | Thermal camera or IPA-evaporation spot; X-ray |
-| I2C device missing | Ball joint open, or its rail missing | VDD_IMU / VSYS at the test pads; X-ray U10 / U13 |
+| I2C device missing | Ball joint open, or its rail missing | VDD_IMU at C60, VSYS at C51; the X-ray of U10 / U13 |
 | BLE range poor | Match off, or a coated shell detuning | VNA S11 bare vs coated shell (O-13, O-36) |
 | PPG flat or saturated | Window film left on, gasket gap, LED rail low | Remove film; check VLED headroom (O-16) |
 
@@ -146,7 +150,7 @@ The model is pessimistic: the joint is held at 250 °C and the seal's heat capac
 4. Clip flat copper tweezers or a crocodile clip on the tab between the joint and the seal.
 5. One touch, 1 s or less, fine tip at 330 °C. Let it cool before any second touch. Never touch the seal.
 6. Kapton over each joint. Fold the tabs as the bay drawing shows. Nothing rigid may press on the pouch.
-7. Check: cell voltage at the CELL+ test pad, and charge current about 15 mA once the firmware sets ICHG. CHG_PG should go low on VIN.
+7. Check: cell voltage at BT1 to BT2 (BT2 is not GND). The pod stays off until 5 V reaches VIN: the charger starts in ship mode. With 5 V on VIN, CHG_PG goes low, and the charge current is about 15 mA once the firmware sets ICHG.
 
 **Swell:** the bay leaves 0.165 mm above the measured 4.1 mm cell. Measure 10 cells before freezing the shell (O-11), and cycle 300 times (O-21). Hold the cell with the bay, not glue. If a tape is needed, use thin PET double-coated PSA and only where the z-stack has room [VERIFY against the stack].
 
@@ -165,7 +169,7 @@ From [mechanical.md](mechanical.md):
 
 ## 7. Finish (pod shell)
 
-Covered in full in [mechanical.md](mechanical.md#form-the-capsule):
+Covered in full in [mechanical.md](mechanical.md#form):
 - **Satin silver-grey that stays non-conductive** (the antenna is 0.3 mm behind the wall).
 - **EVT:** SLA at 25 µm layers, sanded 400 → 800 → 1500, fine bead-blast, filler primer, mica or pearl silver (no aluminium flake), matte 2K clear. An NCVM shop can also coat SLA parts.
 - **Production:** textured PC moulding, NCVM and a matte UV hardcoat.
@@ -187,7 +191,7 @@ Covered in full in [mechanical.md](mechanical.md#form-the-capsule):
 1. **PCBA (JLC, one side, 0.10 mm foil):** CH32V003, BQ24040 (WSON-10, thermal pad), TPS61023, SY6280, translators, LDO, LEDs and button. D1 / D2 are 1N5819WS SOD-323 (C191023). In a pogo short the SY6280 limits at 0.34–0.57 A and the conducting diode dissipates 236–329 mW against a 200–250 mW rating, so firmware must cut VIN_EN within 50 ms of the 80 mA trip (B-8).
 2. **Flash (before the cell):** WCH-LinkE on TP1 SWIO / TP3 GND, with TP2 at 3.3 V from the programmer. Firmware source is in `firmware/case/`.
    - Run `minichlink -w atrium_case.bin flash -b`.
-   - Run `minichlink -D` once, so PD7 is a GPIO (blue LED), not NRST.
+   - Write the option byte USER = 0xDE once per board ([`firmware/case/README.md`](../firmware/case/README.md)): hardware watchdog, and PD7 as a GPIO (blue LED). Never run `minichlink -D`: it turns the watchdog back to software mode.
    - With a cell fitted, connect only SWIO and GND; don't back-feed VDD.
    - The MCU answers SWIO for 5 s after reset and whenever USB is in.
 3. **Bring-up on USB (current-limited 5 V, 500 mA):**
@@ -205,7 +209,8 @@ Covered in full in [mechanical.md](mechanical.md#form-the-capsule):
    - Small slack loop, a glue dot for strain relief, foam pad under the cell.
 5. **Mechanical** (`mechanical/case/`):
    - **Tub:** cell on foam, PCB onto its ledges.
-   - **Deck:** two magnets, four pogos with alignment collars, PCB clamp posts.
+   - **Pogo pins:** hand-solder P1–P4 on their Ø1.4 mm pads before the deck goes on. The part is not chosen yet (O-40).
+   - **Deck:** two magnets, the four pogo collars, PCB clamp posts.
    - **Lid:** barrel hinge, snap detent, hold-down foam, lid magnet over the hall sensor.
    - Light pipe over D3 (0.41 mm air gap) and the recessed button cap.
 6. **End-of-line test:**
@@ -236,7 +241,7 @@ There is no published factory procedure for PPG. A fixed grey target (or a simpl
 
 - **Hand tools:** fine-tip iron (0.2 mm conical, 1.2 mm chisel) with a 330 °C setting; hot-air station with a 3 mm nozzle; stereo microscope (10–40×); flat copper clip tweezers.
 - **Consumables:** tacky flux (no-clean), 0.3 mm SAC305 wire, Kapton tape, IPA.
-- **Programmers and meters:** J-Link (production licence); WCH-LinkE; Nordic PPK2; a 0.1 mm thermocouple for the dummy-cell soldering trial; USB-C power meter.
+- **Programmers and meters:** Nordic nRF52840 Dongle for the pod; J-Link for RTT logs and production; WCH-LinkE for the case only; bench supply with a current limit; Nordic PPK2; a 0.1 mm thermocouple for the dummy-cell soldering trial; USB-C power meter.
 - **Jigs:** pod programming jig with P75-class probes (Ø1.02 mm) and a hold-down lid (`mechanical/programming-jig/`); flex-join nest (not drawn yet, O-60); printed shell nest.
 - **Adhesives:** medical UV adhesive and lamp; thermal gel; the skin tape for the pads.
 
@@ -245,12 +250,12 @@ There is no published factory procedure for PPG. A fixed grey target (or a simpl
 | # | Item | Close with |
 |---|---|---|
 | B-1 | Closed 2026-11-09: U1 0.21, U10 0.22, U2 / U13 0.20, U12 EP 0.38 in the production paste Gerbers. U12 checked 2026-11-11 against the AP6683 package drawing (page 11): leads 0.25 × 0.25 mm at the corners on a 0.65 mm pitch, diamond exposed pad 0.48 mm; the board has the same pitch, positions and exposed pad, with 0.40 × 0.20 mm lead pads (80 % of the lead width, 0.175 mm toe). Check the U12 joints on the first panel's AOI; for DVT, widen the lead pads to 0.25 mm | – |
-| B-2 | JLC: WLCSP 0.4 / DSBGA 0.35 placement, 0201 both sides on HDI, X-ray, nano-coated foil | JLC engineering |
+| B-2 | Closed 2026-12: JLC placed the WLCSP 0.4, the DSBGA 0.35 and 0201 parts on both sides of the HDI islands, and X-rayed the first panel. Every ball is present; gaps hidden behind other parts are settled with the meter (section 4) | Resistance checks on the first pods |
 | B-3 | Pod cell order spec (O-26): 400909, measured 9.1 × 8.8 × 4.1 mm (2026-11-17), at most 9.2 × 9.2 × 4.2 mm, two nickel tabs 4.6 mm apart and centred on the 8.8 mm edge, positive on the BT1 side, tab length enough to fold down onto the power island (welded extension wanted); ask the supplier for a drawing with the order. Case cell: leads and PCM | Supplier drawing / samples Incoming: measure every cell; > 4.2 mm thick is a reject (O-55). |
 | B-4 | Dummy-cell soldering trial with a thermocouple at the seal | Bench, before the first pod |
 | B-5 | Perimeter UV adhesive grade (skin-safe) and leak-test method | Supplier data, bench |
 | B-6 | MSL and protective film on the MAXM86161; reflow bake | ADI data sheet |
 | B-7 | Flex landing peel strength, and the hot-bar or iron settings for heating through the flex (O-60) | Scrap flex |
 | B-8 | 1N5819WS overload in a pogo short (236–329 mW vs 200–250 mW rated) | Firmware trip ≤ 50 ms: a per-frame check armed from 10 ms after each VIN-on edge, the signature and soft-reset pulses included. Worst cases, host-tested in `firmware/case`: a short present at the edge is cut within 50 ms of it (10 ms + 2 frames), a later short within 40 ms. If the MCU hangs, the 100 ms hardware watchdog (option byte USER 0xDE) resets it, PD0 floats and R10 turns the SY6280 off; after a watchdog reset the feed waits 30 s. Still to be measured with an oscilloscope on a shorted dock (POGO_VIN to GND through 1 Ω, VIN_EN within 50 ms) and with the hang-test image (`case.sh hang-test`, U4.EN within about 100 ms), with the inrush after a VIN-on edge (expected under 2 ms; the 10 µF C50 at the 0.34 A limit charges in 0.15 ms). Inside the 10 ms blanking only the SY6280 limit applies |
-| B-9 | Panel CPL: equal to the PCB tool's own export; confirm the WLCSP / DSBGA / LGA / DFN zero orientation in JLC's library | JLC CPL preview, before paying |
+| B-9 | Closed 2026-12-08: every polarised part was checked on JLC's placement pictures against the Gerbers. JLC's engineer had to turn U2, U3, U11, U13 and D10 from the CPL angles, and D10 came back reversed once; all were right before production. Repeat this check on every order: JLC's library angles are not the PCB tool's | – |
 | B-10 | BQ24040: cell-temperature cut-off works, and U2 heat at 200 mA. TH2 sits on the board 3.0 mm from U2, the closest free spot to the charger's TS pin; it may read the charger's own heat (estimate 2–3 °C). Check TH2 against a thermocouple on the cell while charging | First case bring-up (hot air and freeze spray on TH2, thermocouples on U2 and the cell) |

@@ -34,7 +34,7 @@ Every check below passes on the current CAD.
 | Interference: housing, islands, all 61 placed parts, cell, stiffener, flex | None |
 | Islands clamped: posts under, ribs over, 6 points | Pass |
 | Clamp bands clear of part courtyards (61 parts as placed) | Pass |
-| Shell wall, capsule with the R 1.8 round | 0.38 mm (min 0.30) |
+| Shell wall, with the R 1.8 round | 0.38 mm (min 0.30) |
 | Module corners inside the window | ≥ 0.05 (window 3.4 × 6.14) |
 | No module metal in the antenna zone | Module to x 18.56, zone from 18.76 (the window and gasket reach 18.81; no metal) |
 | Antenna at the tip (ANT1 x 18.935–19.865) | Body 0.175 inside its zone, pad corner 0.20 from the board edge in the CAD model (the board's Kinghelm pads end 0.27 from it since 2026-11-11, O-50), 0.30 to the shell wall, 2.7 to the nearest rib |
@@ -51,10 +51,10 @@ Every check below passes on the current CAD.
 
 The fit report also records the flex bend radii, the worst-case cell and the mass.
 
-## Form: the capsule
+## Form
 
 **Shape:**
-- A stadium capsule: semicircular ends and straight long sides, 20.9 × 11 × 5.45 mm. This is the smallest size the parts allow: the 9.1 × 8.8 cell, the islands and the antenna zone set it.
+- A stadium: semicircular ends and straight long sides, 20.9 × 11 × 5.45 mm. This is the smallest size the parts allow: the 9.1 × 8.8 cell, the islands and the antenna zone set it.
 - The top edge rolls into the side in one large R 1.8 round, the largest the parts allow:
   - R 2.0 leaves a 0.29 mm wall;
   - a larger inner round hits the cell.
@@ -88,7 +88,7 @@ The fit report also records the flex bend radii, the worst-case cell and the mas
 
 | Part | Production | Builder version | Notes |
 |---|---|---|---|
-| Top shell | Injection-moulded PC, bead-blast-textured mould, NCVM satin silver-grey, matte UV hardcoat | SLA resin, mica silver paint, matte clear | Capsule: one continuous side wall, flat top, R 1.8 round, 0.38 mm min wall. Ribs inside hold the islands (below). The coating is non-conductive; measure the antenna with bare and coated shells (O-36). |
+| Top shell | Injection-moulded PC, bead-blast-textured mould, NCVM satin silver-grey, matte UV hardcoat | SLA resin, mica silver paint, matte clear | One continuous side wall, flat top, R 1.8 round, 0.38 mm min wall. Ribs inside hold the islands (below). The coating is non-conductive; measure the antenna with bare and coated shells (O-36). |
 | Base plate | PC or PA12, uncoated plain grey #A3A6AA | SLA, same resin | **0.35 mm** (was 0.45; the 0.1 went to the stiffener). Sits inside the shell wall (no visible step). Skin side: a 0.25 mm lip (the frame, with the shell rim) round a 0.05 mm pad bed, leaving a 0.30 floor. It carries the pill window, 5 contact holes, 7 clamp posts and the TH1 boss. |
 | Window gasket | Black LSR silicone | Black TPU 85A or cut black silicone sheet | Fills the 3.4 × 6.14 window around the MAXM86161, flush with the bed floor; ≥ 0.25 mm ring at the sides, 0.05 at the corners |
 | Contact stiffener | 0.10 mm stainless, 8.35 × 7.90 mm with four U-slots (as made by JLC), bonded by JLC on the flex top under the cell (SUS430 requested) | Same | Spreads the pogo load, carries it to four glued base pins, and is the Plinth magnets' target. Grade and adhesive thickness to confirm with JLC |
@@ -208,7 +208,7 @@ The case that ships in the box (electronics in [charging-case.md](charging-case.
 - **Orientation:** the pod lies along the depth with its window end to the back hinge. The hinge axis sits just behind the back face, so the lid swings away from the body; it is checked to 110° clear of the tub, deck and pod.
 - **Nest key:** the pod outline is 180°-symmetric, and turning it maps VIN onto VIN and GND onto GND. So the key is a rigid 0.25 mm collar round each pogo, sitting in the contact holes. Turned round, the SWD collars land on solid base, so the pod sits 0.25 high and rocks. It still charges, but SWD can't reach. The module relief is at the hinge end only.
 - **Contacts and retention:**
-  - Four SMD pogos (free 3.25, stroke 1.0) sit at the jig pin positions and reach the pads at 0.68 compression (68 %).
+  - Four SMD pogos (free 3.25, stroke 1.0) sit at the jig pin positions and reach the pads at 0.68 compression (68 %). The case board has only their pads: the pins are not in its BOM and the part is not chosen (O-40).
   - Two Ø2.5 × 1.5 N52 discs sit 0.8 under the stiffener, as in the Plinth. With four pins (1.2 N) they can't hold the pod, so the lid pad does: about 1.5–2.7 N at 25 % squeeze [VERIFY foam].
   - A Ø4 × 2 N52 magnet in the lid gives about 18 mT at the HAL248 [VERIFY threshold].
 - **PCB outline:** `mechanical/case/DXF/case_pcb_outline.dxf` (with a PNG preview) has the board edge, top height zones (1.0 under the nest, 2.8 elsewhere, 3.3 under the USB-C hump) and no parts on the bottom over the cell. Keep-outs: the magnet bosses and the six clamp pads. It also places the pogos, the USB-C (top-mount, mouth at x 17.95), the LED, the side-push switch and the HAL248.
@@ -221,7 +221,7 @@ The case that ships in the box (electronics in [charging-case.md](charging-case.
 
 The pod is worn **straight upright**: long axis vertical, in front of the ear, at about eyebrow-to-eye level, with no tilt (decided 2026-11-07; an earlier layout tilted it 10° toward the eye).
 - **Radio end up.** The antenna and the optical window are both at the radio end (window centre 3.8 mm from that tip), so both sit up. The antenna then faces open air, away from the jaw and from the glasses arm and hinge (worst if metal). The window sits in front of the ear, over the region of the superficial temporal artery; placement is confirmed on people in EVT.
-- **Glasses arm.** It must not cross the pod (5.45 mm tall). With glasses the pod moves up to eyebrow level (position A in [placement.md](placement.md)), so the arm passes under its bottom end: 4.2 mm clear in the placement figure, 0.6 mm in the worn render (`hero_worn.png`). Nothing of the pad shows outside the pod, so there is no flange for the arm to catch.
+- **Glasses arm.** It must not cross the pod (5.45 mm tall). With glasses the pod moves up to eyebrow level (position A in [placement.md](placement.md)), so the arm passes under its bottom end: 4.2 mm clear in the placement figure, 0.6 mm in the [worn render](../legacy/media-2026-11/mechanical-renders/hero_worn.png) of November 2026. Nothing of the pad shows outside the pod, so there is no flange for the arm to catch.
 - **Taking it off:** tip the pod off from its bottom end (the power end); there is no pull tab.
 - **Pod axes when worn:**
   - +x = up (antenna end);
@@ -257,6 +257,6 @@ CAD in `mechanical/packaging/`.
 
 ## Renders
 
-In `mechanical/renders/` (capsule, satin silver-grey, straight upright, skin pad in the bed): `hero_pod_three_quarter`, `hero_pod_top`, `hero_pod_low`, `hero_pod_skin_side`, `hero_pod_clear_three_quarter`, `hero_on_pad_skin_side`, `hero_skin_frame_low`, `hero_on_plinth`, `hero_worn` and `hero_worn_face_on` (next to a glasses arm; the head is an illustrative 110 mm sphere), plus `packaging_closed` and `packaging_open_xray`.
+In `mechanical/renders/`, made on 1 January 2027 from the released part files: `hero_pod_three_quarter`, `hero_pod_top`, `hero_pod_low`, `hero_pod_skin_side`, `hero_pod_clear_three_quarter`, `hero_on_pad_skin_side`, `hero_on_plinth`, `case_open`, and the sections `routed_boards_section_y5`, `case_section_button` and `case_section_x0`; plus `packaging_closed` and `packaging_open_xray`. The November 2026 set is in [`legacy/media-2026-11/`](../legacy/media-2026-11/README.md).
 
 GLBs for product renders are in the `GLB/` folder of each part (pod, clear pod, pod on its pad, pod on Plinth, packaging closed and open).

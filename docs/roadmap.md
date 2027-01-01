@@ -4,7 +4,10 @@ Where Atrium goes after EVT, and where help is most useful. Items marked **help 
 
 ## EVT: build and measure
 
-- Order the islands panel, flex and case; assemble the first 10 pods and 5 cases.
+- Done: the pod islands fabricated, assembled and X-rayed, and the flex jumpers made. In hand since 1 January 2027.
+- Now: solder the flex, check the joints, first power, first flash ([guide](getting-started-nordic.md)).
+- Choose the charging case's four pogo pins (O-40), then assemble the first cases.
+- Assemble the first complete pods.
 - Bring-up: rails, radio, optical module, IMU, charging, case feed (`docs/flashing-and-test.md`).
 - Tune the antenna match on a VNA in the closed pod.
 - Measure battery life in Full, Smart and Lite modes.

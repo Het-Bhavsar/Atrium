@@ -24,7 +24,7 @@ Use the mark from `images/oshw-certification-mark-IN000108.svg` as OSHWA supplie
 | Original design files, publicly available | Schematics and boards as `.SchDoc` / `.PcbDoc` with PDFs; enclosure as STEP, STL and drawings | met: public since 9 November 2026 |
 | Design files in the preferred format for making changes | Boards: the native EasyEDA Pro project in `hardware/easyeda/`, plus Altium exports. Enclosure: STEP, which any CAD tool can edit; the parametric CAD scripts it was generated from are not published | met: native project for the boards; STEP for the enclosure |
 | Bill of materials | Every board's `production/*_BOM.csv`, with manufacturer part and LCSC numbers | met |
-| Assembly instructions (optional) | [`build-assembly-test.md`](build-assembly-test.md), [`quick-start.md`](quick-start.md) | met |
+| Assembly instructions (optional) | [`build-assembly-test.md`](build-assembly-test.md), [`quick-start.md`](quick-start.md), [`getting-started-nordic.md`](getting-started-nordic.md) | met |
 | Third-party parts identified, with accessible datasheets | See below | met |
 | Hardware labelled with a version or release date | Bottom silkscreen: `ATRIUM EVT v0.1.0 2026-11` on the case board, `EVT v0.1` on the flex inside each pod (O-42) | met |
 

@@ -3,6 +3,9 @@
 Every board of the Atrium EVT build: the two pod islands, the flex that joins them, a panel of both islands for
 ordering, and the charging-case board. All dimensions are in mm.
 
+**Built, 1 January 2027:** the radio and power islands, on the 1 × 2 panel and assembled and X-rayed by JLCPCB, and the flex
+jumpers. They are in bring-up; see [getting started](../docs/getting-started-nordic.md). No charging case is assembled yet.
+
 <p align="center">
   <img src="../docs/images/plates/layout_islands.jpg" alt="Radio and power island layouts, top and bottom" width="100%">
 </p>
@@ -31,7 +34,7 @@ ordering, and the charging-case board. All dimensions are in mm.
 | Power island | Same stack. BQ21061 charger, AP6683 protection, LSM6DSV16BX IMU, 1.8 V LDO | `pod/power-island/` |
 | Flex jumper | 2-layer polyimide, 0.11 mm finished (JLC 25 µm core), ENIG both sides, 0.10 mm stainless stiffener bonded by JLC (SUS430 requested), 4 pin holes; no parts | `pod/flex-jumper/` |
 | Islands panel | Both islands, 4 × 5 sets (83 × 71 mm), tabs and mouse bites, for one PCB and PCBA order | `pod/islands-panel/` |
-| Islands panel, 1 × 2 | The same panel cut to 2 sets (26 × 35.6 mm) for a small EVT run: 2 pods per assembled panel | `pod/islands-panel-1x2/` |
+| Islands panel, 1 × 2 | The same panel cut to 2 sets (26 × 35.6 mm): 2 pods per panel. **The first boards were made from it** | `pod/islands-panel-1x2/` |
 | Charging case | 2-layer FR-4, 0.8 mm. CH32V003, BQ24040 charger with cell-temperature cut-off, TPS61023 boost, SY6280 limit, USB-C | `case/charging-case/` |
 
 Each board folder has the same three parts:
@@ -106,9 +109,11 @@ link; lid sensor, button and light.
 
 ## Ordering
 
-- **Pod:** order the islands panel (`pod/islands-panel/`, read its order notes) and the flex jumper. The flex has no
+- **Pod:** order an islands panel (`pod/islands-panel-1x2/` for a few pods, `pod/islands-panel/` for 20 at a time; read the
+  order notes) and the flex jumper. The flex has no
   parts, so it needs no assembly.
-- **Case:** order `case/charging-case/production/` as a one-sided PCBA with a 0.10 mm stencil.
+- **Case:** order `case/charging-case/production/` as a one-sided PCBA with a 0.10 mm stencil. The four pogo pins
+  (P1–P4) are bare pads on the board and not in the BOM: buy and solder them separately once the part is chosen (O-40).
 - Build, flash and test steps are in [`docs/build-assembly-test.md`](../docs/build-assembly-test.md).
 
 ## Checks

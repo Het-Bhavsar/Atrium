@@ -1,6 +1,6 @@
 <p align="center">
   <img src="docs/images/renders/hero_silver.jpg" alt="The Atrium pod in metallic silver" width="100%">
-  <br><sub>The pod, rendered from the part files. No EVT units are built yet.</sub>
+  <br><sub>The pod, rendered from the part files. The first circuit boards are made; no complete pod is built yet.</sub>
 </p>
 
 <p align="center">
@@ -20,6 +20,8 @@
 
 <p align="center">
   <a href="docs/quick-start.md">Quick start</a> ·
+  <a href="docs/getting-started-nordic.md">Flash a pod</a> ·
+  <a href="#status">Status</a> ·
   <a href="#the-story">Story</a> ·
   <a href="#inside">Inside</a> ·
   <a href="#whats-next">What's next</a> ·
@@ -36,17 +38,18 @@
 
 Atrium is a 20.9 × 11 × 5.45 mm pod worn on the temporal region, the flat of the head beside the eye. It reads the skin
 with light and motion: pulse, heart-rate variability, skin-temperature trend, sleep and activity. It keeps a log and
-syncs it to your phone over Bluetooth LE. A small Plinth charges it, and a pocket case charges it on the go.
+syncs it to your phone over Bluetooth LE. A pocket case charges it. A desk charger, the Plinth, is designed for a later build.
 
 https://github.com/user-attachments/assets/29e595bc-7b6f-4664-8e52-f603c6576f4c
 
 <p align="center">
-  <sub>The film, 57 s: the radio island, the power island, the flex, the cell, the pod, then green and red light on skin.
+  <sub>The film, 57 s, made in November 2026: the radio island, the power island, the flex, the cell, the pod, then green and
+  red light on skin. The app and the flex have changed since.
   <a href="docs/images/video/atrium_assembly_film_1080p.mp4">Download the MP4</a>.</sub>
 </p>
 
 <p align="center">
-  <img src="docs/images/renders/pod_studio_dimensions.png" alt="Studio render of the pod with its dimensions: 20.9 by 11.0 by 5.3 mm" width="100%">
+  <img src="docs/images/renders/pod_studio_dimensions.png" alt="Studio render of the pod with its dimensions: 20.9 by 11.0 by 5.45 mm" width="100%">
 </p>
 
 <p align="center">
@@ -71,7 +74,8 @@ simulations behind the numbers, the firmware for the pod and the case, and the p
 | Try the app without a pod | Install the demo APK from [Releases](https://github.com/Het-Bhavsar/Atrium/releases/latest) |
 | Read the design | Schematic and PCB PDFs in `hardware/`, drawings in `mechanical/` |
 | Build the firmware | `firmware/tests/fw.sh image`, then `test` and `build` (Docker only) |
-| Make, flash and pair pods | [`docs/quick-start.md`](docs/quick-start.md) |
+| Flash a pod with a Nordic dongle | [`docs/getting-started-nordic.md`](docs/getting-started-nordic.md) |
+| Order, assemble and pair pods | [`docs/quick-start.md`](docs/quick-start.md) |
 
 ## The story
 
@@ -113,13 +117,13 @@ antenna on every layer.
 
 <p align="center">
   <img src="hardware/pod/islands-panel/Pod_Islands_Panel_render.png" alt="The islands panel: 20 pods on one 6-layer panel" width="100%">
-  <br><sub>One 83 × 71 mm panel builds 20 pods: one PCB order, one stencil per side, one assembly run.</sub>
+  <br><sub>One 83 × 71 mm panel builds 20 pods in one order. The first boards were made on the small version, two pods per panel.</sub>
 </p>
 
 ## What's next
 
-The EVT build is about proving the basics on real heads. While that happens, these are the three directions I care
-most about.
+The first boards are on the bench, and the EVT build is about proving the basics on real heads. While that happens, these
+are the three directions I care most about.
 
 **Smaller, with a custom cell.** The pod is 20.9 mm long today because the cell is an off-the-shelf 9 × 9 × 4 mm
 pouch, and because the charging contacts sit in a row along its middle. With a cell stepped to fill the space above the
@@ -174,13 +178,13 @@ If any of this is the part you want to build, start with the [roadmap](docs/road
 
 | | |
 |---|---|
-| **Pod** | 20.9 × 11 × 5.45 mm capsule, flat top, satin silver-grey (NCVM on PC, non-conductive for the antenna) |
+| **Pod** | 20.9 × 11 × 5.45 mm, rounded ends, flat top, satin metallic silver (NCVM on PC, non-conductive for the antenna) |
 | **Boards** | Two rigid 6-layer HDI islands, 0.82 mm (1+4+1, laser microvias, filled via-in-pad), joined by a 2-layer polyimide flex under the cell |
 | **Radio** | Bluetooth LE, nRF52832 WLCSP; KH-1608 chip antenna at the tip, 50 Ω coplanar feed with arc bends, copper-free on every layer under the antenna |
-| **Optics** | MAXM86161A module (green, red and infrared LEDs, photodiode, front end) behind a pill window |
+| **Optics** | MAXM86161A module (green, red and infrared LEDs, photodiode, front end) behind a pill window. The first boards carry its predecessor, the MAXM86161, because the newer part was out of stock |
 | **Other sensors** | LSM6DSV16BX motion, a skin NTC and a top NTC |
 | **Power** | 30 mAh Li-po (9 × 9 × 4 mm), BQ21061 charger, AP6683 protection, 1.8 V rails; about 4 days in the default mode (to be measured on EVT units) |
-| **Charging** | ENIG contacts on the skin side: VIN at the centre and ground either side, so it charges either way round, plus two SWD contacts for the programming jig and the charging case. A steel stiffener and two magnets hold it on the Plinth |
+| **Charging** | ENIG contacts on the skin side: VIN at the centre and ground either side, so it charges either way round, plus two SWD contacts for programming and for the charging case. Two snap clips hold the pod in the case |
 | **Case** | 2-layer board: CH32V003 MCU, BQ24040 charger with cell-temperature cut-off, 5 V boost and current limit into the pod; about 8 pod charges per case charge (estimated) |
 | **Wear** | Upright, window end up. A hidden 0.15 mm disposable pad in a bed under the pod; nothing shows |
 | **Build** | Parts from the LCSC / JLCPCB catalogue; both islands on one panel for one PCBA order |
@@ -215,6 +219,7 @@ hardware/
   pod/power-island/      same
   pod/flex-jumper/       same
   pod/islands-panel/     the 4 × 5 panel of both islands: PcbDoc, Gerbers, BOM, CPL, order notes
+  pod/islands-panel-1x2/ the small panel the first boards were made on: 2 pods
   case/charging-case/    same as the islands
   design-data/           netlist, pin map, PCB and flex rules, board outlines (DXF)
   simulation/            reports: RF chain, impedance, link budget, optics, power, charging, thermal, assembly
@@ -224,8 +229,10 @@ mechanical/
   pod/ case/ plinth/ programming-jig/ packaging/    drawings (PDF) · STEP · STL · GLB · DXF
   renders/                                          product and section renders
 firmware/                pod (Zephyr) and case (CH32V003) firmware with tests
+  flasher/               turns a Nordic nRF52840 Dongle into the pod's programmer
 app/android-ios/         Flutter app for Android and iOS
-docs/                    story, architecture, mechanical, placement, charging case, build and test, features, BLE GATT, brochure
+app/agent-connector/     optional connector for AI agents, to host yourself
+docs/                    getting started, architecture, mechanical, charging case, build and test, features, BLE GATT, story
 legacy/                  earlier revisions and concepts, with why each was dropped
 ```
 
@@ -234,17 +241,21 @@ The `.SchDoc` and `.PcbDoc` files are Altium format, exported from EasyEDA Pro, 
 
 ## Status
 
-Engineering validation (EVT).
+Engineering validation (EVT), 1 January 2027. **The pod's circuit boards are built.** They are being soldered and tested
+now; no pod has been powered or programmed yet.
 
 | | |
 |---|---|
 | Schematics | Captured and checked against the netlist |
 | Boards | Hand-routed: radio and power islands (6-layer HDI), flex jumper, charging case. DRC: islands and panel 0 errors; flex and case have explained, accepted items ([`hardware/README.md`](hardware/README.md#checks)) |
-| Production files | Gerbers, BOM, CPL and a 4 × 5 islands panel ready to order |
+| Production files | Gerbers, BOM and CPL for every board, with a 4 × 5 and a 1 × 2 islands panel |
+| **Pod boards** | **Built.** Radio and power islands fabricated, assembled and X-rayed by JLCPCB, and the flex jumpers made. In hand since 1 January 2027 |
+| Bring-up | In progress: resistance checks, flex soldering, first power, then [flashing](docs/getting-started-nordic.md) |
+| Charging case | Board and enclosure files released. Its four pogo pins are [not chosen yet](docs/open-items.md) (O-40); no case is assembled |
 | Enclosure | Pod, skin pad, Plinth, case, jig and packaging CAD with fit checks and drawings |
-| Firmware | Pod and case firmware build; unit tests pass |
+| Firmware | Pod 0.2.0 and case 0.1.2. Unit tests pass and the release file runs in two chip simulators; not run on a pod yet |
 | App | Android and iOS app with demo and real-pod modes; v0.2.0 APKs |
-| First units | Not built yet |
+| Complete pods | None yet: they need the boards proven, then a cell and a shell |
 
 Open engineering items are tracked in [`docs/open-items.md`](docs/open-items.md).
 

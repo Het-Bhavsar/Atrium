@@ -7,7 +7,7 @@ Firmware for the EVT pod (20.9 × 11 × 5.45 mm; footprint approved 2026-11-07, 
 </p>
 
 
-It builds for the custom board `atrium_pod`, and the host unit tests pass on `native_sim`. It has not run on hardware yet: see [What needs hardware](#what-needs-hardware).
+It builds for the custom board `atrium_pod`, and the host unit tests pass on `native_sim`. The first boards are in hand (1 January 2027), but it has not run on one yet: see [What needs hardware](#what-needs-hardware).
 
 | Folder | Contents |
 |---|---|
@@ -17,6 +17,7 @@ It builds for the custom board `atrium_pod`, and the host unit tests pass on `na
 | `src/hw/` | Hardware glue: ADC (VSYS, two NTCs), System OFF, the charger on I²C and /PG, the IMU (rates, motion level, vibration FIFO drain), oxygen bursts, and the PPG interface (`ppg.h`) with its MAXM86161A backend (`ppg_maxm86161.c`) |
 | `src/ble/` | GATT services of [`docs/ble_gatt.md`](../docs/ble_gatt.md), and pairing on lift |
 | `src/` | Main loop, pulse and HRV estimates, fit quality, motion level and activity class, oxygen trend, activity and posture, vibration capture, the 30 s epoch, its log and the log download, shared state, settings, DFU health. The Zephyr app build files are here too: `CMakeLists.txt`, `Kconfig`, `prj.conf`, `VERSION`, `debug.conf`, `debug.overlay`, `sysbuild.conf`, `sysbuild/mcuboot.conf`, `sample.yaml`, `west.yml` |
+| `flasher/` | Turns a Nordic nRF52840 Dongle into the pod's 1.8 V programmer, with the script that flashes a pod: [`flasher/README.md`](flasher/README.md) |
 | `case/` | The charging case MCU (CH32V003F4U6, C, no RTOS): its own project, [`case/README.md`](case/README.md) |
 | `tests/` | ztest suites on `native_sim` (`power/`, `app/` with the ML reference vectors in `app/vectors/`, and `vib_bench/host/`), the vibration bench rig (`vib_bench/`), the build image (`Dockerfile`) and the helper scripts below |
 
@@ -131,15 +132,21 @@ RAM use is 57.3 KB of 64 KB.
 
 ## Programming and debug
 
-The full jig and bring-up procedure is in `docs/flashing-and-test.md`.
+**First pod? Follow [getting started with the Nordic dongle](../docs/getting-started-nordic.md).** The jig, the other probes and the bring-up procedure are in [`docs/flashing-and-test.md`](../docs/flashing-and-test.md).
 
 **Pads.** Five ENIG pads on the base: VIN, GND_A, GND_B, SWDIO and SWDCLK. Programming needs four of them (VIN, one GND, SWDIO, SWDCLK). Field updates are BLE only (section 9 of `docs/ble_gatt.md`); the SWD pads are the recovery path.
 
-**Power on the jig.** VIN = 5 V through a 100 mA limit. The BQ21061 runs the system from VIN, so SWD works with a flat or missing cell.
+**Power.** VIN = 5 V through a current limit: 50 mA for a first power-up, 100 mA on the jig. The BQ21061 runs the system from VIN, so SWD works with a flat or missing cell.
 
-**Probe.** Logic is 1.8 V. Use a probe that follows its target voltage (J-Link, or a DK's debug-out). The pod has no VTref pad: the jig feeds 1.8 V to the probe's VTref.
+**Probe.** Logic is 1.8 V. Use the Nordic dongle with [`flasher/`](flasher/README.md), or a probe that follows its target voltage (J-Link, or a DK's debug-out). The pod has no VTref pad: the jig feeds 1.8 V to such a probe's VTref.
 
-**First flash.**
+**First flash, Nordic dongle** (from `flasher/`):
+
+```bash
+./flash.sh pod ../build/atrium_pod_merged.hex
+```
+
+**First flash, J-Link or DK:**
 
 ```bash
 nrfutil device recover
@@ -157,7 +164,7 @@ nrfutil device program --firmware build/atrium_pod_merged.hex --options chip_era
 
 **Size.** The release image is 183 KB of the 217 KB slot (84 %). It is built with link-time optimisation and without the kernel's console texts (`src/prj.conf`).
 
-**Logs.** The release image has none. For bring-up, `firmware/tests/fw.sh debug` builds the same app with SEGGER RTT logs (`src/debug.conf`). It is 203 KB and leaves out MCUmgr, so it runs without MCUboot from address 0 (`src/debug.overlay`), and has no firmware update; flash `build/debug/zephyr/zephyr.hex` over SWD and read RTT with `JLinkRTTClient`. Flash the release image again before testing updates.
+**Logs.** The release image has none. For bring-up, `firmware/tests/fw.sh debug` builds the same app with SEGGER RTT logs (`src/debug.conf`). It is 203 KB and leaves out MCUmgr, so it runs without MCUboot from address 0 (`src/debug.overlay`), and has no firmware update; flash `build/debug/atrium_pod_debug.hex` over SWD and read RTT with `JLinkRTTClient`. Flash the release image again before testing updates.
 
 **Updates after that.** MCUmgr SMP over BLE, as in `docs/ble_gatt.md` section 9.
 - Upload `build/src/zephyr/zephyr.signed.bin`.
