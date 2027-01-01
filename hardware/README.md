@@ -32,9 +32,9 @@ the flex jumpers; and the charging-case board. The pod boards are in bring-up: s
 
 | Board | Build | Folder |
 |---|---|---|
-| Radio island | 6-layer HDI 1+4+1, 0.82 mm, JLC06081H-2313, ENIG. nRF52832 WLCSP, MAXM86161A, chip antenna | `pod/radio-island/` |
-| Power island | Same stack. BQ21061 charger, AP6683 protection, LSM6DSV16BX IMU, 1.8 V LDO | `pod/power-island/` |
-| Flex jumper | 2-layer polyimide, 0.11 mm finished (JLC 25 µm core), ENIG both sides, 0.10 mm stainless stiffener bonded by JLC (SUS430 requested), 4 pin holes; no parts. Now v0.2: film open at both ends, ends marked | `pod/flex-jumper/` |
+| [Radio island](https://ecadforge.app/?url=https%3A%2F%2Fgithub.com%2FHet-Bhavsar%2FAtrium%2Fblob%2Fmain%2Fhardware%2Fpod%2Fradio-island%2Fpcb%2FAtrium_Radio_Island.PcbDoc&view=pcb) | 6-layer HDI 1+4+1, 0.82 mm, JLC06081H-2313, ENIG. nRF52832 WLCSP, MAXM86161A, chip antenna | `pod/radio-island/` |
+| [Power island](https://ecadforge.app/?url=https%3A%2F%2Fgithub.com%2FHet-Bhavsar%2FAtrium%2Fblob%2Fmain%2Fhardware%2Fpod%2Fpower-island%2Fpcb%2FAtrium_Power_Island.PcbDoc&view=pcb) | Same stack. BQ21061 charger, AP6683 protection, LSM6DSV16BX IMU, 1.8 V LDO | `pod/power-island/` |
+| [Flex jumper](https://ecadforge.app/?url=https%3A%2F%2Fgithub.com%2FHet-Bhavsar%2FAtrium%2Fblob%2Fmain%2Fhardware%2Fpod%2Fflex-jumper%2Fpcb%2FAtrium_Flex_Jumper.PcbDoc&view=pcb) | 2-layer polyimide, 0.11 mm finished (JLC 25 µm core), ENIG both sides, 0.10 mm stainless stiffener bonded by JLC (SUS430 requested), 4 pin holes; no parts. Now v0.2: film open at both ends, ends marked | `pod/flex-jumper/` |
 | Islands panel | Both islands, 4 × 5 sets (83 × 71 mm), tabs and mouse bites, for one PCB and PCBA order | `pod/islands-panel/` |
 | Islands panel, 1 × 2 | The same panel cut to 2 sets (26 × 35.6 mm): 2 pods per panel. **The first boards were made from it** | `pod/islands-panel-1x2/` |
 | **Rigid-flex pod board, next build** | Both islands and the flex as one board, so it arrives connected. 6-layer rigid-flex, 0.82 mm. Layout done, ready to quote; not made yet ([factory notes](pod/rigid-flex/README.md)) | `pod/rigid-flex/` |
