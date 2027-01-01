@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/atrium-mark.svg" alt="Atrium mark" width="88">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/atrium-mark-dark.svg"><img src="docs/images/atrium-mark.svg" alt="Atrium mark" width="88"></picture>
 </p>
 
 <h1 align="center">Atrium</h1>
@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://certification.oshwa.org/in000108.html"><img src="docs/images/oshw-certification-mark-IN000108.svg" alt="OSHW certification mark, UID IN000108" width="180"></a>
+  <a href="https://certification.oshwa.org/in000108.html"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/oshw-certification-mark-IN000108-white.svg"><img src="docs/images/oshw-certification-mark-IN000108.svg" alt="OSHW certification mark, UID IN000108" width="180"></picture></a>
 </p>
 
 <p align="center">

@@ -2,7 +2,7 @@
 
 ## Open hardware: OSHWA
 
-<a href="https://certification.oshwa.org/in000108.html"><img src="images/oshw-certification-mark-IN000108.svg" alt="OSHW certification mark, UID IN000108" width="220"></a>
+<a href="https://certification.oshwa.org/in000108.html"><picture><source media="(prefers-color-scheme: dark)" srcset="images/oshw-certification-mark-IN000108-white.svg"><img src="images/oshw-certification-mark-IN000108.svg" alt="OSHW certification mark, UID IN000108" width="220"></picture></a>
 
 Atrium is certified open source hardware, **OSHWA UID IN000108**, certified on 14 November 2026 for version 0.1.0-evt
 ([listing](https://certification.oshwa.org/in000108.html)). Het Bhavsar self-certified it as an individual
@@ -12,7 +12,8 @@ covers the openness of the design. It says nothing about safety or quality, and 
 either.
 
 Use the mark from `images/oshw-certification-mark-IN000108.svg` as OSHWA supplies it (graphite #333333 and coral
-#FF4444, or one colour in black, white or grey), and do not change it. In plain text, write:
+#FF4444, or one colour in black, white or grey), and do not change it. On dark backgrounds use the one-colour white
+version, `images/oshw-certification-mark-IN000108-white.svg`. In plain text, write:
 `[OSHW] IN000108 | Certified open source hardware | oshwa.org/cert`. Usage rules:
 [certification.oshwa.org/mark-usage.html](https://certification.oshwa.org/mark-usage.html).
 
