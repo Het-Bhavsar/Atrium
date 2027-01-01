@@ -105,6 +105,7 @@ Grepow. On paper that gives **about 18 mm instead of 20.9 mm with the same 30 mA
   moulds twice.
 - **Cell makers want volume.** We have seen minimums of 2,000 to 3,000 pieces, sometimes 10,000, plus a tooling fee nobody publishes. At 3,000 cells that is
   about $7,500 up front, even for 1,000 pods.
+- **Next step:** the [quote request](cost/custom-cell-quote-request.md) is drafted, with the cell's shape and limits. It has not been sent.
 - **Antenna first.** The shaped cell comes within 1.5 mm of the antenna, so it has to be simulated before anyone is paid.
 
 ## How to bring it down
