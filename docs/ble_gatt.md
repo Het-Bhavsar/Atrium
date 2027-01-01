@@ -134,6 +134,8 @@ The SIG service, so standard fitness apps can read the pulse estimate.
 
 ### 4.2 PPG stream (0x0200)
 
+To see and record these streams on a computer, use [live signals](../app/live-signals/README.md).
+
 | Characteristic | UUID | Props | Value |
 |---|---|---|---|
 | PPG Control | 0x0201 | W | `u8`: bit 0 raw PPG stream, bit 1 raw accelerometer stream, bit 2 fit mode (0 stops all). Streams and fit mode stop on disconnect; fit mode also after 180 s |

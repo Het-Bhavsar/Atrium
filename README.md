@@ -22,6 +22,7 @@
   <a href="#status">Where it is today</a> ·
   <a href="#see-it-go-together">See it move</a> ·
   <a href="#get-the-app">The app</a> ·
+  <a href="#the-raw-signals-are-open">Raw signals</a> ·
   <a href="#inside">Inside</a> ·
   <a href="#whats-next">What's next</a> ·
   <a href="#what-it-costs-to-make">Cost</a> ·
@@ -59,6 +60,7 @@ and help.
 | write firmware | [`firmware/`](firmware/README.md). You only need Docker to build and test it |
 | design circuit boards | Open the PDFs in [`hardware/`](hardware/README.md). You don't need any special software for those |
 | make batteries, or need a tiny one | [The battery we're looking for](docs/cost/custom-cell-quote-request.md) |
+| want the raw signals | [Stream them live](app/live-signals/README.md) to your own computer: light, motion and bone vibration |
 | study sleep, pulse or speech | [Bone conduction](docs/research/bone-conduction.md) and [light in the head](docs/brain-blood-flow.md) |
 
 ## Status
@@ -122,6 +124,17 @@ would look like.
 need the one ending in `arm64-v8a`; older ones need `armeabi-v7a`. The file with `pod` in its name is for a real pod.
 
 **On iPhone,** you can build it with Flutter. [Here's how](app/android-ios/README.md).
+
+## The raw signals are open
+
+Most wearables show you a score and keep the signal. With Atrium you can have all of it: the light, the motion and the bone vibration,
+live, as the sensors made them. Open [one page](app/live-signals/README.md) in Chrome, connect the pod, and watch, record or send every sample
+to your own program. You can try it now with made-up signals.
+
+<p align="center">
+  <img src="docs/images/app/live_signals.jpg" alt="The live signals page: green, infrared, red and room light, and motion in three directions" width="85%">
+  <br><sub>The live signals page, running its demo.</sub>
+</p>
 
 ## The story
 
@@ -286,6 +299,7 @@ mechanical/
 firmware/                pod (Zephyr) and case (CH32V003) firmware with tests
   flasher/               turns a Nordic nRF52840 Dongle into the pod's programmer
 app/android-ios/         Flutter app for Android and iOS
+app/live-signals/        a page that streams the pod's raw signals to your computer, and to your own program
 app/agent-connector/     optional connector for AI agents, to host yourself
 docs/                    getting started, architecture, mechanical, charging case, build and test, features, BLE GATT, story
 legacy/                  earlier revisions and concepts, with why each was dropped
