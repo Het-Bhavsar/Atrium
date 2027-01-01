@@ -226,8 +226,8 @@ For 1,000 sets, each with a pod, a charging case, skin pads and a box:
 | Pod, materials | $25.73 |
 | Charging case, materials | $6.05 |
 | Box and cable | $1.50 |
-| Factory charge, 10 % | $3.33 |
-| **Total** | **$36.61** (about ₹3,478) |
+| Factory charge, 15 % | $4.99 |
+| **Total** | **$38.28** (about ₹3,636) |
 
 That covers the electronics, battery, plastic casing, silver plating, adhesives and box. The electronics are real prices from
 1 January 2027; the casing, plating, adhesives and box are our estimates. Moulds are a one-time capital cost, so they aren't in here.

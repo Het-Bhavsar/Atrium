@@ -9,13 +9,13 @@ One set is a pod, a charging case, a card of skin pads and the box. Prices were 
 | Pod, materials | $25.73 | ₹2,445 | ₹24.4 lakh |
 | Charging case, materials | $6.05 | ₹575 | ₹5.7 lakh |
 | Box and cable | $1.50 | ₹142 | ₹1.4 lakh |
-| Factory (EMS) charge, 10 % | $3.33 | ₹316 | ₹3.2 lakh |
-| **Total to make** | **$36.61** | **₹3,478** | **₹34.8 lakh** |
+| Factory (EMS) charge, 15 % | $4.99 | ₹474 | ₹4.7 lakh |
+| **Total to make** | **$38.28** | **₹3,636** | **₹36.4 lakh** |
 
-The pod alone comes to $28.31 (₹2,689) with the 10 % factory charge, and the case to $6.66 (₹632).
+The pod alone comes to $29.59 (₹2,811) with the 15 % factory charge, and the case to $6.96 (₹661).
 
 **How sure are we?** The electronic parts are real prices at this quantity. The casing, plating, flex, adhesives, box and a few small parts are
-our estimates: about $8.55 of each set. They need real quotes (O-69). The 10 % factory charge is a planning figure, not a quote.
+our estimates: about $8.55 of each set. They need real quotes (O-69). The 15 % factory charge is a planning figure, not a quote.
 
 **Not included:** moulds and fixtures, which are a [one-time capital cost](#moulds-a-capital-cost-not-part-of-the-bom), freight, import duty, GST, certification (BIS, WPC, CE, FCC, battery transport tests), rejected units,
 warranty, and our own time. So this is what it costs to make, not a selling price.
@@ -90,7 +90,7 @@ Grepow. On paper that gives **about 18 mm instead of 20.9 mm with the same 30 mA
 | Battery | 30 mAh stock cell, $1.58 | 30 mAh shaped cell, about $2.50 (estimate) |
 | Boards and electronics | As released | The same |
 | New parts | None | Flex, shell, base, skin pad, charger nests, jig |
-| Pod with the 10 % factory charge | $28.31 | $29.32 |
+| Pod with the 15 % factory charge | $29.59 | $30.65 |
 
 - **It makes the pod smaller, not cheaper.**
 - **Decide this before paying for moulds.** The shell changes with the battery, so doing it later means paying for the pod
