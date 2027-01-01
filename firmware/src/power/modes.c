@@ -85,6 +85,13 @@
  *  - NTC, protection and the rest: 12 uA.
  *    Totals: 1235 / 1518 uA (mode 10), 1898 / 2587 uA (mode 11). A 30 mAh cell lasts about
  *    24 h or 16 h [ASSUMED]: bench sessions, not daily wear.
+ *
+ * Mode 12, every raw signal at once: mode 10's capture with mode 6's light, and the gyroscope
+ * batched in the same FIFO at 120 Hz. Budget [ASSUMED], typ / worst: mode 10's 1235 / 1518 uA;
+ * mode 6's module and LEDs, 1057 / 1324; gyroscope 410 / 492 (ST AN5845 Table 10, 600 - 190 uA
+ * at 1.8 V; the rail is an LDO); 2.0 kB/s more on I2C, 47 / 60; 2.8 kB/s more on BLE, 178 / 234;
+ * CPU 39 / 60. Totals 2966 / 3688 uA: about 8 h from 80 % of a 30 mAh cell.
+ * Stream: 7680 vibration + 1200 PPG + 720 motion + 720 gyroscope B/s.
  */
 static const struct mode_cfg modes[MODE_COUNT] = {
 	[MODE_FULL] = {
@@ -159,6 +166,12 @@ static const struct mode_cfg modes[MODE_COUNT] = {
 		.n_slots = 0, .hz = 0, .imu_mhz = 7680000, .tmp_period_s = 1, .stream_bps = 15360,
 		.ci_ms = 15, .budget_typ_ua = 1898, .budget_wc_ua = 2587,
 	},
+	[MODE_RESEARCH_ALL] = {
+		.name = "research-all",
+		.slot = {S(LED_GREEN, 15), S(LED_IR, 10), S(LED_RED, 10), S(LED_AMBIENT, 0)},
+		.n_slots = 4, .hz = 100, .imu_mhz = 3840000, .aux_mhz = 120000, .tmp_period_s = 1,
+		.stream_bps = 10320, .ci_ms = 15, .budget_typ_ua = 2966, .budget_wc_ua = 3688,
+	},
 };
 
 const struct mode_cfg *mode_get(enum pod_mode m)
@@ -185,7 +198,7 @@ bool mode_is_research(enum pod_mode m)
 
 bool mode_is_vibration(enum pod_mode m)
 {
-	return m == MODE_RESEARCH_VIB3K3 || m == MODE_RESEARCH_VIB6K7;
+	return m == MODE_RESEARCH_VIB3K3 || m == MODE_RESEARCH_VIB6K7 || m == MODE_RESEARCH_ALL;
 }
 
 uint8_t mode_avg(const struct mode_cfg *m)
@@ -208,9 +221,22 @@ uint8_t mode_algo_decim(const struct mode_cfg *m)
 	return (m->hz > MODE_ALGO_HZ && m->hz % MODE_ALGO_HZ == 0) ? m->hz / MODE_ALGO_HZ : 1;
 }
 
+uint32_t mode_motion_mhz(const struct mode_cfg *m)
+{
+	return m->aux_mhz ? m->aux_mhz : m->imu_mhz;
+}
+
+uint16_t mode_gyro_ua(const struct mode_cfg *m)
+{
+	if (m->aux_mhz || m->imu_mhz == 0 || m->imu_mhz > 1000000U) {
+		return 0;
+	}
+	return m->imu_mhz <= MODE_ALGO_IMU_MHZ ? GYRO_EXTRA_LP_UA : GYRO_EXTRA_HP_UA;
+}
+
 uint8_t mode_imu_decim(const struct mode_cfg *m)
 {
-	uint32_t k = m->imu_mhz / MODE_ALGO_IMU_MHZ;
+	uint32_t k = mode_motion_mhz(m) / MODE_ALGO_IMU_MHZ;
 
 	return k > 255 ? 255 : k > 1 ? (uint8_t)k : 1;
 }

@@ -66,8 +66,8 @@ void power_sm_step(struct power_sm *sm, const struct power_sm_in *in, struct pow
 	out->mode = power_sm_pick_mode(sm->state, batt, in->user_mode, in->night);
 	/* below the green limit a research mode would lose its green slot and every tag after
 	 * it would shift; full keeps IR and red at 25 Hz, and the stream's mode byte says so.
-	 * The vibration modes have no LEDs, so they keep running */
-	if (in->green_low && mode_is_research(out->mode) && !mode_is_vibration(out->mode)) {
+	 * Vibration modes 10 and 11 have no LEDs, so they keep running */
+	if (in->green_low && mode_is_research(out->mode) && mode_get(out->mode)->n_slots > 0) {
 		out->mode = MODE_FULL;
 	}
 	/* the fit guide needs a continuous green pulse before wear detection says worn */

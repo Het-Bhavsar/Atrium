@@ -159,3 +159,23 @@ ZTEST(gatt_encode, test_motion_rate_field)
 	zassert_equal(gatt_motion_rate(104000) & 0x7FFF, 10400);
 	zassert_equal(gatt_motion_rate(10000000), 0xFFFF, "saturates");
 }
+
+ZTEST(gatt_encode, test_tap)
+{
+	uint8_t b[GATT_TAP_LEN];
+	const uint8_t want[] = {0x02, 0x01, 3, 0, 0x78, 0x56, 0x34, 0x12};
+
+	gatt_encode_tap(0x0102, 3, 0x12345678, b);
+	zassert_mem_equal(b, want, sizeof(want));
+}
+
+/* the taps byte sits in what was padding: settings saved by 0.1.1 keep their size, so an update
+ * does not throw away the mode and the sleep window */
+ZTEST(gatt_encode, test_saved_settings_keep_their_layout)
+{
+	zassert_equal(sizeof(struct app_settings), 8);
+	zassert_equal(offsetof(struct app_settings, taps), 1);
+	zassert_equal(offsetof(struct app_settings, sleep_start), 2);
+	zassert_equal(offsetof(struct app_settings, sleep_end), 4);
+	zassert_equal(offsetof(struct app_settings, utc_offset_min), 6);
+}

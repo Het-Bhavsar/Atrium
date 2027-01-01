@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Het Bhavsar
 // SPDX-License-Identifier: Apache-2.0
 
+import 'package:atrium/core/theme/app_theme.dart';
 import 'package:atrium/core/theme/tokens.dart';
 import 'package:atrium/core/widgets/components.dart';
 import 'package:flutter/material.dart';
@@ -126,38 +127,22 @@ class OnboardingScaffold extends StatelessWidget {
   }
 }
 
-/// Full-bleed photo page (`.ob-photo` + `.ob.on-photo`): dark fade to the bottom, content
-/// bottom-aligned in [AtriumColors.onPhoto].
-class OnPhotoScaffold extends StatelessWidget {
-  const OnPhotoScaffold({required this.image, required this.content, this.footer = const [], this.alignment = Alignment.center, super.key});
-  final String image;
+/// Full graphite page: content bottom-aligned in [AtriumColors.onPhoto].
+class OnGraphiteScaffold extends StatelessWidget {
+  const OnGraphiteScaffold({required this.content, this.footer = const [], super.key});
   final List<Widget> content;
   final List<Widget> footer;
-  final Alignment alignment;
-
-  static const Color _base = Color(0xFF060607);
 
   @override
   Widget build(BuildContext context) {
     final pad = MediaQuery.paddingOf(context);
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: kLightBars,
       child: Scaffold(
-        backgroundColor: _base,
+        backgroundColor: AtriumColors.graphite,
         body: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset(image, fit: BoxFit.cover, alignment: alignment),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: [0, 0.3, 0.55, 0.82, 1],
-                  colors: [Color(0x66060607), Color(0x00060607), Color(0x33060607), Color(0xEB060607), _base],
-                ),
-              ),
-            ),
             CustomScrollView(
               slivers: [
                 SliverFillRemaining(

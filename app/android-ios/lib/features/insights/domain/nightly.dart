@@ -114,7 +114,8 @@ List<double> _centredMean(List<double> x, int half) {
     c.add(c.last + v);
   }
   return [
-    for (var i = 0; i < x.length; i++) (c[math.min(i + half + 1, x.length)] - c[math.max(i - half, 0)]) / (math.min(i + half + 1, x.length) - math.max(i - half, 0)),
+    for (var i = 0; i < x.length; i++)
+      (c[math.min(i + half + 1, x.length)] - c[math.max(i - half, 0)]) / (math.min(i + half + 1, x.length) - math.max(i - half, 0)),
   ];
 }
 
@@ -149,10 +150,8 @@ List<double> _centredMean(List<double> x, int half) {
   return (math.max(best.$1 - pad, 0), math.min(best.$2 + pad, epochs.length));
 }
 
-List<List<double>> _features(List<Epoch> epochs) => epochFeatures(
-  [for (final e in epochs) e.onSkin ? e.activityMg : double.nan],
-  [for (final e in epochs) e.pulseBpm > 0 ? e.pulseBpm : double.nan],
-);
+List<List<double>> _features(List<Epoch> epochs) =>
+    epochFeatures([for (final e in epochs) e.onSkin ? e.activityMg : double.nan], [for (final e in epochs) e.pulseBpm > 0 ? e.pulseBpm : double.nan]);
 
 /// Asleep (1) per epoch and P(asleep); epochs not usable are wake.
 (List<int>, List<double>) sleepWake(List<Epoch> epochs, LogisticModel model) {
@@ -174,9 +173,7 @@ Vec3 uprightFromLog(Iterable<Epoch> epochs, [NightConfig cfg = const NightConfig
 List<HeadLabel?> positions(List<Epoch> epochs, {required bool podOnRight, required Vec3 up}) {
   final frame = headFrame(up, podOnRight: podOnRight);
   final known = [for (final e in epochs) !e.pitchDeg.isNaN && !e.rollDeg.isNaN];
-  final labels = classifyEpochs([
-    for (var i = 0; i < epochs.length; i++) known[i] ? gravityFromPitchRoll(epochs[i].pitchDeg, epochs[i].rollDeg) : up,
-  ], frame);
+  final labels = classifyEpochs([for (var i = 0; i < epochs.length; i++) known[i] ? gravityFromPitchRoll(epochs[i].pitchDeg, epochs[i].rollDeg) : up], frame);
   return [for (var i = 0; i < epochs.length; i++) known[i] ? labels[i] : null];
 }
 
@@ -255,13 +252,16 @@ Night summarise(
 }) {
   final upV = up ?? uprightFromLog(epochs, cfg);
   final m = nightWindow(times, utcOffsetH, nightDateS, cfg);
-  final (t0, ep0) = regrid([
-    for (var i = 0; i < times.length; i++)
-      if (m[i]) times[i],
-  ], [
-    for (var i = 0; i < epochs.length; i++)
-      if (m[i]) epochs[i],
-  ]);
+  final (t0, ep0) = regrid(
+    [
+      for (var i = 0; i < times.length; i++)
+        if (m[i]) times[i],
+    ],
+    [
+      for (var i = 0; i < epochs.length; i++)
+        if (m[i]) epochs[i],
+    ],
+  );
   final night = Night();
   final rc = ep0.isEmpty ? null : restCandidate(ep0, cfg);
   if (rc == null) return night;

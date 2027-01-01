@@ -14,8 +14,12 @@ const String kMakerSite = 'localforge.in';
 const bool kRealData = bool.fromEnvironment('ATRIUM_REAL_DATA');
 
 /// The app's version as Settings shows it; must equal `version:` in pubspec.yaml (`test/app_version_test.dart`).
-const String kAppVersion = '0.1.2';
-const int kAppBuild = 3;
+const String kAppVersion = '0.2.0';
+const int kAppBuild = 4;
+
+/// Address of the online agent connector (`app/agent-connector`), e.g. `--dart-define=ATRIUM_AGENT_SERVICE=http://127.0.0.1:8790`.
+/// Empty, as in every release so far: no agent can be connected and nothing leaves the phone.
+const String kAgentService = String.fromEnvironment('ATRIUM_AGENT_SERVICE');
 
 /// First screen, e.g. `--dart-define=ATRIUM_START=/today` (debugging and screen capture).
 const String kStartRoute = String.fromEnvironment('ATRIUM_START', defaultValue: '/welcome');

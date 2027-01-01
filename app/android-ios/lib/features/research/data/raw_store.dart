@@ -26,6 +26,10 @@ class RawSession {
     this.mode,
     this.ppgRateHz,
     this.motionRateHz,
+    this.vibrationSamples = 0,
+    this.vibrationMissed = 0,
+    this.label,
+    this.person,
     this.demo = false,
     this.open = false,
   });
@@ -45,6 +49,12 @@ class RawSession {
   final int? mode;
   final int? ppgRateHz;
   final double? motionRateHz;
+  final int vibrationSamples;
+  final int vibrationMissed;
+
+  /// A labelled clip (`study.dart`): what it is of, and which person.
+  final String? label;
+  final int? person;
 
   /// Recorded from the demo build's synthetic signal, not a pod.
   final bool demo;
@@ -71,6 +81,10 @@ class RawSession {
     mode: s.mode,
     ppgRateHz: s.ppgRateHz,
     motionRateHz: s.motionRateHz,
+    vibrationSamples: s.vibrationSamples,
+    vibrationMissed: s.vibrationGaps.missed,
+    label: s.label,
+    person: s.person,
     demo: demo,
     open: open,
   );
@@ -93,6 +107,10 @@ class RawSession {
       mode: i('mode'),
       ppgRateHz: i('ppg_rate_hz'),
       motionRateHz: j['motion_rate_hz'] is num ? (j['motion_rate_hz'] as num).toDouble() : null,
+      vibrationSamples: i('vibration_samples') ?? 0,
+      vibrationMissed: i('vibration_missed') ?? 0,
+      label: j['label'] is String ? j['label'] as String : null,
+      person: i('person'),
       demo: j['demo'] == true,
     );
   }

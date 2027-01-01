@@ -97,6 +97,13 @@ abstract class FilesHostApi {
   void keepOnDevice(String path);
 }
 
+/// Keeps the screen on while something runs by the clock (a workout, a labelled clip): the app hears the pod's live
+/// signals only while it is in front.
+@HostApi()
+abstract class ScreenHostApi {
+  void keepOn(bool on);
+}
+
 /// System permissions the pod link needs, asked at the onboarding step that explains them.
 /// iOS: CoreBluetooth and UserNotifications ask natively. Android: Bluetooth and notifications are asked from Dart
 /// (permission_handler), so those calls just return true; location services (needed for BLE scans before
@@ -127,4 +134,27 @@ abstract class PermissionHostApi {
   /// Android: the battery optimisation list, where the user can let Atrium run in the background. iOS: Atrium's page in
   /// Settings.
   void openBackgroundSettings();
+}
+
+/// Speech to text by the phone itself, with nothing sent to a server: a phone that can't do it offline says so.
+@HostApi()
+abstract class SpeechHostApi {
+  /// Starts listening on the phone's microphone; words arrive through [SpeechFlutterApi.onWords]. Returns null when
+  /// listening, else why not: `denied` (microphone or speech permission) or `unavailable` (no offline recogniser).
+  @async
+  String? listen();
+
+  /// Stops listening; the last words arrive with `done`.
+  void stop();
+
+  /// What the phone's recogniser hears in a 16-bit mono WAV file (Android 13+, iOS). Empty when it hears no words;
+  /// throws `unavailable` or `denied`.
+  @async
+  String recognizeFile(String path);
+}
+
+@FlutterApi()
+abstract class SpeechFlutterApi {
+  /// Everything heard since [SpeechHostApi.listen]; [done] with the last.
+  void onWords(String words, bool done);
 }

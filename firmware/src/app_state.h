@@ -53,6 +53,8 @@ struct app_status {
 
 struct app_settings {
 	uint8_t mode;          /* enum pod_mode, user choice */
+	uint8_t taps;          /* tap.h: 0 off, 1 on, 4 to 31 on at that threshold. In what was
+				* padding, so settings saved by 0.1.1 still load */
 	uint16_t sleep_start;  /* minutes after local midnight */
 	uint16_t sleep_end;
 	int16_t utc_offset_min;

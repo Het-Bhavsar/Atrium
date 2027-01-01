@@ -253,6 +253,14 @@ ZTEST(power_sm, test_vibration_mode_rules)
 	step(1);
 	zassert_equal(out.mode, MODE_LITE);
 	in.vsys_mv = 3900;
+	/* mode 12 has the light too: below the green limit it gives way to full, as 6 to 9 do */
+	in.user_mode = MODE_RESEARCH_ALL;
+	step(1);
+	zassert_equal(out.mode, MODE_RESEARCH_ALL);
+	in.green_low = true;
+	step(1);
+	zassert_equal(out.mode, MODE_FULL);
+	in.green_low = false;
 	in.user_mode = MODE_RESEARCH_VIB3K3;
 	step(1);
 	zassert_equal(out.mode, MODE_RESEARCH_VIB3K3);

@@ -4,20 +4,24 @@
 import 'package:atrium/core/config.dart';
 import 'package:atrium/core/theme/tokens.dart';
 import 'package:atrium/core/widgets/components.dart';
+import 'package:atrium/features/device/presentation/device_widgets.dart';
 import 'package:atrium/features/onboarding/presentation/onboarding_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// Onboarding 1 (#23): the welcome photo, the mark and one line on what Atrium measures.
+/// Onboarding 1 (#23): the pod, the mark and one line on what Atrium measures.
 class WelcomeView extends StatelessWidget {
   const WelcomeView({super.key});
 
   @override
-  Widget build(BuildContext context) => OnPhotoScaffold(
-    image: 'assets/img/welcome.jpg',
-    alignment: const Alignment(0, -0.4),
+  Widget build(BuildContext context) => OnGraphiteScaffold(
     content: [
-      const Spacer(),
+      const Expanded(
+        child: Align(
+          alignment: Alignment(0, -0.35),
+          child: PodStage(image: 'pod', semanticLabel: 'The Atrium pod', shadow: false),
+        ),
+      ),
       const Align(
         alignment: Alignment.centerLeft,
         child: Padding(padding: EdgeInsets.only(bottom: 18), child: AtriumMark()),

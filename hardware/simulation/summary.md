@@ -6,6 +6,10 @@ Each section links to its full report.
 
 Full report: [results/power_budget.md](power_budget.md)
 
+## Days per charge in each mode
+
+Full report: [mode_life.md](mode_life.md)
+
 ## NTC + SAADC (TH1 skin, TH4 top)
 
 Full report: [results/ntc_saadc.md](ntc_saadc.md)

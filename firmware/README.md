@@ -7,7 +7,7 @@ Firmware for the EVT pod (20.9 × 11 × 5.45 mm; footprint approved 2026-11-07, 
 </p>
 
 
-It builds for the custom board `atrium_pod`, and the host unit tests pass on `native_sim`. It has not run on hardware yet: see [What needs hardware](#what-needs-hardware).
+It builds for the custom board `atrium_pod`, and the host unit tests pass on `native_sim`. The first boards are in hand (1 January 2027), but it has not run on one yet: see [What needs hardware](#what-needs-hardware).
 
 | Folder | Contents |
 |---|---|
@@ -17,6 +17,7 @@ It builds for the custom board `atrium_pod`, and the host unit tests pass on `na
 | `src/hw/` | Hardware glue: ADC (VSYS, two NTCs), System OFF, the charger on I²C and /PG, the IMU (rates, motion level, vibration FIFO drain), oxygen bursts, and the PPG interface (`ppg.h`) with its MAXM86161A backend (`ppg_maxm86161.c`) |
 | `src/ble/` | GATT services of [`docs/ble_gatt.md`](../docs/ble_gatt.md), and pairing on lift |
 | `src/` | Main loop, pulse and HRV estimates, fit quality, motion level and activity class, oxygen trend, activity and posture, vibration capture, the 30 s epoch, its log and the log download, shared state, settings, DFU health. The Zephyr app build files are here too: `CMakeLists.txt`, `Kconfig`, `prj.conf`, `VERSION`, `debug.conf`, `debug.overlay`, `sysbuild.conf`, `sysbuild/mcuboot.conf`, `sample.yaml`, `west.yml` |
+| `flasher/` | Turns a Nordic nRF52840 Dongle into the pod's 1.8 V programmer, with the script that flashes a pod: [`flasher/README.md`](flasher/README.md) |
 | `case/` | The charging case MCU (CH32V003F4U6, C, no RTOS): its own project, [`case/README.md`](case/README.md) |
 | `tests/` | ztest suites on `native_sim` (`power/`, `app/` with the ML reference vectors in `app/vectors/`, and `vib_bench/host/`), the vibration bench rig (`vib_bench/`), the build image (`Dockerfile`) and the helper scripts below |
 
@@ -31,7 +32,7 @@ Mapped to [`docs/FEATURES.md`](../docs/FEATURES.md). EVT features must work end 
 | 3 | Skin temperature | EVT | Skin NTC TH1 logged per epoch; TH1 and the top NTC TH4 live | Skin Temperature 0x0301, log byte 6 |
 | 4 | Sleep | V1 | Inputs only: pulse, HRV, activity and posture in the log. Staging is app-side | Log |
 | 5 | Sleep position | V1 | Head pitch and roll from the mean gravity vector, per epoch, in the pod frame (worn upright, window and antenna end up; #26). The board's `imu-to-pod` matrix turns the chip axes into it (`src/activity.c`) | Log bytes 8–9 |
-| 6 | Activity and effort | V1 | Activity index per minute and per epoch (`src/activity.c`). Motion level 0–7 every 3.12 s, worked out on the nRF from the accelerometer (the LSM6DSOX did it in its machine-learning core), and per epoch still, walk, run or other with steps (`src/mlc.c`, port of the ML reference model). Accelerometer only: the gyro stays off | Activity 0x0401, log bytes 3–5, 7 |
+| 6 | Activity and effort | V1 | Activity index per minute and per epoch (`src/activity.c`). Motion level 0–7 every 3.12 s, worked out on the nRF from the accelerometer (the LSM6DSOX did it in its machine-learning core), and per epoch still, walk, run or other with steps (`src/mlc.c`, port of the ML reference model). Accelerometer only: it never needs the gyroscope | Activity 0x0401, log bytes 3–5, 7 |
 | 8 | Oxygen trend | EVT | 30 s red/IR bursts at 25 Hz: sleep every 5 min, smart every 30 min, only after 60 s still with a pulse. Relative red/IR ratio R with a confidence; no percentage on the pod (`src/spo2.c`, port of the ML reference model). Research only | Oxygen Ratio 0x0205, log bytes 10–11 |
 | 7, 13 | Recovery, daily summary | V1 | None: app-side from the log | — |
 | 15 | Pairing | EVT | LE Secure Connections only, 16-byte keys, bonding; unencrypted links dropped after 30 s. New pairings only for 60 s after a lift from the Plinth (and after boot); bonded phones reconnect at any time | 1, 8 |
@@ -44,6 +45,7 @@ Mapped to [`docs/FEATURES.md`](../docs/FEATURES.md). EVT features must work end 
 | 23 | Privacy | EVT | Works without an account; encrypted bonded link; private addresses; factory reset | 10, Command 0x05 |
 | 24 | Fit guide | EVT | Fit mode holds green at 25 Hz before wear says worn. Each second over the last 4 s of the pulse LED: regularity (autocorrelation at 40–180 bpm), pulsatile perfusion and q 0–100, with moving, saturated, dark and pulse-present flags, and "fit good" for the app's green (`src/sigq.c`, port of the ML reference model) | PPG Control bit 2, Fit Quality 0x0206 |
 | 27 | Measurement mode | EVT | Full, smart (default), lite or sleep from the Mode setting (`src/power/modes.c`); sleep inside the Sleep Window, lite below the low-battery limit (`src/power/power_sm.c`) | Mode 0x0601, Sleep Window 0x0603 |
+| 32 | Taps on the pod | EVT | Two or three taps, found by the LSM6DSV16BX's tap detector at 240 Hz and grouped on the nRF (`src/tap.c`); off by default, and watched only when worn, awake and connected | Tap 0x0402, Taps 0x0606 |
 
 Features 9 to 12, 14, 22, 25 (the skin pad) and 26 (wear orientation, beyond the pod frame of #5) are Later or app items; the firmware has nothing more for them. For #9 the two NTCs are read; TH4 sits next to the nRF and reads its self-heating, so it is not logged.
 
@@ -119,26 +121,32 @@ From the EVT baseline netlist (`hardware/design-data/netlist/atrium_nets.yaml`) 
 | Flash (internal, 512 KB) | Offset | Size |
 |---|---|---|
 | MCUboot | 0x00000 | 32 KB (26.2 KB used) |
-| Slot 0, app | 0x08000 | 220 KB (211.2 KB of the 216.9 KB the linker allows with swap-move) |
+| Slot 0, app | 0x08000 | 220 KB (184.7 KB of the 216.9 KB the linker allows with swap-move) |
 | Slot 1, update image | 0x3F000 | 220 KB |
 | Settings and bonds (NVS) | 0x76000 | 8 KB, the two-sector minimum |
 | Log | 0x78000 | 32 KB, 8 pages |
 
-RAM use is 57.3 KB of 64 KB.
+RAM use is 58.8 KB of 64 KB. Both figures are 0.3.0's.
 
-**Fitting 220 KB.** With logging the app is 252 KB. The release image turns logging off (32.5 KB), GATT robust caching, LE ping, controller privacy and the coded PHY (the nRF52832 has none) off, and uses the small printf: 213.8 KB. MCUboot fits 32 KB only with ECDSA P-256: the default RSA-2048 is 2.1 KB over and Ed25519 5.5 KB over, and serial recovery is 1.3 KB over (there is no UART for it anyway).
+**Fitting 220 KB.** With logging the first release was 252 KB. The release image turns logging off (32.5 KB), GATT robust caching, LE ping, controller privacy and the coded PHY (the nRF52832 has none) off, and uses the small printf, which took it to 213.8 KB (0.3.0: 184.7 KB). MCUboot fits 32 KB only with ECDSA P-256: the default RSA-2048 is 2.1 KB over and Ed25519 5.5 KB over, and serial recovery is 1.3 KB over (there is no UART for it anyway).
 
 ## Programming and debug
 
-The full jig and bring-up procedure is in `docs/flashing-and-test.md`.
+**First pod? Follow [getting started with the Nordic dongle](../docs/getting-started-nordic.md).** The jig, the other probes and the bring-up procedure are in [`docs/flashing-and-test.md`](../docs/flashing-and-test.md).
 
 **Pads.** Five ENIG pads on the base: VIN, GND_A, GND_B, SWDIO and SWDCLK. Programming needs four of them (VIN, one GND, SWDIO, SWDCLK). Field updates are BLE only (section 9 of `docs/ble_gatt.md`); the SWD pads are the recovery path.
 
-**Power on the jig.** VIN = 5 V through a 100 mA limit. The BQ21061 runs the system from VIN, so SWD works with a flat or missing cell.
+**Power.** VIN = 5 V through a current limit: 50 mA for a first power-up, 100 mA on the jig. The BQ21061 runs the system from VIN, so SWD works with a flat or missing cell.
 
-**Probe.** Logic is 1.8 V. Use a probe that follows its target voltage (J-Link, or a DK's debug-out). The pod has no VTref pad: the jig feeds 1.8 V to the probe's VTref.
+**Probe.** Logic is 1.8 V. Use the Nordic dongle with [`flasher/`](flasher/README.md), or a probe that follows its target voltage (J-Link, or a DK's debug-out). The pod has no VTref pad: the jig feeds 1.8 V to such a probe's VTref.
 
-**First flash.**
+**First flash, Nordic dongle** (from `flasher/`):
+
+```bash
+./flash.sh pod ../build/atrium_pod_merged.hex
+```
+
+**First flash, J-Link or DK:**
 
 ```bash
 nrfutil device recover
@@ -154,14 +162,16 @@ nrfutil device program --firmware build/atrium_pod_merged.hex --options chip_era
 - APPROTECT: the build uses `NRF_APPROTECT_USE_UICR`. Debug stays open as long as UICR.APPROTECT reads HwDisabled after `recover` [VERIFY on the first silicon revision received].
 - Production lock (to be decided before any release): `CONFIG_NRF_APPROTECT_LOCK=y` in the app and the MCUboot configs, then UICR.APPROTECT written at the end of the factory flash, so the log and the bond keys can't be read over SWD. `recover` still works, but it wipes them (`docs/ble_gatt.md` section 10).
 
-**Logs.** The release image has none. For bring-up, `firmware/tests/fw.sh debug` builds the same app with SEGGER RTT logs (`src/debug.conf`). It is 224 KB without MCUmgr, more than the 217 KB a slot allows, so it runs without MCUboot from address 0 (`src/debug.overlay`), and has no firmware update; flash `build/debug/zephyr/zephyr.hex` over SWD and read RTT with `JLinkRTTClient`. Flash the release image again before testing updates.
+**Size.** The release image is 183 KB of the 217 KB slot (84 %). It is built with link-time optimisation and without the kernel's console texts (`src/prj.conf`).
+
+**Logs.** The release image has none. For bring-up, `firmware/tests/fw.sh debug` builds the same app with SEGGER RTT logs (`src/debug.conf`). It is 203 KB and leaves out MCUmgr, so it runs without MCUboot from address 0 (`src/debug.overlay`), and has no firmware update; flash `build/debug/atrium_pod_debug.hex` over SWD and read RTT with `JLinkRTTClient`. Flash the release image again before testing updates.
 
 **Updates after that.** MCUmgr SMP over BLE, as in `docs/ble_gatt.md` section 9.
 - Upload `build/src/zephyr/zephyr.signed.bin`.
 - There is no upload below 3.60 V (VSYS) off the dock.
 - A new image confirms itself once it is healthy after 60 s. If it is still unhealthy at 300 s, it reboots, and MCUboot restores the previous image.
 - Signing key. `fw.sh build` signs with MCUboot's public development key unless `ATRIUM_SIGNING_KEY` names your own ECDSA P-256 key (`imgtool keygen -k atrium-ecdsa-p256.pem -t ecdsa-p256`): `ATRIUM_SIGNING_KEY=$HOME/keys/atrium-ecdsa-p256.pem firmware/tests/fw.sh build`. The key goes into MCUboot as the trusted public key and signs the app, so a pod flashed with a production build accepts only updates signed with that key. Keep the key outside the repository (`*.pem` is ignored) and in a folder Docker can share.
-- Version. `src/VERSION` sets the image version (0.1.1) that MCUboot and MCUmgr report; bump it with every release. The DIS Firmware Revision adds the commit (`0.1.1+<commit>`). A signing version set by hand must match `VERSION`, or the build stops; `fw.sh build` then checks the signed image with `tests/check_version.py`.
+- Version. `src/VERSION` sets the image version (0.3.0) that MCUboot and MCUmgr report; bump it with every release. The DIS Firmware Revision adds the commit (`0.3.0+<commit>`). A signing version set by hand must match `VERSION`, or the build stops; `fw.sh build` then checks the signed image with `tests/check_version.py`.
 
 ## Power and charge logic
 
@@ -187,7 +197,9 @@ All of it is plain C in `src/power/`, stepped once a second by `src/main.c`.
 | Modes | The ML data contract: green at 25 Hz, accelerometer at 12.5 Hz (15 Hz on the LSM6DSV16BX, which has no 12.5 Hz; the motion windows keep their length in seconds), lite optics 30 s in every 120 s. Each LED at most once (MAXM86161A) | `test_modes.c`, `test_maxm86161.c` |
 | Research modes | Mode 6 / 7 (depth study, research only): green, IR, red and direct ambient (tag 0x04) at 100 / 200 Hz; modes 8 / 9 sample at 200 Hz and average 4 / 8 on the module (SMP_AVE) to 50 / 25 Hz; accelerometer at 120 Hz; connection interval 30 ms in modes 6 / 7 and 100 ms in modes 8 / 9. One connection only, never stored; docked idle on the Plinth, full below the green limit. In modes 6 / 7 the 25 Hz filters get means of 4 / 8 samples, in mode 8 means of 2 (`docs/ble_gatt.md` 4.3) | `test_modes.c`, `test_power_sm.c`, `test_maxm86161.c`, `test_gatt_encode.c` |
 | Vibration modes | Mode 10 / 11 (bench capture of bone-conducted voice and jaw vibration, research only): the LSM6DSV16BX accelerometer alone, high-performance, ±2 g, LPF2 off, at 3840 / 7680 Hz (the chip's rates nearest the LSM6DSOX's 3333 / 6667 Hz; the mode names keep the old numbers); LEDs, MAXM86161A and gyro off. FIFO mode, watermark 36 words, drained in 252-byte I²C bursts by a thread; the skin-normal axis (pod z) streams on Vibration Data 0x0207 with sequence, uptime and sample index. I²C at 400 kHz carries mode 10 but not mode 11 continuously, so mode 11 captures in windows with flagged gaps. 15 ms interval; asks for DLE and 2M. The same session rules as modes 6–9 (`src/vibcap.c`, `docs/ble_gatt.md` 4.4) | `test_vibcap.c`, `test_modes.c`, `test_power_sm.c` |
+| Everything at once | Mode 12 (research only): mode 10's vibration, mode 6's light, and motion and gyroscope at 120 Hz. The gyroscope shares the FIFO; motion is the mean of each 32 accelerometer samples. Vibration keeps two of the five Bluetooth buffers, the other streams share three. In the other modes PPG Control bit 3 adds the gyroscope (Gyro Data 0x0208), read in the same I²C burst as the accelerometer (`src/vibcap.c`, `src/hw/sensors.c`, `docs/ble_gatt.md` 4.2 and 4.4) | `test_vibcap.c`, `test_lsm6dsv16bx.c`, `test_modes.c` |
 | Vibration bench rig | Not the pod: an nRF52 DK with an LSM6DSV16BX on SPI at 8 MHz runs mode 11 gap-free and prints each Vibration Data packet as `0207 <hex>` on the USB serial port at 1 Mbaud, for the voice study before EVT. `vibcap.c` unchanged; button 1 stops and prints a stats line (`tests/vib_bench`, `docs/ble_gatt.md` 4.5) | `tests/vib_bench/host` |
+| Taps | The LSM6DSV16BX finds single taps on the skin-normal axis at 240 Hz (low-power mode 1) and raises INT1; the nRF reads the 15 Hz motion samples on a timer meanwhile. `src/tap.c` groups taps 80 to 400 ms apart: two or three count, one or more than three don't. A chip that loses its settings is set up again by the silent-sensor rule above. 240 Hz and 500 mg are [ASSUMED] (O-54). `CONFIG_ATRIUM_TAPS_BENCH=y` watches without a phone and logs each gesture | `test_tap.c`, `test_lsm6dsv16bx.c`; simulation: gestures, single taps, a chip that forgets its settings |
 | Motion level and activity class | Port of the ML reference models. The level is the variance of \|a\| over 3.12 s (47 samples at 15 Hz) through Atrium's 7 thresholds, kept bit for bit from the LSM6DSOX tree, worked out on the nRF from the samples it already reads; the step rhythm uses the last 8 s (120 samples). Per epoch: still when every level is 0; walk at median level 4–5 with a step rhythm of 70–150 steps/min; run at level ≥ 6 and 140–200 steps/min; else other. Thresholds [ASSUMED] | `test_mlc.c` |
 | Oxygen trend bursts | Port of the ML reference models. IR 10 mA and red 10 mA join the mode's green slot for 30 s at 25 Hz; green stays slot 0, so pulse and HRV run on. Gates [ASSUMED] | `test_spo2.c` |
 | Pulse and HRV algorithms | Port of the ML reference models: spectral HR, 8 s, 256-point FFT, accelerometer subtraction; max-slope HRV at 25 Hz, RMSSD needs at least 5 clean differences | `test_pulse.c`, `test_hrv.c`, `test_ml_vectors.c` |
@@ -208,6 +220,9 @@ All of it is plain C in `src/power/`, stepped once a second by `src/main.c`.
 | research 9 | the same | 200 Hz, averaged to 25 Hz | always | 2408 | 2973 |
 | research 10 | none (accelerometer 3840 Hz, high-performance) | — | off | 1235 | 1518 |
 | research 11 | none (accelerometer 7680 Hz, high-performance) | — | off | 1898 | 2587 |
+| research 12 | green 15, IR 10, red 10 mA, direct ambient; accelerometer 3840 Hz and gyroscope 120 Hz | 100 Hz | always | 2966 | 3688 |
+
+The gyroscope, when asked for, adds about 277 µA in full, smart, lite and sleep and about 410 µA in research 6 to 9 (ST AN5845 Table 10) [VERIFY]. Research 12 includes it.
 
 ## Log
 
@@ -226,7 +241,7 @@ All of it is plain C in `src/power/`, stepped once a second by `src/main.c`.
 |---|---|
 | MAXM86161A | `drivers/maxm86161/` (`adi,maxm86161`; the MAXM86161 has the same register map and part ID 0x36, so either part runs). LDO_EN power gating, part ID 0x36 checked at each power-up, up to 3 LED slots and one direct-ambient slot at one rate, with optional on-chip averaging (SMP_AVE), FIFO drained on A_FULL, low-power mode between samples |
 | BQ21061 | `drivers/bq21061/bq21061_regs.c` (register logic, `ti,bq21061`) and `src/hw/charger.c` (I²C and /PG) |
-| LSM6DSV16BX | `drivers/lsm6dsv16bx/` (`st,lsm6dsv16bx`), accelerometer only: WHO_AM_I 0x71 checked at boot, software reset, BDU, ±2 g, pulsed data-ready on INT1, x, y, z in m/s² (the chip's output registers run z, y, x). Rates must be ones the chip has (1.875 Hz to 7.68 kHz): 15 Hz in low-power mode with 2 averages, 120 Hz and up in high-performance (`low-power-max-mhz` in the devicetree). Gyroscope, TDM, Qvar and the embedded functions stay off. Modes 10 and 11 bypass the driver: data-ready off, raw writes for the FIFO, ±2 g, LPF2 off and the ODR; on the way out the driver's rate call rewrites CTRL1 whole (`src/vibcap.c`). Register facts from ST's lsm6dsv16bx-pid register driver and DS13771 |
+| LSM6DSV16BX | `drivers/lsm6dsv16bx/` (`st,lsm6dsv16bx`), accelerometer, and the gyroscope when a phone or computer asks for it: WHO_AM_I 0x71 checked at boot, software reset, BDU, ±2 g, pulsed data-ready on INT1, x, y, z in m/s² (the chip's output registers run z, y, x). Rates must be ones the chip has (1.875 Hz to 7.68 kHz): 15 Hz in low-power mode with 2 averages, 120 Hz and up in high-performance (`low-power-max-mhz` in the devicetree). Gyroscope: ±1000 °/s at the accelerometer's rate, low-power up to 240 Hz with the accelerometer in low-power, high-performance with it in high-performance; its first 150 ms are left out. TDM, Qvar and the embedded functions stay off. Modes 10 to 12 bypass the driver: data-ready off, raw writes for the FIFO, ±2 g, LPF2 off and the ODR; on the way out the driver's rate call rewrites CTRL1 whole (`src/vibcap.c`). Register facts from ST's lsm6dsv16bx-pid register driver and DS13771 |
 | NTCs, VSYS | SAADC, `src/hw/power_hw.c` |
 
 ## What needs hardware
@@ -255,7 +270,7 @@ All of it is plain C in `src/power/`, stepped once a second by `src/main.c`.
    - The PPG polarity: `src/hrv.c` inverts the counts and times each beat at the steepest upstroke.
    - The LSM6DSV16BX in low-power mode (2 averages) at 15 Hz and high-performance at 120 Hz: its current at each [VERIFY DS13771], and the motion levels and activity index against high-performance on the same motion (70 µg/√Hz).
    - Research modes 6 and 7: no FIFO overflow at 200 Hz, no sequence gaps at the 30 ms interval on an iPhone and an Android phone, the direct-ambient level under room light and in the dark, and the current.
-   - Vibration modes 10 and 11: the FIFO burst read rolls over from 0x7E to 0x78 on the LSM6DSV16BX (no skipped-word flag) [VERIFY: ST's own driver reads one word per transfer]; the FIFO depth (the tests assume the LSM6DSOX's 438 words) [VERIFY DS13771]; mode 11's window and gap lengths; no index jumps on an iPhone and an Android phone; the analog anti-aliasing corner with a swept tone; the skin-normal axis and sign; the current.
+   - Vibration modes 10 and 11: the FIFO burst read rolls over from 0x7E to 0x78 on the LSM6DSV16BX (no skipped-word flag) [VERIFY: ST's own driver reads one word per transfer]; the FIFO depth (256 words, ST AN5845 Rev 2); mode 11's window and gap lengths; no index jumps on an iPhone and an Android phone; the analog anti-aliasing corner with a swept tone; the skin-normal axis and sign; the current.
    - The `imu-to-pod` matrix: rest the pod on each of its six faces and check +1 g on the pod axis pointing up (antenna end up reads +x).
    - These are wellness estimates only.
 9. **Log.** A full night logged and downloaded, decoded with the log decoder; a reset during writing; the ring wrap after 22 h. With the app on an iPhone and an Android phone: the 15–30 ms interval granted during a read, the 0x90 end indication after the last Log Data packet, the time for 8 pages in sleep mode, and a Live Epoch every 30 s while worn.

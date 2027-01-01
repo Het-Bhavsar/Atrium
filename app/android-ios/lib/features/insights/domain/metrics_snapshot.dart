@@ -95,19 +95,28 @@ class MetricsSnapshot extends MetricsSource {
     'format': format,
     'today': _day(today),
     'days': [
-      for (final d in days)
-        [_day(d.date), d.rhr, d.hrv, d.sleepMin, d.tempDelta, d.steps, d.effort, d.active, d.recovery, d.sleepScore],
+      for (final d in days) [_day(d.date), d.rhr, d.hrv, d.sleepMin, d.tempDelta, d.steps, d.effort, d.active, d.recovery, d.sleepScore],
     ],
-    'usual': {for (final e in usual.entries) e.key.name: [e.value.mean, e.value.lo, e.value.hi]},
-    'hr24': [for (final h in hr24) [h.minute, h.bpm]],
-    'hypnogram': [for (final b in hypnogram) [b.stage.index, b.minutes]],
-    'head': [for (final h in headPositions) [h.side.index, h.minutes]],
+    'usual': {
+      for (final e in usual.entries) e.key.name: [e.value.mean, e.value.lo, e.value.hi],
+    },
+    'hr24': [
+      for (final h in hr24) [h.minute, h.bpm],
+    ],
+    'hypnogram': [
+      for (final b in hypnogram) [b.stage.index, b.minutes],
+    ],
+    'head': [
+      for (final h in headPositions) [h.side.index, h.minutes],
+    ],
     'bed': bedMinute,
     'wake': wakeMinute,
     'stages': hasStages,
     if (oxygenTrend != null) 'oxygen': [oxygenTrend!.change, oxygenTrend!.nights],
     'zones': zoneMinutes,
-    'workouts': [for (final w in workouts) [w.kind, w.startMinute, w.minutes, w.avgBpm]],
+    'workouts': [
+      for (final w in workouts) [w.kind, w.startMinute, w.minutes, w.avgBpm],
+    ],
     if (lowestHr != null) 'lowest': [lowestHr!.$1, lowestHr!.$2],
     if (restlessPerHour != null) 'restless': restlessPerHour,
     if (recoveryParts != null) 'recovery': [recoveryParts!.hrv, recoveryParts!.rhr, recoveryParts!.sleep, recoveryParts!.temp, recoveryParts!.score],
@@ -156,7 +165,9 @@ class MetricsSnapshot extends MetricsSource {
         workouts: [for (final r in rows('workouts')) Workout(kind: r[0] as String, startMinute: i(r[1]), minutes: i(r[2]), avgBpm: i(r[3]))],
         lowestHr: low == null ? null : (i(low[0]), i(low[1])),
         restlessPerHour: on(j['restless']),
-        recoveryParts: rec == null ? null : RecoveryParts(hrv: on(rec[0]), rhr: on(rec[1]), sleep: on(rec[2]), temp: on(rec[3]), score: rec[4] == null ? null : i(rec[4])),
+        recoveryParts: rec == null
+            ? null
+            : RecoveryParts(hrv: on(rec[0]), rhr: on(rec[1]), sleep: on(rec[2]), temp: on(rec[3]), score: rec[4] == null ? null : i(rec[4])),
       );
     } on Object {
       return null;

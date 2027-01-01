@@ -38,7 +38,7 @@ class PadView extends ConsumerWidget {
           ? 'Today'
           : GoRouterState.of(context).uri.pathSegments.first == 'settings'
           ? 'Settings'
-          : 'Device',
+          : 'Pod',
       children: [
         CutCard(
           image: 'pod-skin',

@@ -2,6 +2,9 @@
 
 One 6-layer panel carries both pod islands, so a build needs one PCB order, one stencil per side and one assembly setup.
 
+This 20-pod panel has not been ordered. The first boards were made on [the 1 × 2 version](../islands-panel-1x2/README.md),
+which shares its layout; read its "As built" section before ordering this one.
+
 | Item | Value |
 |---|---|
 | Panel | 83.0 × 71.0 mm, 5 mm frame, 3 mm bar between the columns. Above the 70 × 70 mm minimum for JLC Standard PCBA, which the islands need (0.35 mm IC pitch, 0.3 mm BGA pitch, parts on both sides) |

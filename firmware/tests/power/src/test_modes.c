@@ -75,8 +75,12 @@ ZTEST(modes, test_every_mode_fits_the_maxm86161)
 				zassert_true(l->ma <= GREEN_MAX_MA, "%s green %u mA", m->name, l->ma);
 			}
 		}
-		/* the raw stream is 3 bytes per PPG sample; 2 per accelerometer sample in modes 10, 11 */
-		if (mode_is_vibration(i)) {
+		/* the raw stream is 3 bytes per PPG sample; 2 per accelerometer sample in modes 10, 11;
+		 * in mode 12 both, and 6 each per motion and gyroscope sample */
+		if (m->aux_mhz) {
+			zassert_equal(m->stream_bps, m->imu_mhz * 2 / 1000 + m->n_slots * m->hz * 3 +
+							     2 * 6 * m->aux_mhz / 1000, "%s", m->name);
+		} else if (mode_is_vibration(i)) {
 			zassert_equal(m->stream_bps, (m->imu_mhz * 2 + 500) / 1000, "%s", m->name);
 		} else if (m->stream_bps) {
 			zassert_equal(m->stream_bps, m->n_slots * m->hz * 3, "%s", m->name);
@@ -255,6 +259,49 @@ ZTEST(modes, test_vibration_modes)
 		     mode_get(MODE_RESEARCH_VIB3K3)->budget_wc_ua);
 	for (int i = 0; i < MODE_COUNT; i++) {
 		zassert_equal(mode_is_vibration(i),
-			      i == MODE_RESEARCH_VIB3K3 || i == MODE_RESEARCH_VIB6K7);
+			      i == MODE_RESEARCH_VIB3K3 || i == MODE_RESEARCH_VIB6K7 ||
+				      i == MODE_RESEARCH_ALL);
 	}
+}
+
+ZTEST(modes, test_every_signal_at_once)
+{
+	const struct mode_cfg *m = mode_get(MODE_RESEARCH_ALL);
+	const struct mode_cfg *light = mode_get(MODE_RESEARCH_100);
+	const struct mode_cfg *vib = mode_get(MODE_RESEARCH_VIB3K3);
+
+	zassert_equal(MODE_RESEARCH_ALL, 12, "the GATT value");
+	zassert_true(mode_is_research(MODE_RESEARCH_ALL) && mode_user_selectable(MODE_RESEARCH_ALL));
+	/* mode 6's light and mode 10's vibration, unchanged */
+	zassert_equal(m->hz, light->hz);
+	zassert_equal(m->n_slots, light->n_slots);
+	for (int i = 0; i < m->n_slots; i++) {
+		zassert_equal(m->slot[i].led, light->slot[i].led);
+		zassert_equal(m->slot[i].ma, light->slot[i].ma);
+	}
+	zassert_equal(m->imu_mhz, vib->imu_mhz);
+	zassert_equal(m->ci_ms, vib->ci_ms);
+	zassert_true(mode_optics_on(m, 0));
+	/* motion at 120 Hz, so the step rhythm runs at 15 Hz as in the other modes */
+	zassert_equal(mode_motion_mhz(m), 120000);
+	zassert_equal(mode_imu_decim(m), 8);
+	zassert_equal(mode_lite_of(MODE_RESEARCH_ALL), MODE_LITE);
+	zassert_true(m->budget_typ_ua > light->budget_typ_ua + vib->budget_typ_ua - 300);
+	/* the sensors' shared bus, 400 kHz and 9 bits a byte: FIFO words of 7 bytes in bursts of 36
+	 * with 8 more bytes of addresses and status, light in bursts of 64 words with 12 more */
+	uint32_t words = (m->imu_mhz + m->aux_mhz) / 1000;
+	uint32_t bytes = words * 7 + words / 36 * 8 + m->n_slots * m->hz * 3 + m->n_slots * m->hz / 64 * 12;
+
+	zassert_true(bytes * 9 < 400000 * 3 / 4, "%u B/s: a quarter of the bus stays free", bytes);
+}
+
+ZTEST(modes, test_gyroscope_current)
+{
+	/* ST AN5845 Table 10, 1.8 V: 284 - 6.8 uA at 15 Hz low-power, 600 - 190 high-performance */
+	zassert_equal(mode_gyro_ua(mode_get(MODE_SMART)), 277);
+	zassert_equal(mode_gyro_ua(mode_get(MODE_RESEARCH_200)), 410);
+	zassert_equal(mode_gyro_ua(mode_get(MODE_DOCKED_IDLE)), 0);
+	zassert_equal(mode_gyro_ua(mode_get(MODE_RESEARCH_VIB3K3)), 0, "off: the accelerometer alone");
+	zassert_equal(mode_gyro_ua(mode_get(MODE_RESEARCH_ALL)), 0, "in the mode's own budget");
+	zassert_equal(mode_motion_mhz(mode_get(MODE_SMART)), 15000);
 }

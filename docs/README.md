@@ -1,14 +1,10 @@
 # Docs
 
-<p align="center">
-  <img src="images/brochure_cover.png" alt="Atrium brochure cover" width="70%">
-  <br><sub><a href="brochure/Atrium_Brochure.pdf">The Atrium brochure (PDF)</a></sub>
-</p>
-
 | Document | What it covers |
 |---|---|
 | [quick-start.md](quick-start.md) | Try the app, open the files, build the firmware, order, flash and pair |
-| [story.md](story.md) | How Atrium got from a 28 mm board to the EVT capsule |
+| [getting-started-nordic.md](getting-started-nordic.md) | **Flash a pod with the Nordic nRF52840 Dongle**, step by step from bare boards |
+| [story.md](story.md) | How Atrium got from a 28 mm board to the EVT pod |
 | [architecture.md](architecture.md) | System, boards, power, radio, contacts |
 | [mechanical.md](mechanical.md) | Shell, base, skin pad, Plinth, case, jig, packaging |
 | [brain-blood-flow.md](brain-blood-flow.md) | Can a pod on the head see brain blood flow? The physics, the numbers and the tests |
@@ -21,8 +17,14 @@
 | [ble_gatt.md](ble_gatt.md) | The Bluetooth interface between pod and phone |
 | [open-items.md](open-items.md) | What is still open for EVT |
 | [roadmap.md](roadmap.md) | EVT, DVT, the next version, and where help is wanted |
+| [research/next-pod.md](research/next-pod.md) | Ideas for the pod after EVT, checked: custom cell and size, muscle contacts, voice filtering |
+| [research/bone-conduction.md](research/bone-conduction.md) | **Talking to the pod through bone:** how it works, studies, datasets and what the next board needs |
+| [cost.md](cost.md) | **What 1,000 sets cost**, line by line, and the smaller pod with a custom battery |
 | [certification.md](certification.md) | OSHWA and regulatory notes |
+| [pogo-charging.md](pogo-charging.md) | **Charge the first pods** with two pogo pins, before the charging case is ready |
+| [release-checklist.md](release-checklist.md) | What each release contains, what was tested, and what has been built since |
 
-Images used across the repository are in [`images/`](images/).
+Images used across the repository are in [`images/`](images/). Earlier designs are in [`legacy/`](../legacy/README.md),
+and the November 2026 pictures and brochure in [`legacy/media-2026-11/`](../legacy/media-2026-11/README.md).
 
 Documentation and images are licensed CC BY-SA 4.0 (see [`LICENSE`](LICENSE)). Copyright 2026 Het Bhavsar.

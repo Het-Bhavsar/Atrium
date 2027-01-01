@@ -7,11 +7,12 @@ import 'dart:typed_data';
 import 'package:atrium/features/pod/data/epoch_store.dart';
 import 'package:atrium/features/pod/data/log_record.dart';
 import 'package:atrium/features/pod/data/pod_api.g.dart';
+import 'package:atrium/features/pod/data/pod_taps.dart';
 import 'package:atrium/features/pod/domain/pod.dart';
 import 'package:flutter/foundation.dart' show compute, visibleForTesting;
 import 'package:flutter/services.dart';
 
-/// GATT ids used by the app (docs/ble_gatt.md rev 13; the Battery service is gone, SoC is Charge State byte 5). Custom ids share the base
+/// GATT ids used by the app (docs/ble_gatt.md rev 18; the Battery service is gone, SoC is Charge State byte 5). Custom ids share the base
 /// 8f2aXXXX-4c46-4154-5249-554d2e706f64; SIG ids are standard.
 abstract final class Gatt {
   static const int heartRateMeasurement = 0x2A37;
@@ -21,6 +22,11 @@ abstract final class Gatt {
   static const int ppgData = 0x0202;
   static const int motionData = 0x0204;
   static const int fitQuality = 0x0206;
+  static const int vibrationData = 0x0207;
+
+  /// Rev 18, pod software 0.2.0: double and triple taps, and the setting that watches for them.
+  static const int tap = 0x0402;
+  static const int taps = 0x0606;
   static const int logInfo = 0x0501;
 
   /// Rev 13: one notification per logged epoch (every 30 s worn or off-body, none on the Plinth).
@@ -249,6 +255,15 @@ class PodLink implements PodFlutterApi {
   /// Mode 0x0601: 0 full, 1 smart, 2 lite.
   Future<void> setMode(MeasureMode m) => _host.write(Gatt.mode, Uint8List.fromList([m.index]), true);
 
+  /// Taps 0x0606. Throws on pod software before 0.2.0, which has no such setting.
+  Future<void> setTaps({required bool on}) => _host.write(Gatt.taps, Uint8List.fromList([if (on) 1 else 0]), true);
+
+  /// Double and triple taps on the pod; silent on older pod software.
+  Stream<PodTap> tapGestures() {
+    unawaited(_host.setNotify(Gatt.tap, true).catchError((Object _) {}));
+    return _notify.stream.where((n) => n.$1 == Gatt.tap).map((n) => PodTap.parse(n.$2)).where((t) => t != null).cast<PodTap>();
+  }
+
   /// Sleep Window 0x0603: start and end in minutes after local midnight, UTC offset in minutes.
   Future<void> setSleepWindow(int startMin, int endMin) {
     final off = DateTime.now().timeZoneOffset.inMinutes;
@@ -299,6 +314,17 @@ class PodLink implements PodFlutterApi {
     if (_fitBits == 0) await _host.setNotify(Gatt.ppgData, false);
     await _writeControl();
   }
+
+  /// Vibration Data (0x0207) while the pod is in research mode 10: the accelerometer alone, 3840 Hz, no light.
+  static const int vibrationMode = 10;
+  Stream<Uint8List> vibration() => _notify.stream.where((n) => n.$1 == Gatt.vibrationData).map((n) => n.$2);
+
+  Future<void> startVibration() async {
+    await _host.setNotify(Gatt.vibrationData, true);
+    await _host.write(Gatt.mode, Uint8List.fromList([vibrationMode]), true);
+  }
+
+  Future<void> stopVibration() => _host.setNotify(Gatt.vibrationData, false);
 
   /// PPG Data and Motion Data notifications exactly as received, for recording.
   Stream<(int, Uint8List)> rawPackets() => _notify.stream.where((n) => n.$1 == Gatt.ppgData || n.$1 == Gatt.motionData);

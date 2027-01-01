@@ -19,22 +19,23 @@ The pod housing, battery bay, board clamp, skin pad, Plinth, charging case enclo
 | Programming jig | `mechanical/programming-jig/` |
 | Retail packaging | `mechanical/packaging/` |
 | Renders | `mechanical/renders/` |
-| Interference and fit reports | `mechanical/reports/interference_report.txt`, `mechanical/reports/case_check_report.txt` (re-run 2026-11-10 on the released boards: the islands after the spacing change, O-45, and the case board with the BQ24040 and TH2) |
+| Interference and fit reports | `mechanical/reports/interference_report.txt`, `mechanical/reports/case_check_report.txt` (re-run 2027-01-01 on the released boards with flex v0.2); moves: `mechanical/reports/motion_report.txt` |
 | Pod board outlines (DXF) | `hardware/design-data/` |
 | Case PCB outline | `mechanical/case/DXF/case_pcb_outline.dxf` |
 
 ## Checks at 20.9 mm
 
-Every check below passes on the current CAD.
+Checked on the current CAD. Two rows are marked where the report is not a plain pass.
 
 | Check | Result |
 |---|---|
 | Envelope | 20.90 × 11.00 × 5.45 |
 | Z stack | 0.5 top + 0.165 swell + 4.1 cell + 0.065 cell tape + 0.1 stiffener + 0.14 flex (0.11 JLC flex + 0.03 PSA) + 0.03 bond + 0.35 base = 5.45 |
-| Interference: housing, islands, all 61 placed parts, cell, stiffener, flex | None |
+| Interference on the routed boards: housing, islands, parts, cell, stiffener, flex | None. The report also runs the older placeholder blocks, which include the solder pads, and shows FAIL for two overlaps under 0.002 mm³ (C9 with U1, C21 with the flex). The real parts there are 0.25 and 0.13 mm apart |
 | Islands clamped: posts under, ribs over, 6 points | Pass |
-| Clamp bands clear of part courtyards (61 parts as placed) | Pass |
-| Shell wall, capsule with the R 1.8 round | 0.38 mm (min 0.30) |
+| Clamp bands clear of part courtyards | Open: C30 and TH4 reach into two bands. No part body touches the housing; the shell has a relief at C30 |
+| Moves: building the pod, jig, Plinth, case nest, lid 0–100° | Contact only at the snap, clamp ribs, clips and latch |
+| Shell wall, with the R 1.8 round | 0.38 mm (min 0.30) |
 | Module corners inside the window | ≥ 0.05 (window 3.4 × 6.14) |
 | No module metal in the antenna zone | Module to x 18.56, zone from 18.76 (the window and gasket reach 18.81; no metal) |
 | Antenna at the tip (ANT1 x 18.935–19.865) | Body 0.175 inside its zone, pad corner 0.20 from the board edge in the CAD model (the board's Kinghelm pads end 0.27 from it since 2026-11-11, O-50), 0.30 to the shell wall, 2.7 to the nearest rib |
@@ -51,10 +52,10 @@ Every check below passes on the current CAD.
 
 The fit report also records the flex bend radii, the worst-case cell and the mass.
 
-## Form: the capsule
+## Form
 
 **Shape:**
-- A stadium capsule: semicircular ends and straight long sides, 20.9 × 11 × 5.45 mm. This is the smallest size the parts allow: the 9.1 × 8.8 cell, the islands and the antenna zone set it.
+- A stadium: semicircular ends and straight long sides, 20.9 × 11 × 5.45 mm. This is the smallest size the parts allow: the 9.1 × 8.8 cell, the islands and the antenna zone set it.
 - The top edge rolls into the side in one large R 1.8 round, the largest the parts allow:
   - R 2.0 leaves a 0.29 mm wall;
   - a larger inner round hits the cell.
@@ -62,7 +63,7 @@ The fit report also records the flex bend radii, the worst-case cell and the mas
 - The round costs about 11 mm³ of inside space; it is clear of the antenna and both islands.
 - The top is flat.
 
-**Look:** bead-blasted satin silver-grey (#A9ADB2) with a metallic sheen, even, with a soft highlight along the round. No polish band, no lights, no logo, no visible seams. The base is uncoated, in a matching plain grey (#A3A6AA).
+**Look:** satin metallic silver (#D3D6DA in the 3D files), bead-blasted, with an even, soft sheen and no bright streak. No polish band, no lights, no logo, no visible seams. The base is uncoated, in a matching plain grey (#A3A6AA).
 
 **It must look metallic without being metal.** The KH-1608 antenna sits 0.30 mm from the shell wall, and the shell is the antenna's window.
 - **Rejected: a metal shell** (bead-blasted or anodised aluminium or titanium). A conductive wall 0.3 mm from a chip antenna shields and detunes it; it would need a non-metal end cap over x ≥ 18.76 and a new antenna study.
@@ -73,6 +74,8 @@ The fit report also records the flex bend radii, the worst-case cell and the mas
 - **RF check:** on the EVT board, measure return loss and efficiency with a bare shell and a coated shell on the VNA. Re-tune the 3.3 nH / 1.0 pF match if the coated shell shifts it [VERIFY].
 - **Weight:** a PC shell is 0.25 g, against 1.27 g in zirconia.
 
+**Fit checks on a filament printer:** print the `_fdm` shell and base, not the resin files ([which file to print](../mechanical/README.md#which-file-to-print)).
+
 **Getting the look on early pieces:**
 1. **SLA print, painted (1–10 pieces).**
    - Print at 25 µm layers, with supports only inside the cavity.
@@ -82,13 +85,13 @@ The fit report also records the flex bend radii, the worst-case cell and the mas
    - Finish the SLA master to satin with a fine bead-blast or 1500 grit; the silicone mould copies the satin into every casting.
    - Cast a grey PU, then paint as in step 1 (mica metallic, matte clear), or send to an NCVM shop. Put the parting line at the skin edge.
    - 0.38 mm walls are thin for vacuum casting: ask for pressure casting and a low-viscosity resin, or accept R 1.5 (0.50 mm walls) for cast pieces.
-3. **Production:** injection-moulded PC with a textured mould, NCVM silver-grey and a matte UV hardcoat. Zirconia with NCVM stays an option for a premium edition, but test its detuning on a coupon first (εr ≈ 30).
+3. **Production:** injection-moulded PC with a textured mould, NCVM satin metallic silver and a matte UV hardcoat. Zirconia with NCVM stays an option for a premium edition, but test its detuning on a coupon first (εr ≈ 30).
 
 ## Pod parts
 
 | Part | Production | Builder version | Notes |
 |---|---|---|---|
-| Top shell | Injection-moulded PC, bead-blast-textured mould, NCVM satin silver-grey, matte UV hardcoat | SLA resin, mica silver paint, matte clear | Capsule: one continuous side wall, flat top, R 1.8 round, 0.38 mm min wall. Ribs inside hold the islands (below). The coating is non-conductive; measure the antenna with bare and coated shells (O-36). |
+| Top shell | Injection-moulded PC, bead-blast-textured mould, NCVM satin metallic silver, matte UV hardcoat | SLA resin, mica silver paint, matte clear | One continuous side wall, flat top, R 1.8 round, 0.38 mm min wall. Ribs inside hold the islands (below). The coating is non-conductive; measure the antenna with bare and coated shells (O-36). |
 | Base plate | PC or PA12, uncoated plain grey #A3A6AA | SLA, same resin | **0.35 mm** (was 0.45; the 0.1 went to the stiffener). Sits inside the shell wall (no visible step). Skin side: a 0.25 mm lip (the frame, with the shell rim) round a 0.05 mm pad bed, leaving a 0.30 floor. It carries the pill window, 5 contact holes, 7 clamp posts and the TH1 boss. |
 | Window gasket | Black LSR silicone | Black TPU 85A or cut black silicone sheet | Fills the 3.4 × 6.14 window around the MAXM86161, flush with the bed floor; ≥ 0.25 mm ring at the sides, 0.05 at the corners |
 | Contact stiffener | 0.10 mm stainless, 8.35 × 7.90 mm with four U-slots (as made by JLC), bonded by JLC on the flex top under the cell (SUS430 requested) | Same | Spreads the pogo load, carries it to four glued base pins, and is the Plinth magnets' target. Grade and adhesive thickness to confirm with JLC |
@@ -133,6 +136,9 @@ Assembly: the islands, flex and cell drop into the inverted shell onto the ribs,
 
 ## Skin pad
 
+**Where this stands (1 January 2027):** early prototypes are worn with [pimple patches](#early-prototypes-pimple-patches). The pad
+below is the production design. Its tape is not chosen yet (O-34).
+
 The adhesive must not show.
 
 **Frame and bed:**
@@ -143,12 +149,12 @@ The adhesive must not show.
 
 **The pad** (die-line `mechanical/pod/DXF/skin_pad_dieline.dxf`):
 - A disposable double-coated medical pad, 18.8 × 8.9 mm, 1.05 mm inside the pod's outline.
-- **0.15 mm thick:** the bed depth (0.05) plus the module's 0.10 proud [VERIFY a tape of 0.15 mm ± 0.02; the bed depth follows the tape].
+- **0.10 mm thick** (since 2026-11-17, was 0.15): the module then stands 0.05 mm proud of the pad and touches the skin [VERIFY the chosen tape's thickness; the bed depth follows the tape].
 - **Opaque and skin-tone:** a clear pad would pipe LED light sideways into the photodiode.
 - **One hole,** a pill 3.6 × 6.34 mm round the window: 130 mm² bonded, largest hole 13.3 %. It is a full pad, not a ring.
 - **No pull tab.** To take it off, tilt the pod off from its bottom end with a fingertip; the pad comes with the pod, then peels off it.
 - **Off before charging:** the skin side would stick in the Plinth nest. The pad covers all five contacts while worn.
-- **Supplied six to a card:** the card is the skin-side liner, under a 0.6 mm die-cut frame with a pod-shaped window round each pad (0.10 mm clearance). Press the pod into a window and the pad lands in the bed. The worst case is 0.10 frame + 0.10 die-cut registration = 0.20, inside the bed's 0.25 [VERIFY the converter's registration].
+- **Supplied six to a card** (for production we plan ten pads, 5 pairs, in the box, so the card will change, O-69)**:** the card is the skin-side liner, under a 0.6 mm die-cut frame with a pod-shaped window round each pad (0.10 mm clearance). Press the pod into a window and the pad lands in the bed. The worst case is 0.10 frame + 0.10 die-cut registration = 0.20, inside the bed's 0.25 [VERIFY the converter's registration].
 
 **Changing the pad** (the app shows the same steps):
 1. **Take the pod off.** Tip it off from its bottom end with a fingertip, low and slow. The pad comes with it; if it stays on the skin, peel it from the bottom edge.
@@ -170,9 +176,30 @@ The adhesive must not show.
 **Materials to test:**
 - **Pod side:** medical acrylic.
 - **Skin side:** a high-tack medical acrylic for all-day and sport wear (IBOA-free, ISO 10993-5/-10), against a silicone for sensitive skin. A silicone skin side is gentler but weaker in sweat, so test both through running, showers and sleep.
-- **Candidates:** 3M / Solventum 1577 (double-coated PET, die-cuttable) and 2477P (silicone / acrylic) [VERIFY a total near 0.15 mm on each data sheet; the bed depth follows the tape].
+- **Candidates:** Solventum (3M's former healthcare business) 1577, double-coated polyester, up to 7 days of wear by its maker, and 2477P, silicone / acrylic, up to 3 days; or the same class from another medical-tape maker. Both are starting points: the pad needs 0.10 mm in total and an opaque carrier, so check each data sheet [VERIFY].
 
-**Early pieces, before a converter:**
+### Early prototypes: pimple patches
+
+We use pimple patches (hydrocolloid patches from a pharmacy) until a production tape is chosen. They are cheap, made for skin
+and easy to replace. They are for short trials only.
+
+1. **Size:** the pod's base is 20 × 10 mm. Cut the patch from a large one, inside the pod's outline.
+2. **Cut a hole for the sensor window:** a pill at least 3.6 × 6.4 mm, as in the die-line. Never leave the patch over the window.
+   In our optics simulation, clear adhesive across it raises the stray green light to between 27 % and 71 % of the light the sensor collects,
+   depending on skin tone, against 1 % or less with the window on the skin.
+3. **Fix the pod to it:** most patches stick on one side only. Join the pod to the patch's outer film with thin, skin-safe
+   double-sided tape, with the same hole cut in it.
+4. **Skin:** clean, dry, unbroken skin. Many patch makers say 6 to 8 hours and no more than a day, so take it off daily, and at once if
+   the skin gets red or itchy. Follow the packet.
+5. **Take it off before charging.** It covers the contacts.
+
+**What it changes:** patches sold today are roughly 0.1 to 0.3 mm thick, and the tape adds more, so the sensor can sit slightly off the
+skin. An air gap also adds stray light. Don't judge the sensor's accuracy from a patch trial: record which patch and tape were
+used, and compare with the pod held straight on the skin. Wear time and comfort on a patch say nothing about the production tape either.
+
+### Trying the production pad before a converter
+
+**Cutting your own:**
 - **Tape:** skin-safe double-sided medical acrylic tape, sold in pre-cut strips and rolls.
 - **Cutting:** kiss-cut the pad from the die-line on a desktop vinyl cutter (convert the DXF to SVG). Alternatives:
   - a low-power CO₂ laser through the top liner;
@@ -185,7 +212,7 @@ The adhesive must not show.
 
 ## Plinth
 
-Desk charger. CAD in `mechanical/plinth/`. **Not built for EVT (owner, 2026-11-17): the charging case is the only charger.** The design below is kept for a later build.
+Desk charger. CAD in `mechanical/plinth/`. **Not built for EVT (owner, 2026-11-17): the charging case is the charger, and the first pods charge on [pogo pins in the programming jig](pogo-charging.md).** The design below is kept for a later build.
 
 - Ø28 × 8 mm puck. The pod nest is the outline + 0.15, 1.6 mm deep, so the pod sits either way round. A 0.3 mm window relief, both ways round, keeps the pod resting on its base and not on the optical module, which stands 0.1 mm proud.
 - **Pins:** two pogos, VIN at the nest centre and GND at GND_B, +2.2 mm (Ø2 mm SMD class [VERIFY stroke vs the pad recess]).
@@ -208,7 +235,7 @@ The case that ships in the box (electronics in [charging-case.md](charging-case.
 - **Orientation:** the pod lies along the depth with its window end to the back hinge. The hinge axis sits just behind the back face, so the lid swings away from the body; it is checked to 110° clear of the tub, deck and pod.
 - **Nest key:** the pod outline is 180°-symmetric, and turning it maps VIN onto VIN and GND onto GND. So the key is a rigid 0.25 mm collar round each pogo, sitting in the contact holes. Turned round, the SWD collars land on solid base, so the pod sits 0.25 high and rocks. It still charges, but SWD can't reach. The module relief is at the hinge end only.
 - **Contacts and retention:**
-  - Four SMD pogos (free 3.25, stroke 1.0) sit at the jig pin positions and reach the pads at 0.68 compression (68 %).
+  - Four SMD pogos (free 3.25, stroke 1.0) sit at the jig pin positions and reach the pads at 0.68 compression (68 %). The case board has only their pads: the pins are not in its BOM and the part is not chosen (O-40).
   - Two Ø2.5 × 1.5 N52 discs sit 0.8 under the stiffener, as in the Plinth. With four pins (1.2 N) they can't hold the pod, so the lid pad does: about 1.5–2.7 N at 25 % squeeze [VERIFY foam].
   - A Ø4 × 2 N52 magnet in the lid gives about 18 mT at the HAL248 [VERIFY threshold].
 - **PCB outline:** `mechanical/case/DXF/case_pcb_outline.dxf` (with a PNG preview) has the board edge, top height zones (1.0 under the nest, 2.8 elsewhere, 3.3 under the USB-C hump) and no parts on the bottom over the cell. Keep-outs: the magnet bosses and the six clamp pads. It also places the pogos, the USB-C (top-mount, mouth at x 17.95), the LED, the side-push switch and the HAL248.
@@ -221,7 +248,7 @@ The case that ships in the box (electronics in [charging-case.md](charging-case.
 
 The pod is worn **straight upright**: long axis vertical, in front of the ear, at about eyebrow-to-eye level, with no tilt (decided 2026-11-07; an earlier layout tilted it 10° toward the eye).
 - **Radio end up.** The antenna and the optical window are both at the radio end (window centre 3.8 mm from that tip), so both sit up. The antenna then faces open air, away from the jaw and from the glasses arm and hinge (worst if metal). The window sits in front of the ear, over the region of the superficial temporal artery; placement is confirmed on people in EVT.
-- **Glasses arm.** It must not cross the pod (5.45 mm tall). With glasses the pod moves up to eyebrow level (position A in [placement.md](placement.md)), so the arm passes under its bottom end: 4.2 mm clear in the placement figure, 0.6 mm in the worn render (`hero_worn.png`). Nothing of the pad shows outside the pod, so there is no flange for the arm to catch.
+- **Glasses arm.** It must not cross the pod (5.45 mm tall). With glasses the pod moves up to eyebrow level (position A in [placement.md](placement.md)), so the arm passes under its bottom end: 4.2 mm clear in the placement figure, 0.6 mm in the [worn render](../legacy/media-2026-11/mechanical-renders/hero_worn.png) of November 2026. Nothing of the pad shows outside the pod, so there is no flange for the arm to catch.
 - **Taking it off:** tip the pod off from its bottom end (the power end); there is no pull tab.
 - **Pod axes when worn:**
   - +x = up (antenna end);
@@ -231,7 +258,11 @@ The pod is worn **straight upright**: long axis vertical, in front of the ear, a
 
 ## Programming jig
 
-See [flashing-and-test.md](flashing-and-test.md). A 44 × 30 × 12 mm block with a nest, 4 probe holes (VIN, GND, SWDIO, SWDCLK), an arrow for the window end and a cable channel. CAD in `mechanical/programming-jig/`.
+See [flashing-and-test.md](flashing-and-test.md). A 44 × 30 × 12 mm block with a nest (21.3 × 11.4 mm, 0.20 mm clearance all round, 2.0 mm deep), 4 probe holes (VIN, GND, SWDIO, SWDCLK), an arrow for the window end and a cable channel. It also [charges the first pods](pogo-charging.md). CAD in `mechanical/programming-jig/`.
+
+## Flex holder
+
+A printed block that holds both islands and the flex in line while you connect them: see [`mechanical/README.md`](../mechanical/README.md#flex-holder). CAD in `mechanical/flex-holder/`.
 
 ## Retail packaging
 
@@ -257,6 +288,6 @@ CAD in `mechanical/packaging/`.
 
 ## Renders
 
-In `mechanical/renders/` (capsule, satin silver-grey, straight upright, skin pad in the bed): `hero_pod_three_quarter`, `hero_pod_top`, `hero_pod_low`, `hero_pod_skin_side`, `hero_pod_clear_three_quarter`, `hero_on_pad_skin_side`, `hero_skin_frame_low`, `hero_on_plinth`, `hero_worn` and `hero_worn_face_on` (next to a glasses arm; the head is an illustrative 110 mm sphere), plus `packaging_closed` and `packaging_open_xray`.
+In `mechanical/renders/`, made on 1 January 2027 from the released part files: `hero_pod_three_quarter`, `hero_pod_top`, `hero_pod_low`, `hero_pod_skin_side`, `hero_pod_clear_three_quarter`, `hero_on_pad_skin_side`, `hero_on_plinth`, `case_open`, and the sections `routed_boards_section_y5`, `case_section_button` and `case_section_x0`; plus `packaging_closed` and `packaging_open`. The November 2026 set is in [`legacy/media-2026-11/`](../legacy/media-2026-11/README.md).
 
 GLBs for product renders are in the `GLB/` folder of each part (pod, clear pod, pod on its pad, pod on Plinth, packaging closed and open).

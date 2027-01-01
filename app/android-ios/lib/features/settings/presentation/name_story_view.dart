@@ -34,11 +34,8 @@ class NameStoryView extends StatelessWidget {
     );
 
     return CoverPage(
-      image: 'sky-day',
       title: 'Why Atrium',
       subtitle: 'The name and the mark',
-      backLabel: 'Settings',
-      alignment: const Alignment(0, -0.1),
       reading: const AtriumMark(width: 88),
       story: 'Open to the sky. Open to everyone.',
       children: [
@@ -91,9 +88,16 @@ class NameStoryView extends StatelessWidget {
                 children: [
                   const LocalForgeLogo(size: 64),
                   const SizedBox(height: Space.m),
-                  Text('Designed in Ahmedabad by $kMaker', textAlign: TextAlign.center, style: AtriumType.caption(t.ink2).copyWith(fontSize: 13)),
+                  Text(
+                    'Designed in Ahmedabad by Het Bhavsar at $kMaker',
+                    textAlign: TextAlign.center,
+                    style: AtriumType.caption(t.ink2).copyWith(fontSize: 13),
+                  ),
                   const SizedBox(height: 2),
-                  Text(kMakerSite, style: AtriumType.caption(t.ink3).copyWith(fontSize: 13, decoration: TextDecoration.underline, decorationColor: t.hair)),
+                  Text(
+                    kMakerSite,
+                    style: AtriumType.caption(t.ink3).copyWith(fontSize: 13, decoration: TextDecoration.underline, decorationColor: t.hair),
+                  ),
                 ],
               ),
             ),

@@ -1,40 +1,82 @@
 // Copyright (c) 2026 Het Bhavsar
 // SPDX-License-Identifier: Apache-2.0
 
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:atrium/core/app_state.dart';
 import 'package:atrium/core/config.dart';
 import 'package:atrium/core/routes/app_router.dart';
 import 'package:atrium/core/theme/tokens.dart';
 import 'package:atrium/core/util/format.dart';
 import 'package:atrium/core/widgets/components.dart';
+import 'package:atrium/core/widgets/day_arch.dart';
+import 'package:atrium/core/widgets/doorway.dart';
 import 'package:atrium/core/widgets/graphics.dart';
+import 'package:atrium/core/widgets/light.dart';
 import 'package:atrium/core/widgets/scaffolds.dart';
+import 'package:atrium/features/day/data/day_store.dart';
+import 'package:atrium/features/day/domain/timeline.dart';
+import 'package:atrium/features/day/presentation/day_widgets.dart';
 import 'package:atrium/features/insights/data/metrics_provider.dart';
 import 'package:atrium/features/insights/domain/metrics.dart';
 import 'package:atrium/features/insights/domain/metrics_source.dart';
+import 'package:atrium/features/insights/domain/story.dart';
+import 'package:atrium/features/metrics/presentation/recovery_view.dart';
 import 'package:atrium/features/pod/data/pod_session.dart';
 import 'package:atrium/features/pod/domain/pod.dart';
 import 'package:atrium/features/pod/domain/sync_age.dart';
 import 'package:atrium/features/pod/presentation/sync_status.dart';
+import 'package:atrium/features/workout/data/workout_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Today (#1, #3, #13): open to the sky. The sky follows the time of day.
-class TodayView extends ConsumerWidget {
+/// Today (#1, #3, #13): the day as an arch of light on graphite, then a doorway onto each reading.
+class TodayView extends ConsumerStatefulWidget {
   const TodayView({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TodayView> createState() => _TodayViewState();
+}
+
+class _TodayViewState extends ConsumerState<TodayView> {
+  final ScrollController _scroll = ScrollController();
+
+  /// A minute of today the light should go to, from a tap on the day's line.
+  final ValueNotifier<int?> _seek = ValueNotifier(null);
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    _seek.dispose();
+    super.dispose();
+  }
+
+  void _show(DayItem i) {
+    if (i.kind == DayItemKind.reminder) {
+      context.pushDetail('/day');
+      return;
+    }
+    if (Motion.reduced(context)) {
+      _scroll.jumpTo(0);
+    } else {
+      unawaited(_scroll.animateTo(0, duration: const Duration(milliseconds: 700), curve: Motion.ease));
+    }
+    _seek
+      ..value = null
+      ..value = _minuteOf(i.at);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final s = ref.watch(appStateProvider);
     final d = ref.watch(metricsProvider);
     final t = AtriumColors.of(context);
     final pod = ref.watch(podStatusProvider);
     final learning = s.data == DataState.learning;
     final empty = s.data == DataState.empty;
-    final sky = empty ? Sky.night : s.sky;
     final last = d.last;
-    final top = MediaQuery.paddingOf(context).top;
     // Real builds: the age of the last sync, and a warning before the pod's log starts overwriting (#20).
     final lastSync = kRealData ? ref.watch(lastSyncProvider) : null;
     final now = DateTime.now();
@@ -42,111 +84,58 @@ class TodayView extends ConsumerWidget {
     final syncedLine = kRealData
         ? Padding(
             padding: const EdgeInsets.only(bottom: Space.m),
-            child: LastSyncedLine(lastSync: lastSync, now: now, center: true),
+            child: LastSyncedLine(lastSync: lastSync, now: now),
           )
         : null;
 
-    final story = learning
+    final sentence = learning
         ? 'Your first Recovery score arrives after the third night.'
-        : s.sky == Sky.night
-        ? "Wind down. Tonight's sleep sets tomorrow's Recovery."
-        : "You're well rested. HRV is above your usual and your resting heart rate is low.";
-    final evtStory = pod.offSkin
-        ? 'Put Atrium back on to keep measuring.'
-        : 'Resting heart rate was ${last.rhr.round()} bpm last night, lower than your usual.';
+        : s.isEvt
+        ? (pod.offSkin ? 'Put Atrium back on to keep measuring.' : 'Resting heart rate was ${last.rhr.round()} bpm last night, lower than your usual.')
+        : story(
+            d,
+            demo: "You're well rested. HRV is above your usual and your resting heart rate is low.",
+            real: () => d.recoveryParts?.score == null ? sleepStory(d) : recoveryStory(d.recoveryParts),
+          );
     // Real builds: Heart Rate Measurement (0x2A37) while the app is in front; demo: the prototype's 62.
     final liveBpm = kRealData ? ref.watch(podSessionProvider.select((p) => p.liveBpm)) : 62;
     final live = pod.connected && !pod.offSkin && !pod.onPlinth && liveBpm != null;
 
-    Widget gauge;
-    if (empty) {
-      gauge = Column(
-        children: [
-          const SizedBox(width: 170, child: ArchGauge(value: 0, color: Colors.transparent, learning: true, onPhoto: true)),
-          const SizedBox(height: 6),
-          Text('No readings yet', style: AtriumType.serifAt(21, color: AtriumColors.onPhoto)),
-          const SizedBox(height: 8),
-          SizedBox(
-            width: 270,
-            child: Text(
-              'Wear Atrium tonight. Your sleep and overnight heart readings appear here in the morning.',
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 13, color: AtriumColors.onPhoto.withValues(alpha: 0.72)),
-            ),
-          ),
-          const SizedBox(height: 16),
-          SizedBox(width: 150, child: PrimaryButton('How to wear it', onPhoto: true, onPressed: () => context.push('/fit'))),
-        ],
-      );
-    } else if (s.isEvt) {
-      gauge = GestureDetector(
-        onTap: () => context.pushDetail('/heart'),
-        child: SizedBox(
-          width: 214,
-          child: ArchGauge(
-            value: 0,
-            color: t.heart,
-            noFill: true,
-            onPhoto: true,
-            number: '${live ? liveBpm : last.rhr.round()}',
-            inner: live ? 'BPM · LIVE' : 'RESTING BPM',
-            label: 'Heart rate',
+    final header = Row(
+      children: [
+        Expanded(
+          child: Text(
+            '${_weekday(d.today)} ${d.today.day} ${_month(d.today)}',
+            style: AtriumType.secondary(AtriumColors.onPhoto).copyWith(fontSize: 15, fontWeight: FontWeight.w500),
           ),
         ),
-      );
-    } else {
-      gauge = GestureDetector(
-        onTap: () => context.pushDetail('/recovery'),
-        child: SizedBox(
-          width: 214,
-          child: ArchGauge(
-            value: last.recovery.toDouble(),
-            color: t.balance,
-            learning: learning,
-            onPhoto: true,
-            inner: learning ? 'LEARNING' : 'RECOVERY',
-            label: 'Recovery',
-          ),
-        ),
-      );
-    }
-
-    final hero = SizedBox(
-      height: (empty ? 560 : 430) + top,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset('assets/img/sky-${sky.name}.jpg', fit: BoxFit.cover, alignment: const Alignment(0, -0.6)),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: empty ? const [0, 0.36, 0.66, 0.84, 1] : const [0, 0.24, 0.6, 1],
-                colors: empty
-                    ? [const Color(0x8008080A), const Color(0x3308080A), const Color(0x9908080A), Color.lerp(t.bg, const Color(0x9908080A), 0.45)!, t.bg]
-                    : [const Color(0x8008080A), const Color(0x0F08080A), const Color(0x0F08080A), t.bg],
-              ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(Space.gutter, top + 44, Space.gutter, 0),
-            child: Column(
-              children: [
-                LargeTitle(
-                  'Today',
-                  eyebrow: '${_weekday(d.today)} ${d.today.day} ${_month(d.today)}',
-                  color: AtriumColors.onPhoto,
-                  trailing: PodChip(pod, onPhoto: true),
-                ),
-                const SizedBox(height: 10),
-                gauge,
-              ],
-            ),
-          ),
-        ],
-      ),
+        PodChip(pod, onPhoto: true),
+      ],
     );
+
+    final hero = empty
+        ? _EmptyHero(header: header)
+        : DayArch(
+            hr: d.hr24,
+            restingBpm: last.rhr,
+            seek: _seek,
+            fallbackMinute: kRealData ? now.hour * 60 + now.minute : 0,
+            spans: [
+              if (d.inBed > 0) (from: d.bedMinute < 720 ? d.bedMinute : 0, to: d.wakeMinute, name: 'Asleep', asleep: true),
+              for (final w in d.workouts) (from: w.startMinute, to: w.startMinute + w.minutes, name: w.kind, asleep: false),
+              for (final w in ref.watch(dayLogProvider).workouts)
+                if (sameDay(w.start, now)) (from: _minuteOf(w.start), to: _minuteOf(w.start) + w.seconds ~/ 60, name: w.sport, asleep: false),
+            ],
+            header: header,
+            value: s.isEvt
+                ? '${live ? liveBpm : last.rhr.round()}'
+                : learning || last.recovery == 0
+                ? '–'
+                : '${last.recovery}',
+            label: s.isEvt ? (live ? 'beats a minute, now' : 'resting beats a minute') : 'Recovery',
+            hint: learning && !s.isEvt ? 'Learning your usual' : 'Drag the light through your day',
+            onHome: () => context.pushDetail(s.isEvt ? '/heart' : '/recovery'),
+          );
 
     final notices = <Widget>[
       if (overdue) SyncDueNotice(lastSync: lastSync!, now: now, onTap: () => context.go('/device')),
@@ -192,156 +181,67 @@ class TodayView extends ConsumerWidget {
         ),
     ];
 
-    final usual = d.usual;
-    final body = empty
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ?syncedLine,
-              if (overdue) SyncDueNotice(lastSync: lastSync!, now: now, onTap: () => context.go('/device')),
-              _EmptyBody(pod: pod),
-            ],
-          )
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(padding: const EdgeInsets.fromLTRB(8, 4, 8, kRealData ? 10 : 22), child: StoryText(s.isEvt ? evtStory : story, center: true)),
-              ?syncedLine,
-              ...notices,
-              if (learning && !s.isEvt)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: Space.m),
-                  child: AtriumCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(child: Text('Learning your usual range', style: AtriumType.bodyStrong(t.ink))),
-                            Text('Night 2 of 3', style: AtriumType.secondary(t.ink2)),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          children: [
-                            for (var i = 0; i < 3; i++)
-                              Expanded(
-                                child: Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: Meter(i < 2 ? 1 : 0)),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Text('Scores start tomorrow morning. Keep wearing it overnight.', style: AtriumType.secondary(t.ink2)),
-                      ],
-                    ),
-                  ),
-                ),
-              if (!s.isEvt)
-                Row(
-                  children: [
-                    Expanded(
-                      child: _ScoreCard(
-                        icon: 'moon',
-                        name: 'Sleep',
-                        color: t.sleep,
-                        value: last.sleepScore.toDouble(),
-                        learning: learning,
-                        foot: hmCompact(d.asleep),
-                        footLabel: 'asleep',
-                        route: '/sleep',
-                      ),
-                    ),
-                    const SizedBox(width: Space.m),
-                    Expanded(
-                      child: _ScoreCard(
-                        icon: 'effort',
-                        name: 'Effort',
-                        color: t.effort,
-                        value: last.effort.toDouble(),
-                        foot: '${last.active} min',
-                        footLabel: 'active',
-                        route: '/effort',
-                      ),
-                    ),
-                  ],
-                ),
-              SectionHeader('Body', trailing: 'Trends', onTrailing: () => context.go('/trends')),
-              _TileGrid(
-                tiles: [
-                  MetricTile(
-                    icon: 'heart',
-                    name: 'Resting HR',
-                    color: t.heart,
-                    value: '${last.rhr.round()}',
-                    unit: 'bpm',
-                    note: learning ? 'Last night' : 'Usual ${usual[Metric.rhr]!.lo.round()}–${usual[Metric.rhr]!.hi.round()}',
-                    spark: _last14(d, Metric.rhr),
-                    band: learning ? null : (usual[Metric.rhr]!.lo, usual[Metric.rhr]!.hi),
-                    onTap: () => context.pushDetail('/heart'),
-                  ),
-                  if (!s.isEvt)
-                    MetricTile(
-                      icon: 'hrv',
-                      name: 'HRV',
-                      color: t.green,
-                      value: '${last.hrv.round()}',
-                      unit: 'ms',
-                      note: learning ? 'Overnight average' : 'Usual ${usual[Metric.hrv]!.lo.round()}–${usual[Metric.hrv]!.hi.round()}',
-                      spark: _last14(d, Metric.hrv),
-                      band: learning ? null : (usual[Metric.hrv]!.lo, usual[Metric.hrv]!.hi),
-                      onTap: () => context.pushDetail('/heart'),
-                    ),
-                  MetricTile(
-                    icon: 'temp',
-                    name: 'Skin temp',
-                    color: t.red,
-                    value: signed1(last.tempDelta),
-                    unit: '°C',
-                    note: learning ? 'Change since night 1' : 'Within your usual',
-                    spark: _last14(d, Metric.temp),
-                    band: (-0.3, 0.3),
-                    onTap: () => context.pushDetail('/temperature'),
-                  ),
-                  if (!s.isEvt)
-                    MetricTile(
-                      icon: 'effort',
-                      name: 'Active',
-                      color: t.effort,
-                      value: '${last.active}',
-                      unit: 'min',
-                      note: 'Daily average ${usual[Metric.active]!.mean.round()}',
-                      spark: _last14(d, Metric.active),
-                      onTap: () => context.pushDetail('/effort'),
-                    ),
-                ],
-              ),
-              const SectionHeader('Heart rate', trailing: 'Last 24 hours'),
-              AtriumCard(
-                onTap: () => context.pushDetail('/heart'),
-                child: Hr24Chart(data: d, height: 140),
-              ),
-              FootNote('${kRealData ? lastSyncedSentence(lastSync, now) : 'Synced ${pod.lastSync}'} · For wellness, not medical use', center: true),
-            ],
-          );
+    Doorway door(Light l, String value, String name, String path, [String unit = '']) => Doorway(
+      key: ValueKey(l),
+      light: l,
+      levels: lightLevels(l, d),
+      value: value,
+      unit: unit,
+      name: name,
+      onOpen: (r) => context.pushDetail(path, from: r),
+    );
+    final doors = [
+      if (!s.isEvt) door(Light.sleep, learning || last.sleepScore == 0 ? hmCompact(d.asleep) : '${last.sleepScore}', 'Sleep', '/sleep'),
+      door(Light.heart, last.rhr > 0 ? '${last.rhr.round()}' : '–', 'Heart', '/heart', 'bpm'),
+      if (!s.isEvt) door(Light.effort, '${last.effort}', 'Effort', '/effort'),
+      door(Light.temperature, d.days.length < 2 && kRealData ? '–' : signed1(last.tempDelta), 'Skin temperature', '/temperature', '°C'),
+    ];
+
+    final body = <Widget>[
+      if (!empty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 0, 4, 26),
+          child: Text(sentence, style: AtriumType.serifAt(27, color: t.ink, height: 1.22)),
+        ),
+      ?syncedLine,
+      if (empty && overdue) SyncDueNotice(lastSync: lastSync!, now: now, onTap: () => context.go('/device')),
+      if (empty) _EmptyBody(pod: pod) else ...notices,
+      if (!empty && learning && !s.isEvt) const _Learning(),
+      if (!empty) _Doors(doors),
+      _YourDay(onItem: empty ? null : _show),
+      FootNote('${kRealData ? lastSyncedSentence(lastSync, now) : 'Synced ${pod.lastSync}'} · For wellness, not medical use'),
+    ];
 
     return Scaffold(
       backgroundColor: t.bg,
-      body: PhotoScroll(
-        photoHeight: (empty ? 560 : 430) + top - 60,
+      body: GraphiteScroll(
+        topHeight: DayArch.height - 28,
         child: RefreshIndicator(
           // Real builds: pull to sync the pod's log now (#20). Demo builds just settle.
           onRefresh: () async {
             if (kRealData) await ref.read(podSessionProvider.notifier).sync();
           },
-          child: ListView(
+          child: CustomScrollView(
+            controller: _scroll,
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 110),
-            children: [
-              hero,
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Space.gutter),
-                child: body,
+            slivers: [
+              SliverList.list(
+                children: [
+                  hero,
+                  Transform.translate(
+                    offset: const Offset(0, -28),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: t.bg,
+                        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+                      ),
+                      padding: const EdgeInsets.fromLTRB(Space.gutter, 28, Space.gutter, 0),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: body),
+                    ),
+                  ),
+                ],
               ),
+              SliverPadding(padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + (empty ? 100 : 40))),
             ],
           ),
         ),
@@ -349,67 +249,103 @@ class TodayView extends ConsumerWidget {
     );
   }
 
-  static List<double> _last14(MetricsSource d, Metric m) => [for (final x in d.days.sublist((d.days.length - 14).clamp(0, d.days.length))) x.value(m)];
   static String _weekday(DateTime t) => const ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][t.weekday - 1];
   static String _month(DateTime t) =>
       const ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][t.month - 1];
 }
 
-class _ScoreCard extends StatelessWidget {
-  const _ScoreCard({
-    required this.icon,
-    required this.name,
-    required this.color,
-    required this.value,
-    required this.foot,
-    required this.footLabel,
-    required this.route,
-    this.learning = false,
-  });
-  final String icon;
-  final String name;
-  final Color color;
-  final double value;
-  final String foot;
-  final String footLabel;
-  final String route;
-  final bool learning;
+int _minuteOf(DateTime t) => t.hour * 60 + t.minute;
+
+/// Two columns of doorways, the right one a step lower.
+class _Doors extends StatelessWidget {
+  const _Doors(this.doors);
+  final List<Widget> doors;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (final side in const [0, 1]) ...[
+        if (side == 1) const SizedBox(width: 14),
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(top: side * 34),
+            child: Column(
+              children: [for (var i = side; i < doors.length; i += 2) Padding(padding: const EdgeInsets.only(bottom: 14), child: doors[i])],
+            ),
+          ),
+        ),
+      ],
+    ],
+  );
+}
+
+class _Learning extends StatelessWidget {
+  const _Learning();
 
   @override
   Widget build(BuildContext context) {
     final t = AtriumColors.of(context);
-    return AtriumCard(
-      onTap: () => context.pushDetail(route),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 0, 4, 26),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              AIcon(icon, size: 14, color: color, stroke: 2),
-              const SizedBox(width: 5),
-              Text(name.toUpperCase(), style: AtriumType.label(color)),
+              Expanded(child: Text('Learning your usual range', style: AtriumType.bodyStrong(t.ink))),
+              Text('Night 2 of 3', style: AtriumType.secondary(t.ink2)),
             ],
           ),
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(0, 12, 0, 8),
-              child: SizedBox(
-                width: 116,
-                child: ArchGauge(value: value, color: color, learning: learning, small: true, strokeWidth: 14, label: name),
-              ),
-            ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              for (var i = 0; i < 3; i++) ...[if (i > 0) const SizedBox(width: 6), Expanded(child: Meter(i < 2 ? 1 : 0))],
+            ],
           ),
-          Center(
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: foot,
-                    style: AtriumType.secondary(t.ink).copyWith(fontWeight: FontWeight.w700),
+          const SizedBox(height: 10),
+          Text('Scores start tomorrow morning. Keep wearing it overnight.', style: AtriumType.secondary(t.ink2)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Before the first night: the arch, waiting.
+class _EmptyHero extends StatelessWidget {
+  const _EmptyHero({required this.header});
+  final Widget header;
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top;
+    const white = AtriumColors.onPhoto;
+    return SizedBox(
+      height: DayArch.height,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const LightCover(),
+          Positioned(left: 22, right: 18, top: math.max(top, 24) + 2, child: header),
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 158,
+            child: Column(
+              children: [
+                Text('No readings yet', style: AtriumType.serifAt(32, color: white, height: 1.05)),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: 232,
+                  child: Text(
+                    'Wear Atrium tonight. Your sleep and overnight heart readings appear here in the morning.',
+                    textAlign: TextAlign.center,
+                    style: AtriumType.secondary(white.withValues(alpha: 0.86)),
                   ),
-                  TextSpan(text: ' $footLabel', style: AtriumType.secondary(t.ink2)),
-                ],
-              ),
+                ),
+                const SizedBox(height: 18),
+                SizedBox(width: 160, child: PrimaryButton('How to wear it', onPhoto: true, onPressed: () => context.push('/fit'))),
+              ],
             ),
           ),
         ],
@@ -418,29 +354,55 @@ class _ScoreCard extends StatelessWidget {
   }
 }
 
-class _TileGrid extends StatelessWidget {
-  const _TileGrid({required this.tiles});
-  final List<Widget> tiles;
+/// The day so far (#28-#31): the way to add to it, its last items, and the workouts page.
+class _YourDay extends ConsumerWidget {
+  const _YourDay({this.onItem});
+
+  /// Null: a tap opens the whole day.
+  final void Function(DayItem)? onItem;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      for (var i = 0; i < tiles.length; i += 2)
-        Padding(
-          padding: const EdgeInsets.only(bottom: Space.m),
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: tiles[i]),
-                const SizedBox(width: Space.m),
-                Expanded(child: i + 1 < tiles.length ? tiles[i + 1] : const SizedBox()),
-              ],
+  Widget build(BuildContext context, WidgetRef ref) {
+    final log = ref.watch(dayLogProvider);
+    final now = ref.watch(clockProvider)();
+    final items = buildDay(
+      now,
+      now: now,
+      entries: log.entries,
+      workouts: log.workouts,
+      reminders: log.reminders,
+      metrics: ref.watch(metricsProvider),
+      metricsDay: kRealData ? null : now,
+    );
+    final soFar = [
+      for (final i in items)
+        if (!i.at.isAfter(now)) i,
+    ];
+    final next = items.where((i) => i.at.isAfter(now)).firstOrNull;
+    final shown = [...soFar.skip(soFar.length > 3 ? soFar.length - 3 : 0), ?next];
+    final goal = ref.watch(weekGoalProvider);
+    final run = ref.watch(workoutProvider.select((r) => r == null || r.ended ? null : r.sport));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader('Your day', trailing: 'See all', onTrailing: () => context.pushDetail('/day')),
+        const TellAtrium(),
+        const SizedBox(height: Space.m),
+        if (shown.isNotEmpty) ...[DayLine(shown, onTap: onItem ?? (_) => context.pushDetail('/day')), const SizedBox(height: Space.m)],
+        ListGroup(
+          children: [
+            ListRow(
+              icon: 'effort',
+              title: run == null ? 'Start a workout' : '$run in progress',
+              subtitle: run != null ? 'Tap to see your pulse' : goal.nudge(now) ?? (goal.goal > 0 ? '${goal.done} of ${goal.goal} days this week' : null),
+              chevron: true,
+              onTap: () => context.pushDetail('/workout'),
             ),
-          ),
+          ],
         ),
-    ],
-  );
+      ],
+    );
+  }
 }
 
 class _EmptyBody extends StatelessWidget {
@@ -464,7 +426,7 @@ class _EmptyBody extends StatelessWidget {
               : ListRow(
                   icon: 'bolt',
                   title: 'Charge the pod',
-                  subtitle: 'Not connected. Set it on the Plinth, then open Device',
+                  subtitle: 'Not connected. Set it on the Plinth, then open Pod',
                   chevron: true,
                   onTap: () => context.go('/device'),
                 ),

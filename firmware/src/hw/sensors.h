@@ -39,11 +39,21 @@ int sensors_set_mode(enum pod_mode mode, bool green_ok, bool optics_on);
 /* Raw accelerometer batches to BLE while non-NULL. */
 void sensors_set_motion_sink(sensors_motion_sink_t sink);
 
-/* Vibration Data notifications (vibcap.h) to BLE while non-NULL, in research modes 10 and 11.
+/* Gyroscope batches to BLE while non-NULL: the same form as motion, in counts of 0.035 dps, pod
+ * frame. The gyroscope is powered only while there is a sink, and in research mode 12. */
+void sensors_set_gyro_sink(sensors_motion_sink_t sink);
+bool sensors_gyro_asked(void);
+
+/* Vibration Data notifications (vibcap.h) to BLE while non-NULL, in research modes 10 to 12.
  * room: the notification payload, ATT MTU - 3; it sets the samples per packet at the next
  * capture start. */
 typedef void (*sensors_vib_sink_t)(const uint8_t *pkt, size_t len);
 void sensors_set_vib_sink(sensors_vib_sink_t sink, size_t room);
+
+/* Double and triple taps (tap.h) on the pod's top face: threshold in 62.5 mg steps, 0 off. The
+ * sink runs on the system work queue with the count, 2 or 3, about 0.4 s after the last tap. */
+typedef void (*sensors_tap_sink_t)(uint8_t taps);
+int sensors_set_taps(uint8_t threshold, sensors_tap_sink_t sink);
 
 /* Raw AFE FIFO bytes to BLE while non-NULL. */
 void sensors_set_ppg_sink(sensors_ppg_sink_t sink);

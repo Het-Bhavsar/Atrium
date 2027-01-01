@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Het Bhavsar
 // SPDX-License-Identifier: Apache-2.0
 
+import 'dart:io';
+
 import 'package:atrium/core/routes/app_router.dart';
 import 'package:atrium/core/theme/app_theme.dart';
 import 'package:atrium/core/theme/tokens.dart';
@@ -9,14 +11,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// The owner's rules for inner pages: photo cover with the reading, one serif sentence, one range switch, and no
+/// The owner's rules for inner pages: a sky cover with the reading, one serif sentence, one range switch, and no
 /// uppercase tag pills, highlight blurbs or explainer paragraphs. Data colours only from the sensor's light.
 void main() {
   const pages = ['recovery', 'heart', 'sleep', 'effort', 'temperature'];
-  const covers = {'recovery': 'welcome', 'heart': 'heart', 'sleep': 'sleep', 'effort': 'effort', 'temperature': 'temp'};
 
   for (final page in pages) {
-    testWidgets('$page: one range switch, no explainer or pill, its own photo', (tester) async {
+    testWidgets('$page: one range switch, no explainer or pill, no picture', (tester) async {
       final previous = FlutterError.onError;
       FlutterError.onError = (e) {
         if (!e.toString().contains('overflowed')) previous?.call(e);
@@ -27,7 +28,10 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         ProviderScope(
-          child: MaterialApp.router(theme: buildTheme(Brightness.light), routerConfig: buildRouter(initial: '/today/$page')),
+          child: MaterialApp.router(
+            theme: buildTheme(Brightness.light),
+            routerConfig: buildRouter(initial: '/today/$page'),
+          ),
         ),
       );
       for (var i = 0; i < 5; i++) {
@@ -40,8 +44,7 @@ void main() {
       expect(find.byWidgetPredicate((w) => w is Segmented, skipOffstage: false), findsOneWidget, reason: 'no second, bare switch');
       expect(find.byType(FootNote, skipOffstage: false), findsNothing, reason: 'no explainer paragraph');
       expect(find.textContaining('Highlights', skipOffstage: false), findsNothing);
-      final images = tester.widgetList<Image>(find.byType(Image, skipOffstage: false)).map((i) => '${i.image}').join(' ');
-      expect(images, contains('assets/img/${covers[page]}.'));
+      expect(find.byType(Image, skipOffstage: false), findsNothing, reason: 'the reading is the only light on the page');
     });
   }
 
@@ -55,8 +58,9 @@ void main() {
     expect(t.card, const Color(0xFFF4F4F6));
   });
 
-  test('every inner page has a different photo, and none is the Today sky', () {
-    expect(covers.values.toSet().length, covers.length);
-    expect(covers.values.where((c) => c.startsWith('sky')), isEmpty);
+  test('the app carries pictures of the product only', () {
+    final images = {for (final f in Directory('assets/img').listSync()) f.uri.pathSegments.last}..remove('.DS_Store');
+    // The owner's rules (2026-12-29 and 30): no photos of people, no sky or stone, no drawn halls.
+    expect(images, {'box-open.png', 'local-forge.jpg', 'pod-plinth.png', 'pod-skin.png', 'pod.png'});
   });
 }

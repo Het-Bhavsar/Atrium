@@ -1,0 +1,30 @@
+Motion check of the Atrium EVT mechanics, 2027-01-01. Made from the CAD solids, not from printed parts.
+Each move was stopped at the positions given and every pair of parts was tested for overlap. Distances in mm, overlaps in mm3.
+
+boards+flex+stiffener into the base: 17 positions, 118 pairs
+   no contact anywhere on the path
+cell between the islands: 17 positions, 60 pairs
+   no contact anywhere on the path
+shell over the finished stack: 17 positions, 62 pairs
+   touch shell pcba_power/board max 0.0156 mm3 at 0 box ([3.07, 0.86, 2.12], [4.08, 10.14, 2.14]) | at 0 to 0
+   touch shell pcba_radio/board max 0.0291 mm3 at 0 box ([15.24, 0.61, 2.12], [18.26, 10.39, 2.14]) | at 0 to 0
+   touch shell base max 0.2319 mm3 at 0.1 box ([0.4, 0.4, 0.12], [20.5, 10.6, 0.2]) | at 0.05 to 0.2
+pod into the jig: 17 positions, 2 pairs
+   no contact anywhere on the path
+pod onto the Plinth: 17 positions, 6 pairs
+   touch shell plinth max 0.5067 mm3 at 4 box ([-1.5, -5.5, 10.63], [1.5, 5.5, 11.33]) | at 0.15 to 4
+pod into the case nest: 17 positions, 2 pairs
+   touch shell deck max 0.5067 mm3 at 4 box ([-5.5, -1.45, 13.93], [5.5, 1.55, 14.63]) | at 0.15 to 4
+lid swinging, 0 to 45 degrees: 13 positions, 34 pairs
+   touch lid tub max 0.2572 mm3 at 1 box ([-3.0, -12.15, 12.42], [3.0, -11.99, 12.7]) | at 1 to 1
+lid swinging, 50 to 100 degrees: 11 positions, 34 pairs
+   no contact anywhere on the path
+
+What the contacts are:
+- shell on base, 0.05 to 0.2 before the end: the snap bead passing the rim lip. It is clear again when closed.
+- shell on the boards at the end: the ribs clamp the boards by 0.024 (O-38).
+- shell on Plinth and deck: the two spring clips, which bend aside as the pod goes in.
+- lid on tub at 1 degree: the front latch clicking shut.
+- No other part touches another on any path.
+Not included: the spring pins, which are meant to press on the contacts, and the forces needed.
+The boards, parts, flex, stiffener and cell are the released ones, with flex v0.2.

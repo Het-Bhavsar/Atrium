@@ -48,6 +48,7 @@ target_sources(app PRIVATE
   ${FW}/src/power/modes.c
   ${FW}/src/dfu_health.c
   ${FW}/src/stall.c
+  ${FW}/src/tap.c
   ${FW}/src/ble/gatt_encode.c
   ${FW}/drivers/maxm86161/maxm86161_regs.c
   ${FW}/drivers/bq21061/bq21061_regs.c
@@ -58,6 +59,7 @@ target_sources(app PRIVATE
   src/test_ml_vectors.c
   src/test_dfu_health.c
   src/test_stall.c
+  src/test_tap.c
   src/test_log_record.c
   src/test_logpack.c
   src/test_logxfer.c

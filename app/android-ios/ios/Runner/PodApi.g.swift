@@ -712,6 +712,37 @@ class FilesHostApiSetup {
     }
   }
 }
+/// Keeps the screen on while something runs by the clock (a workout, a labelled clip): the app hears the pod's live
+/// signals only while it is in front.
+///
+/// Generated protocol from Pigeon that represents a handler of messages from Flutter.
+protocol ScreenHostApi {
+  func keepOn(on: Bool) throws
+}
+
+/// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
+class ScreenHostApiSetup {
+  static var codec: FlutterStandardMessageCodec { PodApiPigeonCodec.shared }
+  /// Sets up an instance of `ScreenHostApi` to handle messages through the `binaryMessenger`.
+  static func setUp(binaryMessenger: FlutterBinaryMessenger, api: ScreenHostApi?, messageChannelSuffix: String = "") {
+    let channelSuffix = messageChannelSuffix.count > 0 ? ".\(messageChannelSuffix)" : ""
+    let keepOnChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.atrium.ScreenHostApi.keepOn\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      keepOnChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let onArg = args[0] as! Bool
+        do {
+          try api.keepOn(on: onArg)
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      keepOnChannel.setMessageHandler(nil)
+    }
+  }
+}
 /// System permissions the pod link needs, asked at the onboarding step that explains them.
 /// iOS: CoreBluetooth and UserNotifications ask natively. Android: Bluetooth and notifications are asked from Dart
 /// (permission_handler), so those calls just return true; location services (needed for BLE scans before
@@ -846,6 +877,116 @@ class PermissionHostApiSetup {
       }
     } else {
       openBackgroundSettingsChannel.setMessageHandler(nil)
+    }
+  }
+}
+/// Speech to text by the phone itself, with nothing sent to a server: a phone that can't do it offline says so.
+///
+/// Generated protocol from Pigeon that represents a handler of messages from Flutter.
+protocol SpeechHostApi {
+  /// Starts listening on the phone's microphone; words arrive through [SpeechFlutterApi.onWords]. Returns null when
+  /// listening, else why not: `denied` (microphone or speech permission) or `unavailable` (no offline recogniser).
+  func listen() async throws -> String?
+  /// Stops listening; the last words arrive with `done`.
+  func stop() throws
+  /// What the phone's recogniser hears in a 16-bit mono WAV file (Android 13+, iOS). Empty when it hears no words;
+  /// throws `unavailable` or `denied`.
+  func recognizeFile(path: String) async throws -> String
+}
+
+/// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
+class SpeechHostApiSetup {
+  static var codec: FlutterStandardMessageCodec { PodApiPigeonCodec.shared }
+  /// Sets up an instance of `SpeechHostApi` to handle messages through the `binaryMessenger`.
+  static func setUp(binaryMessenger: FlutterBinaryMessenger, api: SpeechHostApi?, messageChannelSuffix: String = "") {
+    let channelSuffix = messageChannelSuffix.count > 0 ? ".\(messageChannelSuffix)" : ""
+    /// Starts listening on the phone's microphone; words arrive through [SpeechFlutterApi.onWords]. Returns null when
+    /// listening, else why not: `denied` (microphone or speech permission) or `unavailable` (no offline recogniser).
+    let listenChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.atrium.SpeechHostApi.listen\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      listenChannel.setMessageHandler { _, reply in
+        Task { @MainActor in
+          do {
+            let result = try await api.listen()
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      listenChannel.setMessageHandler(nil)
+    }
+    /// Stops listening; the last words arrive with `done`.
+    let stopChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.atrium.SpeechHostApi.stop\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      stopChannel.setMessageHandler { _, reply in
+        do {
+          try api.stop()
+          reply(wrapResult(nil))
+        } catch {
+          reply(wrapError(error))
+        }
+      }
+    } else {
+      stopChannel.setMessageHandler(nil)
+    }
+    /// What the phone's recogniser hears in a 16-bit mono WAV file (Android 13+, iOS). Empty when it hears no words;
+    /// throws `unavailable` or `denied`.
+    let recognizeFileChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.atrium.SpeechHostApi.recognizeFile\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      recognizeFileChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let pathArg = args[0] as! String
+        Task { @MainActor in
+          do {
+            let result = try await api.recognizeFile(path: pathArg)
+            reply(wrapResult(result))
+          } catch {
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      recognizeFileChannel.setMessageHandler(nil)
+    }
+  }
+}
+
+/// Generated protocol from Pigeon that represents Flutter messages that can be called from Swift.
+protocol SpeechFlutterApiProtocol {
+  /// Everything heard since [SpeechHostApi.listen]; [done] with the last.
+  @MainActor func onWords(words wordsArg: String, done doneArg: Bool) async throws
+}
+class SpeechFlutterApi: SpeechFlutterApiProtocol {
+  private let binaryMessenger: FlutterBinaryMessenger
+  private let messageChannelSuffix: String
+  init(binaryMessenger: FlutterBinaryMessenger, messageChannelSuffix: String = "") {
+    self.binaryMessenger = binaryMessenger
+    self.messageChannelSuffix = messageChannelSuffix.count > 0 ? ".\(messageChannelSuffix)" : ""
+  }
+  var codec: PodApiPigeonCodec {
+    return PodApiPigeonCodec.shared
+  }
+  /// Everything heard since [SpeechHostApi.listen]; [done] with the last.
+  @MainActor func onWords(words wordsArg: String, done doneArg: Bool) async throws {
+    return try await withCheckedThrowingContinuation { continuation in
+      let channelName: String = "dev.flutter.pigeon.atrium.SpeechFlutterApi.onWords\(messageChannelSuffix)"
+      let channel = FlutterBasicMessageChannel(name: channelName, binaryMessenger: binaryMessenger, codec: codec)
+      channel.sendMessage([wordsArg, doneArg] as [Any?]) { response in
+        guard let listResponse = response as? [Any?] else {
+          continuation.resume(throwing: createConnectionError(withChannelName: channelName))
+          return
+        }
+        if listResponse.count > 1 {
+          let code: String = listResponse[0] as! String
+          let message: String? = nilOrValue(listResponse[1])
+          let details: String? = nilOrValue(listResponse[2])
+          continuation.resume(throwing: PigeonError(code: code, message: message, details: details))
+        } else {
+          continuation.resume()
+        }
+      }
     }
   }
 }

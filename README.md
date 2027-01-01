@@ -1,103 +1,172 @@
 <p align="center">
-  <img src="docs/images/photos/hero_mono.jpg" alt="A man in profile wearing the Atrium pod beside his eye" width="100%">
-  <br><sub>Illustration: the pod at true scale. No EVT units are built yet.</sub>
+  <img src="docs/images/plates/pod_placement.jpg" alt="Line drawing of a head from the side, with the Atrium pod glowing green at the temple, beside the eye" width="100%">
 </p>
 
 <p align="center">
-  <img src="docs/images/atrium-mark.svg" alt="Atrium mark" width="88">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/atrium-mark-dark.svg"><img src="docs/images/atrium-mark.svg" alt="Atrium mark" width="88"></picture>
 </p>
 
 <h1 align="center">Atrium</h1>
 
 <p align="center">
   <b>An open optical wearable, small enough to forget.</b><br>
-  Designed in Ahmedabad by <a href="https://localforge.in">Local Forge</a>.
+  Designed in Ahmedabad by <a href="https://hetbhavsar.com">Het Bhavsar</a> at <a href="https://localforge.in">Local Forge</a>.
 </p>
 
 <p align="center">
-  <a href="https://certification.oshwa.org/in000108.html"><img src="docs/images/oshw-certification-mark-IN000108.svg" alt="OSHW certification mark, UID IN000108" width="180"></a>
+  <a href="https://certification.oshwa.org/in000108.html"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/oshw-certification-mark-IN000108-white.svg"><img src="docs/images/oshw-certification-mark-IN000108.svg" alt="OSHW certification mark, UID IN000108" width="180"></picture></a>
 </p>
 
 <p align="center">
-  <a href="docs/quick-start.md">Quick start</a> ·
-  <a href="#the-story">Story</a> ·
+  <a href="#is-this-for-you">Is this for you?</a> ·
+  <a href="#status">Where it is today</a> ·
+  <a href="#see-it-go-together">See it move</a> ·
+  <a href="#get-the-app">The app</a> ·
+  <a href="#the-raw-signals-are-open">Raw signals</a> ·
   <a href="#inside">Inside</a> ·
   <a href="#whats-next">What's next</a> ·
-  <a href="#at-a-glance">At a glance</a> ·
-  <a href="#get-the-app">Get the app</a> ·
-  <a href="#whats-in-this-repository">Repository</a> ·
-  <a href="CONTRIBUTING.md">Contribute</a> ·
+  <a href="#what-it-costs-to-make">Cost</a> ·
+  <a href="#at-a-glance">Specs</a> ·
+  <a href="CONTRIBUTING.md">Help out</a> ·
   <a href="#licence">Licence</a>
 </p>
 
 ---
 
-## Small. Quiet. Open.
+Atrium is a small pod you stick on the side of your head, at your temple. It's about as long as a fingertip. It's designed
+to follow your pulse, your sleep, how much you move and how your skin temperature changes, and to show it all on your phone.
 
-Atrium is a 20.9 × 11 × 5.45 mm pod worn on the temporal region, the flat of the head beside the eye. It reads the skin
-with light and motion: pulse, heart-rate variability, skin-temperature trend, sleep and activity. It keeps a log and
-syncs it to your phone over Bluetooth LE. A small Plinth charges it, and a pocket case charges it on the go.
+You don't need an account, and there's no cloud. What it learns about you stays on your phone unless you choose to share it.
 
-https://github.com/user-attachments/assets/29e595bc-7b6f-4664-8e52-f603c6576f4c
+I'm building it in the open. The circuits, the plastic parts, the code, the app and the costs are all here. You can build one,
+change it, or take one piece of it for something of your own.
+
+We're at the EVT stage, our first engineering build. Follow along, or come and help.
 
 <p align="center">
-  <sub>The film, 57 s: the radio island, the power island, the flex, the cell, the pod, then green and red light on skin.
-  <a href="docs/images/video/atrium_assembly_film_1080p.mp4">Download the MP4</a>.</sub>
+  <img src="docs/images/renders/hero_silver.jpg" alt="The Atrium pod in metallic silver" width="100%">
+  <br><sub>The Atrium pod, in satin metallic silver.</sub>
 </p>
 
+## Is this for you?
+
+| If you | Start here |
+|---|---|
+| are just curious | [See it go together](#see-it-go-together), then [the story](#the-story) |
+| want to try the app | Install the demo from [Releases](https://github.com/Het-Bhavsar/Atrium/releases/latest). It has sample data, so you don't need a pod |
+| have a 3D printer | [Which file to print](mechanical/README.md#which-file-to-print) |
+| want to build a pod | [Quick start](docs/quick-start.md), then [flash it with a Nordic dongle](docs/getting-started-nordic.md) and [charge it](docs/pogo-charging.md) |
+| write firmware | [`firmware/`](firmware/README.md). You only need Docker to build and test it |
+| design circuit boards | Open the PDFs in [`hardware/`](hardware/README.md). You don't need any special software for those |
+| make batteries, or need a tiny one | [The battery we're looking for](docs/cost/custom-cell-quote-request.md) |
+| want the raw signals | [Stream them live](app/live-signals/README.md) to your own computer: light, motion, turning and bone vibration |
+| study sleep, pulse or speech | [Bone conduction](docs/research/bone-conduction.md) and [light in the head](docs/brain-blood-flow.md) |
+
+## Status
+
+**EVT, January 2027.** The boards are made, and we're bringing up the first pods.
+
 <p align="center">
-  <img src="docs/images/renders/pod_studio_dimensions.png" alt="Studio render of the pod with its dimensions: 20.9 by 11.0 by 5.3 mm" width="100%">
+  <img src="docs/images/photos/pod_in_palm_2027-01-01.jpg" alt="The inside of an Atrium pod in the palm of a hand, about 2 cm long: two small boards joined by an orange flex" width="39%">
+  <img src="docs/images/photos/first_panel_2027-01-01.jpg" alt="An assembled Atrium panel held in a hand: two power islands and two radio islands" width="59%">
+  <br><sub>Left: the inside of a pod in the palm of a hand, about 2 cm long. Right: a panel with the boards for two pods. Here's <a href="docs/build-assembly-test.md">how a pod goes together</a>.</sub>
+</p>
+
+| | |
+|---|---|
+| **Pod boards** | Made, assembled and X-rayed |
+| **First pods** | In assembly. Next: [first power and first software](docs/getting-started-nordic.md) |
+| **Charging** | First pods charge on [two spring pins in a printed holder](docs/pogo-charging.md) |
+| **Charging case** | Board made, bring-up next |
+| **Plastic parts** | Designed and [checked in 3D](mechanical/README.md#see-it-move). Ready to print at home |
+| **Pod software** | Version 0.3.0, tested in simulators, ready to load |
+| **Next build** | Both boards and the flex as [one piece](hardware/pod/rigid-flex/README.md), so a pod arrives connected. Ready to quote |
+| **App** | Android and iPhone. [Try it now](#get-the-app) with sample data |
+
+What we're working on next is in the [roadmap](docs/roadmap.md), and the engineering list is in [open items](docs/open-items.md).
+
+## See it go together
+
+<p align="center">
+  <img src="docs/images/motion/assembly_motion.gif" alt="Animation: the pod is built up from base, flex, boards, cell and shell, while other pods drop into the programming jig, onto the desk charger and into the charging case as its lid opens and closes" width="100%">
+  <br><sub>A pod being built, next to the programming jig, the desk charger and the pocket case. These are the real part files, and you can
+  <a href="mechanical/README.md#see-it-move">turn them around in 3D</a>.</sub>
 </p>
 
 <p align="center">
   <img src="docs/images/plates/pod_exploded_infographic.jpg" alt="Exploded view of the pod with each part labelled: shell, chip antenna, nRF52832, radio island, power island, cell, flex, stiffener, base and optical window" width="100%">
 </p>
 
-Every file that defines it is here: schematics, board layouts, Gerbers, BOMs, enclosure CAD and drawings, the
-simulations behind the numbers, the firmware for the pod and the case, and the phone app. Read it, build it, change it.
+<p align="center">
+  <img src="docs/images/renders/pod_studio_dimensions.png" alt="Studio render of the pod with its dimensions: 20.9 by 11.0 by 5.45 mm" width="100%">
+</p>
+
+There's a short film too, from November 2026.
+
+https://github.com/user-attachments/assets/29e595bc-7b6f-4664-8e52-f603c6576f4c
+
+<p align="center"><sub><a href="docs/images/video/atrium_assembly_film_1080p.mp4">Download the film</a> (57 seconds)</sub></p>
+
+## Get the app
+
+You can use the app today without a pod. The demo comes with sample data, so you can look around and see what a day or a night
+would look like.
+
+<p align="center">
+  <img src="docs/images/app/app_daily.jpg" alt="App screens: Welcome, Today, Heart, Sleep, Trends" width="100%">
+</p>
+
+<p align="center">
+  <img src="docs/images/app/app_setup.jpg" alt="Setup screens: pairing, placement, signal check, device and skin pad" width="100%">
+  <br><sub>Screens from the demo build, with sample data.</sub>
+</p>
+
+**On Android,** go to the [Releases page](https://github.com/Het-Bhavsar/Atrium/releases/latest) and pick the file with `demo` in its name. Most phones
+need the one ending in `arm64-v8a`; older ones need `armeabi-v7a`. The file with `pod` in its name is for a real pod.
+
+**On iPhone,** you can build it with Flutter. [Here's how](app/android-ios/README.md).
+
+## The raw signals are open
+
+Most wearables show you a score and keep the signal. With Atrium you can have all of it: the light, the motion, the turning of the head
+and the bone vibration, one at a time or all at once, live, as the sensors made them. Open [one page](app/live-signals/README.md) in Chrome, connect the pod, and watch, record or send every sample
+to your own program. You can try it now with made-up signals.
+
+<p align="center">
+  <img src="docs/images/app/live_signals.jpg" alt="The live signals page: light, motion, turning and bone vibration, all at once" width="85%">
+  <br><sub>The live signals page, running its demo.</sub>
+</p>
+
+## The story
+
+In a Roman house, the atrium was the open hall in the middle. It had the sky for a roof, so the light came in there, and it was
+where people met. Your heart has an atrium too. It's where the blood arrives before every beat.
+
+I named the pod after both. It reads your pulse with light, and it's open.
+
+The first board was 28 × 14 mm, far too big to forget you're wearing. So I moved the light sensor into a single part, chose a much
+smaller battery, and split the electronics into two tiny boards, one in each rounded end, with the battery between them.
+
+Every idea along the way is kept, with the reasons, in [the longer story](docs/story.md) and in [`legacy/`](legacy/).
+
+## How it sticks on
+
+For the first prototypes, with pimple patches from a pharmacy. They're made for skin, cheap and easy to find.
+
+For production we'll use a proper medical adhesive that's kind to skin and made for days of wear, working with a specialist such as
+Solventum (it used to be 3M's healthcare business). The pads are changeable, and each box will come with ten.
+
+If you try it yourself, **cut a hole in the patch over the sensor.** That keeps the reading clean. There's a
+[short guide](docs/mechanical.md#early-prototypes-pimple-patches).
+
+## Inside
+
+There are two boards, one in each end. The bigger one has the processor, the Bluetooth antenna and the light sensor. The smaller one has the
+charger and the motion sensor. The flex runs under the battery and joins them. I routed every track by hand.
 
 <p align="center">
   <img src="docs/images/plates/boards.jpg" alt="The two pod boards joined by the flex" width="100%">
 </p>
-
-<p align="center">
-  <img src="docs/images/plates/case.jpg" alt="Charging case, open, with the pod in its nest" width="100%">
-</p>
-
-## Quick start
-
-| I want to | Start here |
-|---|---|
-| Try the app without a pod | Install the demo APK from [Releases](https://github.com/Het-Bhavsar/Atrium/releases/latest) |
-| Read the design | Schematic and PCB PDFs in `hardware/`, drawings in `mechanical/` |
-| Build the firmware | `firmware/tests/fw.sh image`, then `test` and `build` (Docker only) |
-| Make, flash and pair pods | [`docs/quick-start.md`](docs/quick-start.md) |
-
-## The story
-
-Every great building has a centre. In a Roman house it was the atrium: an open hall with the sky for a roof. Light came
-in there, people gathered there, and nothing was hidden. Your heart has one too: the chamber where blood arrives before
-every beat.
-
-I named Atrium after both. It reads your pulse with light, and like the hall, it is open: every schematic, every line of
-firmware and every data format is public.
-
-It started as a 28 × 14 mm board with a discrete optical front end. That was too big to forget on your head, so I moved
-the optics into one module, dropped to a 30 mAh cell, and split the electronics into two small boards in the rounded
-ends of the pod, joined by a flex under a centred cell. Each step, and what I tried and left behind, is in
-[`docs/story.md`](docs/story.md) and [`legacy/`](legacy/).
-
-<p align="center">
-  <img src="docs/images/photos/pod_worn.jpg" alt="The pod worn upright in the temporal hollow, beside the eye" width="100%">
-  <br><sub>Worn upright in the temporal hollow, a thumb-width behind the eye. Illustrations, with the pod at true scale.</sub>
-</p>
-
-**Atrium. Open to the sky. Open to everyone.**
-
-## Inside
-
-Every board is routed by hand: no autorouter, arc bends on the antenna feed and a copper-free zone under the chip
-antenna on every layer.
 
 <p align="center">
   <img src="docs/images/plates/layout_islands.jpg" alt="Radio and power island layouts, top and bottom" width="100%">
@@ -108,104 +177,108 @@ antenna on every layer.
 </p>
 
 <p align="center">
-  <img src="docs/images/plates/layout_case.jpg" alt="Charging case board layout, top" width="100%">
+  <img src="hardware/pod/islands-panel/Pod_Islands_Panel_render.png" alt="The islands panel: 20 pods on one 6-layer panel" width="100%">
+  <br><sub>The big panel makes 20 pods in one order. We made our first boards on a small one, two pods at a time.</sub>
+</p>
+
+The pod lives in a pocket case that charges it. We've also drawn a desk charger, called the Plinth, for a later build.
+
+<p align="center">
+  <img src="docs/images/plates/case.jpg" alt="Charging case, open, with the pod in its nest" width="100%">
 </p>
 
 <p align="center">
-  <img src="hardware/pod/islands-panel/Pod_Islands_Panel_render.png" alt="The islands panel: 20 pods on one 6-layer panel" width="100%">
-  <br><sub>One 83 × 71 mm panel builds 20 pods: one PCB order, one stencil per side, one assembly run.</sub>
+  <img src="docs/images/plates/layout_case.jpg" alt="Charging case board layout, top" width="100%">
 </p>
 
 ## What's next
 
-The EVT build is about proving the basics on real heads. While that happens, these are the three directions I care
-most about.
+First, a pod that works, worn by real people. After that, here's what I'd most like to do.
 
-**Smaller, with a custom cell.** The pod is 20.9 mm long today because the cell is an off-the-shelf 9 × 9 × 4 mm
-pouch, and the radio island, cell and power island have to sit in a row. With a cell made to the shape of the shell I
-think we can bring the pod to around 17 mm. That is the size I wanted from the start, and the first thing I will chase
-after EVT.
+### Make it smaller
 
-**A voice on the head.** The temporal region sits right on the bone. The next version could add bone-conduction audio and
-a voice pickup, so you can tap the pod and talk to an AI assistant, with the answer heard through
-the bone and nothing in your ear. It is designed on paper and deliberately left out of EVT, so this build stays simple.
+The pod is 20.9 mm long, mostly because we use a battery off the shelf and because of how the charging contacts are laid out. With a
+battery made to fit, and the contacts turned sideways, it could be about 18 mm and last just as long. That's on paper, and
+[here's the working](docs/research/next-pod.md#1-custom-cell).
 
-### Brain blood flow?
+So we've written down exactly what that battery should be, with a drawing. **If you make batteries, or know someone who does, please
+[have a look](docs/cost/custom-cell-quote-request.md).** And if you're designing something tiny yourself, take the request and change the numbers.
+It covers the things a battery maker will ask you about.
 
-It's the first thing people ask about a sensor on the side of the head, so here is the straight answer: **no, Atrium
-can't see blood flow in the brain, and neither can any sensor whose light and detector sit this close
-together.** I wanted it to, so I tested it before
-claiming anything.
+<p align="center">
+  <img src="docs/images/research/custom_cell_outline.png" alt="Outline of the custom battery: 13.2 by 8.8 mm, 4.1 mm thick in the middle with a thinner step at each end" width="60%">
+  <br><sub>The battery we'd like: thick in the middle, with a thin step that sits over each board.</sub>
+</p>
+
+### Talking through bone
+
+When you talk, your skull vibrates, and the pod sits right on it. One day you might tap the pod, say something quietly, and have an
+assistant on your phone hear you without any microphone. Later still, you might hear the answer through the bone, with nothing in your ear.
+
+This is for a later version. Today's pod already has a motion sensor made to pick up your voice through bone, and software to record it for
+research. The next steps are speech recognition trained on this kind of sound, and a small part that lets you hear the answer.
+
+If you want to work on this, you don't have to start from nothing. I've put [everything we've learned in one
+place](docs/research/bone-conduction.md): how it works, what other people have found, open recordings you can use, and what the next board needs.
+
+### Can it see blood flow in the brain?
+
+People ask me this a lot. **No, it can't.** No sensor can when its light and its detector sit this close together. I hoped it
+would, so I checked.
 
 <p align="center">
   <img src="docs/images/research/light_depth_explainer.jpg" alt="How deep light travels at 2 mm and at 30 mm spacing" width="100%">
 </p>
 
-An optical sensor works by shining light into the skin and catching what scatters back. The light comes back along a
-curved path, and **how deep that path goes depends on how far apart the light and the detector are.** Under the pod
-there are a few millimetres of scalp, 4 to 17 mm of jaw muscle depending on the person, then the skull and some fluid
-before you reach the brain.
+How deep the light goes depends on the distance between where it enters and where it's picked up. In the pod that's about 2 mm. In our
+simulations the green light never gets past the scalp. With red and infrared, the brain is **0.1 % of the pulse at most**. What you're seeing is
+the artery that feeds the scalp.
 
-- **The usual way, which Atrium uses.** An integrated optical module: green, red and infrared LEDs and the photodiode
-  in one 2.9 × 4.3 mm package, so they are fixed about 2 mm apart by the part itself. Our photon simulations say green never leaves the scalp, and in red and infrared the brain's share of the
-  pulse is **0.1 % at most**; the rest is scalp and the temporalis muscle. The pulse at the side of your head comes from
-  the superficial temporal artery, which feeds the scalp, not the brain.
-- **A far detector, which we tried.** Rev B.1 had a second photodiode 18.5 mm from the LEDs. At that distance our
-  simulation puts the brain at about 1 % of the pulse and the jaw muscle at about three quarters, so it was dropped.
-- **The fNIRS way.** Near-infrared light with the source and the detector about **3 cm** apart, so the light that makes
-  it across has gone deep enough to reach the brain. Even then the brain is only **about 10 %** of the signal, which
-  is why research systems add a short scalp-only channel and subtract it.
+We tried a second detector 18.5 mm away. The brain's share rose to about 1 %, but about three quarters of the signal was jaw muscle, so
+we dropped it. Researchers who do this properly use about 3 cm, and even then the brain is only about 10 % of what they see.
 
-Better processing can't close that gap. To detect a brain signal in a 24-person study it would need to be about 2 % of
-the pulse; at the pod's spacing it is 20 to 450 times smaller, depending on the person, faster sampling barely helps, and the jaw muscle
-produces false "deep" results on its own. So when a small device says it reads brain blood flow, ask how far apart its
-light and detector are, whether it has a short channel, and what it was validated against.
+So if a small gadget says it reads blood flow in your brain, ask how far apart its light and detector are, and what it was tested
+against. I've written up [the full answer](docs/brain-blood-flow.md), and [the study and its data](docs/research/brain-blood-flow/README.md) are here too.
 
-A 3 cm optical path needs a band or a longer probe and a proper study with a reference. It is on my research list, not
-in this product. Atrium is a wellness device: pulse, heart-rate variability, sleep and skin temperature, done
-honestly. The full reasoning is in [`docs/brain-blood-flow.md`](docs/brain-blood-flow.md), and the study itself, with its
-figures and all the data, is in [`docs/research/brain-blood-flow/`](docs/research/brain-blood-flow/README.md).
-
-If any of this is the part you want to build, start with the [roadmap](docs/roadmap.md) and open an issue.
+If one of these is something you'd enjoy working on, look at the [roadmap](docs/roadmap.md) and open an issue. I'd love the help.
 
 — Het
 
+## What it costs to make
+
+If you made 1,000, each set would cost about **$40 (₹3,800)**. A set is a pod, a charging case, ten skin pads and a box.
+
+| | Per set |
+|---|---:|
+| Pod and skin pads, materials | $27.25 |
+| Charging case, materials | $6.05 |
+| Box and cable | $1.50 |
+| Factory charge, 15 % | $5.22 |
+| **Total** | **$40.02** (about ₹3,802) |
+
+This is for the smaller pod we're planning, with the made-to-fit battery. With today's pod it's $38.97.
+
+The prices for the electronics are real. We looked them up on 1 January 2027. The battery, plastic, silver plating, adhesives and box are
+estimates while we collect quotes. This is the making cost: moulds, shipping, tax and certification are separate.
+[Every line is here](docs/cost.md), and if you know a better price for any of it, tell us.
+
 ## At a glance
+
+The exact details, for people who want them.
 
 | | |
 |---|---|
-| **Pod** | 20.9 × 11 × 5.45 mm capsule, flat top, satin silver-grey (NCVM on PC, non-conductive for the antenna) |
+| **Pod** | 20.9 × 11 × 5.45 mm, rounded ends, flat top, satin metallic silver (NCVM on PC, non-conductive for the antenna) |
 | **Boards** | Two rigid 6-layer HDI islands, 0.82 mm (1+4+1, laser microvias, filled via-in-pad), joined by a 2-layer polyimide flex under the cell |
 | **Radio** | Bluetooth LE, nRF52832 WLCSP; KH-1608 chip antenna at the tip, 50 Ω coplanar feed with arc bends, copper-free on every layer under the antenna |
-| **Optics** | MAXM86161A module (green, red and infrared LEDs, photodiode, front end) behind a pill window |
+| **Optics** | MAXM86161A module (green, red and infrared LEDs, photodiode, front end) behind a pill window. The first boards carry its predecessor, the MAXM86161, because the newer part was out of stock |
 | **Other sensors** | LSM6DSV16BX motion, a skin NTC and a top NTC |
 | **Power** | 30 mAh Li-po (9 × 9 × 4 mm), BQ21061 charger, AP6683 protection, 1.8 V rails; about 4 days in the default mode (to be measured on EVT units) |
-| **Charging** | ENIG contacts on the skin side: VIN at the centre and ground either side, so it charges either way round, plus two SWD contacts for the programming jig and the charging case. A steel stiffener and two magnets hold it on the Plinth |
+| **Charging** | ENIG contacts on the skin side: VIN at the centre and ground either side, so it charges either way round, plus two SWD contacts for programming and for the charging case. The first pods charge on two [pogo pins in a simple fixture](docs/pogo-charging.md); in the case, two snap clips hold the pod on its pins |
 | **Case** | 2-layer board: CH32V003 MCU, BQ24040 charger with cell-temperature cut-off, 5 V boost and current limit into the pod; about 8 pod charges per case charge (estimated) |
-| **Wear** | Upright, window end up. A hidden 0.15 mm disposable pad in a bed under the pod; nothing shows |
+| **Wear** | Upright, window end up. A hidden 0.10 mm disposable pad under the pod; nothing shows. Early prototypes use [pimple patches](#how-it-sticks-on) |
 | **Build** | Parts from the LCSC / JLCPCB catalogue; both islands on one panel for one PCBA order |
-| **Software** | Pod firmware on Zephyr RTOS with MCUboot, case firmware for the CH32V003, Flutter app for Android and iOS. No account and no cloud: data stays on the phone |
-
-
-## Get the app
-
-<p align="center">
-  <img src="docs/images/app/app_daily.jpg" alt="App screens: Welcome, Today, Heart, Sleep, Trends" width="100%">
-</p>
-
-<p align="center">
-  <img src="docs/images/app/app_setup.jpg" alt="Setup screens: pairing, placement, signal check, device and skin pad" width="100%">
-  <br><sub>Screens from the demo build, with sample data. The photographs in the app are illustrations.</sub>
-</p>
-
-
-The Android app is on the [Releases page](https://github.com/Het-Bhavsar/Atrium/releases/latest):
-
-- `atrium-…-demo-arm64-v8a.apk`: sample data, no pod needed. Start here.
-- `atrium-…-pod-arm64-v8a.apk`: talks to a real pod over Bluetooth.
-- `armeabi-v7a` builds for older phones.
-
-The iOS app builds from `app/android-ios` with Flutter (see its README).
+| **Software** | Pod firmware on Zephyr RTOS with MCUboot, case firmware for the CH32V003, Flutter app for Android and iOS. No account and no cloud: data stays on the phone, unless you host the optional [agent connector](app/agent-connector/README.md) yourself |
 
 ## What's in this repository
 
@@ -215,6 +288,7 @@ hardware/
   pod/power-island/      same
   pod/flex-jumper/       same
   pod/islands-panel/     the 4 × 5 panel of both islands: PcbDoc, Gerbers, BOM, CPL, order notes
+  pod/islands-panel-1x2/ the small panel the first boards were made on: 2 pods
   case/charging-case/    same as the islands
   design-data/           netlist, pin map, PCB and flex rules, board outlines (DXF)
   simulation/            reports: RF chain, impedance, link budget, optics, power, charging, thermal, assembly
@@ -224,39 +298,26 @@ mechanical/
   pod/ case/ plinth/ programming-jig/ packaging/    drawings (PDF) · STEP · STL · GLB · DXF
   renders/                                          product and section renders
 firmware/                pod (Zephyr) and case (CH32V003) firmware with tests
+  flasher/               turns a Nordic nRF52840 Dongle into the pod's programmer
 app/android-ios/         Flutter app for Android and iOS
-docs/                    story, architecture, mechanical, placement, charging case, build and test, features, BLE GATT, brochure
+app/live-signals/        a page that streams the pod's raw signals to your computer, and to your own program
+app/agent-connector/     optional connector for AI agents, to host yourself
+docs/                    getting started, architecture, mechanical, charging case, build and test, features, BLE GATT, story
 legacy/                  earlier revisions and concepts, with why each was dropped
 ```
 
 The `.SchDoc` and `.PcbDoc` files are Altium format, exported from EasyEDA Pro, and open in Altium Designer and in KiCad
 (File → Import). The PDFs and Gerbers need no EDA tool.
 
-## Status
-
-Engineering validation (EVT).
-
-| | |
-|---|---|
-| Schematics | Captured and checked against the netlist |
-| Boards | Hand-routed: radio and power islands (6-layer HDI), flex jumper, charging case. DRC: islands and panel 0 errors; flex and case have explained, accepted items ([`hardware/README.md`](hardware/README.md#checks)) |
-| Production files | Gerbers, BOM, CPL and a 4 × 5 islands panel ready to order |
-| Enclosure | Pod, skin pad, Plinth, case, jig and packaging CAD with fit checks and drawings |
-| Firmware | Pod and case firmware build; unit tests pass |
-| App | Android and iOS app with demo and real-pod modes; v0.1.2 APKs |
-| First units | Not built yet |
-
-Open engineering items are tracked in [`docs/open-items.md`](docs/open-items.md).
-
 ## Contributing
 
-Atrium is built in the open and welcomes help: firmware, the app, signal processing, mechanical, testing on real heads,
-documentation. Start with [`CONTRIBUTING.md`](CONTRIBUTING.md) and the [roadmap](docs/roadmap.md).
+You don't have to be an engineer. Wear-testing, clearer writing, a better picture or a good question all help. So do firmware, app work,
+signal processing and mechanical design. Start with [`CONTRIBUTING.md`](CONTRIBUTING.md), or just open an issue and say hello.
 
 ## Not a medical device
 
-Atrium is for wellness and research. It does not diagnose, treat or prevent any condition, and its readings must not be
-used for medical decisions.
+Atrium is for wellness and research. It can't diagnose or treat anything, so please don't make health decisions from what it shows.
+If something worries you, see a doctor.
 
 ## Licence
 

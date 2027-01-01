@@ -31,6 +31,7 @@
 #include "sensors.h"
 #include "soc_est.h"
 #include "spo2.h"
+#include "tap.h"
 #include "watchdog.h"
 #include "wear.h"
 
@@ -271,6 +272,8 @@ int main(void)
 	struct epoch ep = {0};
 	bool ep_prev = false;
 
+	uint8_t tap_ths = 0;
+
 	spo2_sched_init(&ox_sched, (uint32_t)(next / 1000));
 
 	for (;; tick++) {
@@ -278,6 +281,8 @@ int main(void)
 		struct app_settings set;
 		struct power_sm_in in = {.now_ms = now};
 		const struct mode_cfg *mc = mode_get(applied < MODE_COUNT ? applied : MODE_SMART);
+		uint32_t load_ua = mc->budget_typ_ua + (tap_ths ? TAP_EXTRA_UA : 0) +
+				   (sensors_gyro_asked() ? mode_gyro_ua(mc) : 0);
 		bool temp_due = (tick % mc->tmp_period_s) == 0 || sm.dock.docked;
 
 		watchdog_tick();
@@ -303,7 +308,7 @@ int main(void)
 			t.vsys_valid = power_hw_vsys_mv(&t.vsys_mv) == 0;
 			if (t.vsys_valid && !sm.dock.docked) {
 				vsys_seen = true;
-				soc_on_vbat(&soc, t.vsys_mv, mc->budget_typ_ua);
+				soc_on_vbat(&soc, t.vsys_mv, load_ua);
 			}
 		}
 		bool green_was = green_ok;
@@ -375,7 +380,7 @@ int main(void)
 				 : t.out.chg == CHG_COLD_LIMITED ? ichg_cold_ua
 								   : 0;
 
-		soc_flow(&soc, CONFIG_ATRIUM_TICK_MS, mc->budget_typ_ua, in_ua);
+		soc_flow(&soc, CONFIG_ATRIUM_TICK_MS, load_ua, in_ua);
 		if (t.chg.done && !was_done) {
 			soc_full(&soc);
 		}
@@ -406,6 +411,21 @@ int main(void)
 
 		t.on_skin = t.out.state == POD_WORN;
 		t.on_case = t.out.docked && charger_on_case();
+
+		uint8_t ths = 0;
+
+		if (IS_ENABLED(CONFIG_ATRIUM_TAPS_BENCH)) {
+			ths = applied <= MODE_LITE ? TAP_THS_DEFAULT : 0;
+		} else if (tap_wanted(set.taps, t.on_skin, in.night, ble_conn() != NULL,
+				      applied <= MODE_LITE)) {
+			ths = (uint8_t)tap_threshold(set.taps);
+		}
+
+		if (ths != tap_ths) {
+			tap_ths = ths;
+			ret = sensors_set_taps(ths, gatt_atrium_tap);
+			LOG_INF("taps at %u (%d)", ths, ret);
+		}
 		/* the pulse is reported only while worn and the track is valid; off the body the
 		 * tracker can follow a noise peak (pulse presence gates wear, not this) */
 		t.bpm = po_ok ? pulse_report_bpm(&po, t.on_skin, false) : 0;

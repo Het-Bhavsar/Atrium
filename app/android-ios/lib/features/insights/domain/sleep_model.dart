@@ -124,10 +124,7 @@ class LogisticModel {
   /// Class per epoch. Two classes with a threshold: 1 = asleep when P(asleep) >= it; otherwise the most likely.
   List<int> predict(List<List<double>> x) => [
     for (final p in proba(x))
-      if (classes == 2 && threshold != null)
-        p[1] >= threshold! ? 1 : 0
-      else
-        [for (var k = 0; k < p.length; k++) k].reduce((a, b) => p[b] > p[a] ? b : a),
+      if (classes == 2 && threshold != null) p[1] >= threshold! ? 1 : 0 else [for (var k = 0; k < p.length; k++) k].reduce((a, b) => p[b] > p[a] ? b : a),
   ];
 }
 

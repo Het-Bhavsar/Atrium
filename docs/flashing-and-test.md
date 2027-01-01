@@ -1,6 +1,7 @@
 # Flashing and test
 
-How to reach the pod's SWD port, bring up a new pod and test it in production.
+How to reach the pod's SWD port, bring up a new pod and test it in production. This page is the reference. **If it is your
+first pod, follow [getting started with the Nordic dongle](getting-started-nordic.md) instead.**
 
 ![Flashing the pod: jig, probe, supply and the five base pads](images/flashing/pod_flashing_setup.png)
 
@@ -8,8 +9,17 @@ How to reach the pod's SWD port, bring up a new pod and test it in production.
 
 Five ENIG pads on the flex bottom show through the base: **VIN, GND_A, GND_B, SWDIO and SWDCLK** (coordinates in [architecture.md](architecture.md#contacts-base-skin-side)). Programming uses four of them: VIN, one GND, SWDIO and SWDCLK. They are recessed in the base holes (base 0.35 mm plus 0.03 mm bond).
 
-- **Logic level is 1.8 V.** Use a probe that follows target voltage: a SEGGER J-Link (VTref), or an nRF52 / nRF53 DK through its Debug-out header (it senses VTG). Don't use a fixed 3.3 V CMSIS-DAP probe without a level shifter.
-- The pod has no VTref pad. The jig powers the pod from **VIN = 5 V** (the BQ21061 brings up VSYS and the 1.8 V rail) and feeds **1.8 V** from its own regulator into the probe's VTref.
+- **Logic level is 1.8 V.** Any of these works:
+
+  | Probe | Notes |
+  |---|---|
+  | Nordic nRF52840 Dongle with [`firmware/flasher/`](../firmware/flasher/README.md) | Cheapest. Its pins run at 1.8 V, so it needs no VTref |
+  | SEGGER J-Link | Follows VTref: feed it 1.8 V. Also gives RTT logs. Cheap clones may drive 3.3 V whatever VTref says: measure first |
+  | nRF52 / nRF53 DK, Debug-out header | Senses VTG. Development use only |
+
+  Don't connect a fixed 3.3 V probe without a level shifter. The WCH-LinkE is one of those; it is for the charging case.
+- The pod has no VTref pad. For a J-Link, the jig powers the pod from **VIN = 5 V** (the BQ21061 brings up VSYS and the 1.8 V rail) and feeds **1.8 V** from its own regulator into the probe's VTref.
+- **Both islands must be on the flex.** VIN reaches only the power island, which makes VSYS for the radio.
 - SWD is reachable whenever VIN is present, even with a flat or missing cell: the BQ21061 runs the system from VIN through PMID.
 
 The path, checked net by net on the fabricated copper (IPC-D-356 netlists, 2026-11-17):
@@ -28,7 +38,7 @@ nRESET (P0.21, ball H1) goes to a test pad on the radio island only; `recover` a
 CAD in `mechanical/programming-jig/` (STEP, STL, drawings).
 
 - The nest is the pod outline + 0.20 mm, 2.0 mm deep. Put the pod in **window end toward the arrow**.
-- Four spring probes, P75 class (Ø1.02 mm plunger) in Ø1.7 mm receptacles [VERIFY with the probe you buy]. Bed-of-nails style: the probes come up from below, and a lid or a finger holds the pod down.
+- Four spring pins in Ø1.7 mm holes, **0.3 N or less each** with a round or flat tip of Ø0.7 mm or less. P75-class probes were the first idea; many push harder than the contacts are designed for, so check the force first (O-67). The same jig [charges the first pods](pogo-charging.md). Bed-of-nails style: the probes come up from below, and a lid or a finger holds the pod down.
 - Wiring: VIN to 5 V through a 100 mA current limit; GND; SWDIO / SWDCLK to the probe; the jig's 1.8 V LDO to the probe's VTref.
 
 ## Probe points
@@ -56,16 +66,24 @@ The only dedicated test pads on the pod are the five base contacts, **TP1** (nRE
 ## First power-up (EVT bring-up)
 
 1. Before power, measure resistance from VIN, VSYS and VDD_1V8 to GND. All should read > 1 kΩ.
-2. Put the pod in the jig on a current-limited 5 V supply (50 mA limit). VIN current should settle under 20 mA with the cell disconnected.
+2. Connect a current-limited 5 V supply (50 mA limit) to VIN and GND, in the jig or with wires on a bench-only pod, with no probe connected. VIN current should settle under 20 mA with the cell disconnected.
 3. Measure VSYS (4.5 V) and VDD_1V8 (1.80 V). The boards have no pads for these rails: probe the capacitor pads in [Probe points](#probe-points) with a fine needle probe, before the shell goes on.
-4. Run `nrfutil device recover`, then flash the bring-up build of the pod firmware (`firmware/tests/fw.sh debug` writes `firmware/build/debug/atrium_pod_debug.hex`: RTT logs, no MCUboot, debug port kept open).
+4. Flash the release image ([guide](getting-started-nordic.md)). For logs, use a J-Link: `nrfutil device recover`, then the bring-up build (`firmware/tests/fw.sh debug` writes `firmware/build/debug/atrium_pod_debug.hex`: RTT logs, no MCUboot, debug port kept open).
 5. Watch RTT: all three I2C devices answer (the BQ21061 only while VIN is present), TH1 and TH4 read near room temperature, and VSYS is sensible.
-6. Connect the cell. Check that CHG_PG goes low on VIN, that the charge current is about 15 mA once the firmware sets ICHG, and that charging terminates.
+6. Disconnect everything and fit the cell ([how](build-assembly-test.md#5-pod-fitting-the-cell-the-risky-joint)). It stays off until VIN wakes it. Check that CHG_PG goes low on VIN, that the charge current is about 15 mA once the firmware sets ICHG, and that charging terminates.
 7. RF: a conducted test through a pigtail at the pi-match pads, then OTA RSSI with a phone (the pod advertises as "Atrium").
 
 ## Programming the nRF52832
 
-Build with `firmware/tests/fw.sh build` (Docker, Zephyr v4.4.2). It writes `firmware/build/atrium_pod_merged.hex` (MCUboot and the signed app) for SWD and `firmware/build/src/zephyr/zephyr.signed.bin` for BLE updates. It then checks that the signed image's header version and the Firmware Revision string inside it both match `firmware/src/VERSION`.
+Build with `firmware/tests/fw.sh build` (Docker, Zephyr v4.4.2). It writes `firmware/build/atrium_pod_merged.hex` (MCUboot and the signed app) for SWD and `firmware/build/src/zephyr/zephyr.signed.bin` for BLE updates. It then checks that the signed image's header version and the Firmware Revision string inside it both match `firmware/src/VERSION`. The ready-made file is `atrium-pod-0.2.0-merged.hex` on the [release page](https://github.com/Het-Bhavsar/Atrium/releases/tag/v0.2.0-evt).
+
+**With the Nordic dongle**, from `firmware/flasher/`:
+
+```bash
+./flash.sh pod ../build/atrium_pod_merged.hex
+```
+
+**With a J-Link or a DK:**
 
 ```bash
 nrfutil device recover
@@ -85,7 +103,7 @@ With nrfjprog the same steps are `nrfjprog --recover`, `nrfjprog --program firmw
 - **Debug access.** The pod's nRF52832 is build code Gx0 (revision 3): its debug port is locked unless UICR.APPROTECT (0x10001208) holds 0x5A and the firmware copies that into APPROTECT.DISABLE at start-up, which this build does (`CONFIG_NRF_APPROTECT_USE_UICR`). An erased UICR means locked, and a chip erase leaves it erased. So bench images carry the word themselves: `fw.sh build` (development key) and `fw.sh debug` merge `firmware/boards/atrium/atrium_pod/uicr_debug_open.hex`, and `firmware/tests/check_uicr.py` fails the build if it is missing. After programming, read it back once: `nrfjprog --memrd 0x10001208` (or `nrfutil device read --address 0x10001208`) should show `FFFFFF5A` [VERIFY on the first pod, with a power cycle and a second connect]. A build signed with a production key leaves the word out, so those pods lock at their first power cycle; `recover` always works, and wipes the chip. Whether shipped pods also set `CONFIG_NRF_APPROTECT_LOCK` is a DVT decision.
 - **Resets.** Use `nrfutil device reset` (a soft reset): it keeps the debug session. A pin reset, a power cycle, a brown-out or a watchdog reset (the firmware runs a 15 s watchdog; it pauses while a debugger holds the CPU) re-locks a pod that has no 0x5A in UICR. Do not reset between `recover` and `program`.
 - **Signing key.** Production builds must be signed with your own ECDSA P-256 key: `ATRIUM_SIGNING_KEY=/path/to/atrium-ecdsa-p256.pem firmware/tests/fw.sh build`. Without it the build uses MCUboot's public development key, which is for bench units only. A pod accepts BLE updates signed with the key it was flashed with. Never commit a key.
-- **Version.** The image is 0.1.1 (`firmware/src/VERSION`); the DIS Firmware Revision reads `0.1.1+<commit>`.
+- **Version.** The image is 0.3.0 (`firmware/src/VERSION`); the DIS Firmware Revision reads `0.3.0+<commit>`.
 
 ## Programming the charging case
 

@@ -1,6 +1,6 @@
 # Assembly process checks
 
-Estimates for planning the EVT build; measure on the first boards.
+Estimates for planning the EVT build. The first boards are in hand (1 January 2027); nothing here has been measured on them yet.
 
 ## 1. Cell-lead soldering: peak temperature at the pouch seal
 

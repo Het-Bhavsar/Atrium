@@ -1,6 +1,8 @@
 # Charging case
 
-The portable case that carries one pod, charges it from its own cell, and shows the wearer what is going on. The Plinth (desk puck, see [mechanical.md](mechanical.md#plinth)) stays as the optional desk dock; the case is the charger that ships in the box.
+The portable case that carries one pod, charges it from its own cell, and shows the wearer what is going on. The Plinth (desk puck, see [mechanical.md](mechanical.md#plinth)) is an optional desk dock for a later build. Until the case is ready, the first pods charge on [two pogo pins](pogo-charging.md).
+
+**Status, 1 January 2027.** The boards are made and in hand, not powered yet. They come without the four pogo pins (P1–P4), which are still to be chosen (O-40). First steps: [section 9 of build, assembly and test](build-assembly-test.md#9-charging-case).
 
 Case cell: **Sharvi KP-502030, 3.7 V 500 mAh LiPo, 30 × 20 × 4 mm** as listed. The 502030 code reads 5.0 × 20 × 30, so the CAD reserves **5.0 mm** until a cell is measured. Enclosure CAD is in `mechanical/case/`; schematic, PCB and production files are in `hardware/case/charging-case/`; firmware is in `firmware/case/`.
 
@@ -70,7 +72,7 @@ Key parts (LCSC numbers checked 2026-11-08; re-check stock before ordering):
 | J1 | USB-C 16-pin receptacle | C2765186 | 5.1 k CC pull-downs, VBUS TVS (D4 TSD05DYFR, C22396185) |
 | D1, D2 | 1N5819WS Schottky, SOD-323 | C191023 | Diode-OR of VBUS and boost (SOD-323 because two SOD-123 bodies did not fit between SW1 and J1) |
 | BT1 | Sharvi KP-502030 500 mAh | Sharvi | KP-502030 packs usually ship with a PCM and red / black bare wire leads [VERIFY on the delivered cell]. Each lead goes up through a plated 0.8 mm hole (BT1 + at (−15.5, +2.0), BT2 − at (−15.5, −2.0), past the cell end, 1.3 mm pads both sides) and is soldered on top; trim with a small loop, add a dab of glue under the board for strain relief; foam pad under the cell |
-| P1–P4 | SMD pogo pins, 1.0–1.5 mm stroke, ≤ 0.3 N | [VERIFY] | Through the nest floor to the pod pads |
+| P1–P4 | SMD pogo pins: body Ø1.4 mm at most, free height 3.25 mm, pressed to 2.57 mm, ≤ 0.3 N | **Not chosen** | Bare Ø1.4 mm pads on the board and not in the BOM, so an assembled board arrives without them. Common Ø2 mm pins don't fit the deck holes (O-40). Through the nest floor to the pod pads |
 
 Budgets:
 - Pod full charge from the case: 30 mAh × 4.2 V / (boost 0.88 × BQ21061 linear 0.76) ≈ 0.19 Wh ≈ 50 mAh of case cell, so **about 8 pod charges per case charge** (80 % usable), or 1–2 months of wear.

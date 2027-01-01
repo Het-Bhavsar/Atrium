@@ -2,14 +2,15 @@
  * Copyright (c) 2026 Het Bhavsar
  * SPDX-License-Identifier: Apache-2.0
  *
- * LSM6DSV16BX accelerometer (pod U11) as a Zephyr sensor: the output rate, data-ready on INT1,
- * and x, y, z in m/s^2 at +-2 g. Only what the pod uses. The gyroscope, TDM, Qvar and the
- * embedded functions stay off. The vibration capture (src/vibcap.h) writes the FIFO registers
- * itself between modes; this driver rewrites CTRL1 whole at each rate change, so it starts
- * clean after one.
+ * LSM6DSV16BX motion sensor (pod U11) as a Zephyr sensor: the output rate, data-ready on INT1,
+ * and x, y, z in m/s^2 at +-2 g, the gyroscope on request, and single taps (lsm6dsv16bx.h).
+ * Only what the pod uses. TDM, Qvar and the embedded functions stay off. The vibration capture
+ * (src/vibcap.h) writes the FIFO and gyroscope registers itself between modes; this driver
+ * rewrites CTRL1 whole at each rate change, so it starts clean after one.
  */
 #define DT_DRV_COMPAT st_lsm6dsv16bx
 
+#include <string.h>
 #include <zephyr/device.h>
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/i2c.h>
@@ -27,6 +28,7 @@ LOG_MODULE_REGISTER(lsm6dsv16bx, CONFIG_SENSOR_LOG_LEVEL);
 #define BOOT_MS 10
 #define RESET_POLL_US 100
 #define RESET_TRIES 100
+#define TAP_CHECK_READS 15
 
 struct lsm6dsv16bx_cfg {
 	struct i2c_dt_spec i2c;
@@ -41,8 +43,20 @@ struct lsm6dsv16bx_data {
 	sensor_trigger_handler_t handler;
 	const struct sensor_trigger *trig;
 	int16_t xyz[3];
+	int16_t gyro[3];
+	bool gyro_on;       /* asked for */
+	uint8_t ctrl2;      /* as last written; 0 = the gyroscope is off */
+	int64_t gyro_ready; /* uptime ms from which its data counts */
 	uint32_t odr_mhz;
 	bool ready;
+	lsm6dsv16bx_tap_cb tap_cb;
+	uint8_t tap_axis;
+	uint8_t tap_ths;
+	bool tapping; /* the chip is set up for taps now */
+	uint8_t unchecked; /* reads since STATUS last showed the chip sampling (tapping only) */
+	uint32_t tap_ms;
+	struct k_work tap_work;
+	struct k_timer tap_read;
 };
 
 static int wr(const struct device *dev, uint8_t reg, uint8_t val)
@@ -56,15 +70,33 @@ static int lsm6dsv16bx_sample_fetch(const struct device *dev, enum sensor_channe
 {
 	const struct lsm6dsv16bx_cfg *cfg = dev->config;
 	struct lsm6dsv16bx_data *data = dev->data;
-	uint8_t raw[6];
+	uint8_t raw[12];
 
 	if (chan != SENSOR_CHAN_ALL && chan != SENSOR_CHAN_ACCEL_XYZ) {
 		return -ENOTSUP;
 	}
-	int ret = i2c_burst_read_dt(&cfg->i2c, LSM6DSV16BX_REG_OUTZ_L_A, raw, sizeof(raw));
+	/* with no data-ready, a chip that lost its settings would look alive: once a second make
+	 * sure it has a new sample (at 240 Hz it always has), and keep asking until it does */
+	if (data->tapping && ++data->unchecked >= TAP_CHECK_READS) {
+		uint8_t st = 0;
+
+		data->unchecked = TAP_CHECK_READS - 1;
+		if (i2c_reg_read_byte_dt(&cfg->i2c, LSM6DSV16BX_REG_STATUS, &st) ||
+		    !(st & LSM6DSV16BX_STATUS_XLDA)) {
+			return -EIO;
+		}
+		data->unchecked = 0;
+	}
+	/* the gyroscope's registers end where the accelerometer's begin: one burst holds both */
+	bool gyro = data->ctrl2 != 0;
+	int ret = gyro ? i2c_burst_read_dt(&cfg->i2c, LSM6DSV16BX_REG_OUTX_L_G, raw, 12)
+		       : i2c_burst_read_dt(&cfg->i2c, LSM6DSV16BX_REG_OUTZ_L_A, raw, 6);
 
 	if (ret == 0) {
-		lsm6dsv16bx_xyz(raw, data->xyz);
+		lsm6dsv16bx_xyz(gyro ? &raw[6] : raw, data->xyz);
+		if (gyro) {
+			lsm6dsv16bx_gyro_xyz(raw, data->gyro);
+		}
 	}
 	return ret;
 }
@@ -98,10 +130,107 @@ static int lsm6dsv16bx_channel_get(const struct device *dev, enum sensor_channel
 	}
 }
 
+static bool tap_rate(const struct device *dev, uint32_t mhz)
+{
+	const struct lsm6dsv16bx_cfg *cfg = dev->config;
+
+	return mhz > 0 && mhz <= cfg->lp_max_mhz;
+}
+
+/* CTRL1 for the asked rate, or for watching taps */
+static int ctrl1(const struct device *dev, uint32_t mhz, bool tap)
+{
+	const struct lsm6dsv16bx_cfg *cfg = dev->config;
+
+	return tap ? lsm6dsv16bx_ctrl1(LSM6DSV16BX_TAP_ODR_MHZ, LSM6DSV16BX_TAP_ODR_MHZ)
+		   : lsm6dsv16bx_ctrl1(mhz, cfg->lp_max_mhz);
+}
+
+/* INT1 and the reads: data-ready, or taps with the timer reading */
+static int route(const struct device *dev)
+{
+	const struct lsm6dsv16bx_cfg *cfg = dev->config;
+	struct lsm6dsv16bx_data *data = dev->data;
+	bool tap = data->tap_cb && data->tap_ths && data->handler && tap_rate(dev, data->odr_mhz);
+	int ret = 0;
+
+	(void)gpio_pin_interrupt_configure_dt(&cfg->int1, GPIO_INT_DISABLE);
+	k_timer_stop(&data->tap_read);
+	if (tap || data->tapping) {
+		struct lsm6dsv16bx_reg w[LSM6DSV16BX_TAP_WRITES];
+
+		lsm6dsv16bx_tap_regs(data->tap_axis, tap ? data->tap_ths : 0, w);
+		for (size_t i = 0; i < ARRAY_SIZE(w) && ret == 0; i++) {
+			ret = wr(dev, w[i].reg, w[i].val);
+		}
+		if (ret == 0) {
+			ret = wr(dev, LSM6DSV16BX_REG_CTRL1, (uint8_t)ctrl1(dev, data->odr_mhz, tap));
+		}
+		data->tapping = tap;
+		data->unchecked = 0;
+	}
+	if (ret == 0) {
+		ret = wr(dev, LSM6DSV16BX_REG_INT1_CTRL,
+			 data->handler && !tap ? LSM6DSV16BX_INT1_DRDY_XL : 0);
+	}
+	if (ret == 0 && data->handler) {
+		ret = gpio_pin_interrupt_configure_dt(&cfg->int1, GPIO_INT_EDGE_TO_ACTIVE);
+	}
+	if (tap) {
+		/* also after a failed write: the reads then fail or go stale, and the stall watch
+		 * sets the chip up again */
+		k_timeout_t every = K_USEC(1000000000ULL / data->odr_mhz);
+
+		k_timer_start(&data->tap_read, every, every);
+	}
+	return ret;
+}
+
+/* CTRL2 for what is asked at the present rate; written only when it changes, as each start
+ * costs the settling time */
+static int gyro_apply(const struct device *dev)
+{
+	const struct lsm6dsv16bx_cfg *cfg = dev->config;
+	struct lsm6dsv16bx_data *data = dev->data;
+	int c2 = data->gyro_on ? lsm6dsv16bx_ctrl2(data->odr_mhz, cfg->lp_max_mhz) : 0;
+	int ret = 0;
+
+	if (c2 < 0) {
+		return -EINVAL;
+	}
+	if (c2 == data->ctrl2) {
+		return 0;
+	}
+	if (data->ctrl2 == 0) {
+		ret = wr(dev, LSM6DSV16BX_REG_CTRL6, LSM6DSV16BX_FS_G_1000DPS);
+	}
+	ret = ret ? ret : wr(dev, LSM6DSV16BX_REG_CTRL2, (uint8_t)c2);
+	if (ret == 0) {
+		data->ctrl2 = (uint8_t)c2;
+		data->gyro_ready = k_uptime_get() + LSM6DSV16BX_GYRO_SETTLE_MS;
+	}
+	return ret;
+}
+
+int lsm6dsv16bx_gyro_set(const struct device *dev, bool on)
+{
+	struct lsm6dsv16bx_data *data = dev->data;
+
+	data->gyro_on = on;
+	return lsm6dsv16bx_ready(dev) ? gyro_apply(dev) : -ENODEV;
+}
+
+bool lsm6dsv16bx_gyro_get(const struct device *dev, int16_t xyz[3])
+{
+	const struct lsm6dsv16bx_data *data = dev->data;
+
+	memcpy(xyz, data->gyro, sizeof(data->gyro));
+	return data->ctrl2 != 0 && k_uptime_get() >= data->gyro_ready;
+}
+
 static int lsm6dsv16bx_attr_set(const struct device *dev, enum sensor_channel chan,
 				enum sensor_attribute attr, const struct sensor_value *val)
 {
-	const struct lsm6dsv16bx_cfg *cfg = dev->config;
 	struct lsm6dsv16bx_data *data = dev->data;
 
 	if (chan != SENSOR_CHAN_ACCEL_XYZ || attr != SENSOR_ATTR_SAMPLING_FREQUENCY ||
@@ -109,7 +238,7 @@ static int lsm6dsv16bx_attr_set(const struct device *dev, enum sensor_channel ch
 		return -ENOTSUP;
 	}
 	uint32_t mhz = (uint32_t)val->val1 * 1000U + (uint32_t)val->val2 / 1000U;
-	int c1 = lsm6dsv16bx_ctrl1(mhz, cfg->lp_max_mhz);
+	int c1 = ctrl1(dev, mhz, data->tapping && tap_rate(dev, mhz));
 
 	if (c1 < 0) {
 		LOG_ERR("no %u mHz rate", mhz);
@@ -119,6 +248,7 @@ static int lsm6dsv16bx_attr_set(const struct device *dev, enum sensor_channel ch
 
 	if (ret == 0) {
 		data->odr_mhz = mhz;
+		ret = gyro_apply(dev);
 	}
 	return ret;
 }
@@ -139,28 +269,58 @@ static void lsm6dsv16bx_isr(const struct device *port, struct gpio_callback *cb,
 
 	ARG_UNUSED(port);
 	ARG_UNUSED(pins);
+	if (data->tapping) {
+		data->tap_ms = k_uptime_get_32();
+		k_work_submit(&data->tap_work);
+	} else {
+		k_work_submit(&data->work);
+	}
+}
+
+static void tap_work_fn(struct k_work *work)
+{
+	struct lsm6dsv16bx_data *data = CONTAINER_OF(work, struct lsm6dsv16bx_data, tap_work);
+	lsm6dsv16bx_tap_cb cb = data->tap_cb;
+
+	if (cb) {
+		cb(data->tap_ms);
+	}
+}
+
+static void tap_read_fn(struct k_timer *timer)
+{
+	struct lsm6dsv16bx_data *data = CONTAINER_OF(timer, struct lsm6dsv16bx_data, tap_read);
+
 	k_work_submit(&data->work);
+}
+
+int lsm6dsv16bx_tap_set(const struct device *dev, uint8_t axis, uint8_t threshold,
+			lsm6dsv16bx_tap_cb cb)
+{
+	struct lsm6dsv16bx_data *data = dev->data;
+
+	if (axis > 2 || threshold > 31) {
+		return -EINVAL;
+	}
+	data->tap_axis = axis;
+	data->tap_ths = cb ? threshold : 0;
+	data->tap_cb = cb;
+	/* with no data-ready asked for, nothing runs: the next trigger_set takes it up */
+	return data->handler ? route(dev) : 0;
 }
 
 static int lsm6dsv16bx_trigger_set(const struct device *dev, const struct sensor_trigger *trig,
 				   sensor_trigger_handler_t handler)
 {
-	const struct lsm6dsv16bx_cfg *cfg = dev->config;
 	struct lsm6dsv16bx_data *data = dev->data;
 
 	if (trig->type != SENSOR_TRIG_DATA_READY ||
 	    (trig->chan != SENSOR_CHAN_ACCEL_XYZ && trig->chan != SENSOR_CHAN_ALL)) {
 		return -ENOTSUP;
 	}
-	(void)gpio_pin_interrupt_configure_dt(&cfg->int1, GPIO_INT_DISABLE);
 	data->handler = handler;
 	data->trig = trig;
-	int ret = wr(dev, LSM6DSV16BX_REG_INT1_CTRL, handler ? LSM6DSV16BX_INT1_DRDY_XL : 0);
-
-	if (ret == 0 && handler) {
-		ret = gpio_pin_interrupt_configure_dt(&cfg->int1, GPIO_INT_EDGE_TO_ACTIVE);
-	}
-	return ret;
+	return route(dev);
 }
 
 static DEVICE_API(sensor, lsm6dsv16bx_api) = {
@@ -178,6 +338,9 @@ static int lsm6dsv16bx_setup(const struct device *dev)
 	int ret;
 
 	data->ready = false;
+	data->ctrl2 = 0;
+	data->tapping = false; /* the reset below clears the tap registers too */
+	k_timer_stop(&data->tap_read);
 	k_msleep(BOOT_MS);
 	ret = i2c_reg_read_byte_dt(&cfg->i2c, LSM6DSV16BX_REG_WHO_AM_I, &id);
 	if (ret || id != LSM6DSV16BX_WHO_AM_I_VAL) {
@@ -238,6 +401,8 @@ static int lsm6dsv16bx_init(const struct device *dev)
 
 	data->dev = dev;
 	k_work_init(&data->work, lsm6dsv16bx_work);
+	k_work_init(&data->tap_work, tap_work_fn);
+	k_timer_init(&data->tap_read, tap_read_fn, NULL);
 	if (!i2c_is_ready_dt(&cfg->i2c) || !gpio_is_ready_dt(&cfg->int1)) {
 		return -ENODEV;
 	}

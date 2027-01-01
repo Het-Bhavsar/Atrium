@@ -24,7 +24,13 @@ class McumgrTransport implements DfuTransport {
   static const stallTimeout = Duration(seconds: 60);
 
   @override
-  Future<void> upload(String deviceId, Uint8List image, Uint8List hash, {required void Function(int sent, int total) onProgress, void Function()? onReset}) async {
+  Future<void> upload(
+    String deviceId,
+    Uint8List image,
+    Uint8List hash, {
+    required void Function(int sent, int total) onProgress,
+    void Function()? onReset,
+  }) async {
     _cancelled = false;
     final m = await mcu.FirmwareUpdateManagerFactory().getUpdateManager(deviceId);
     _manager = m;
@@ -117,7 +123,7 @@ OtaFailure otaErrorFor(String raw) {
     return const OtaFailure('The pod stopped the update because its battery is low. Put it on the Plinth, then try again.');
   }
   if (t.contains('encrypt') || t.contains('authenticat') || t.contains('bond') || t.contains('pairing')) {
-    return const OtaFailure("The pod didn't accept this phone's pairing for the update. Open Device, let it reconnect, then try again.");
+    return const OtaFailure("The pod didn't accept this phone's pairing for the update. Open Pod, let it reconnect, then try again.");
   }
   if (t.contains('disconnect') || t.contains('connection') || t.contains('timeout') || t.contains('timed out') || t.contains('not connected')) {
     return const OtaLinkLost('The link to the pod dropped during the upload.');

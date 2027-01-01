@@ -21,9 +21,13 @@ import UserNotifications
     if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "AtriumPodHost") {
       let host = PodHost(messenger: registrar.messenger())
       PodHostApiSetup.setUp(binaryMessenger: registrar.messenger(), api: host)
+      ScreenHostApiSetup.setUp(binaryMessenger: registrar.messenger(), api: ScreenHost())
       FilesHostApiSetup.setUp(binaryMessenger: registrar.messenger(), api: FilesHost())
       PermissionHostApiSetup.setUp(binaryMessenger: registrar.messenger(), api: PermissionHost(pod: host))
+      SpeechHostApiSetup.setUp(binaryMessenger: registrar.messenger(), api: SpeechHost(messenger: registrar.messenger()))
       podHost = host
+      // So a tap on one of the app's notifications reaches Flutter.
+      UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate
     }
   }
 }
@@ -38,6 +42,11 @@ final class FilesHost: FilesHostApi {
     values.isExcludedFromBackup = true
     try url.setResourceValues(values)
   }
+}
+
+/// Keeps the screen on during a workout or a labelled clip.
+final class ScreenHost: ScreenHostApi {
+  func keepOn(on: Bool) throws { UIApplication.shared.isIdleTimerDisabled = on }
 }
 
 /// Permissions, asked at the onboarding step that explains them: Bluetooth (CoreBluetooth asks when the pod link

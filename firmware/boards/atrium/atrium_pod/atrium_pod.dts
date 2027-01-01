@@ -156,7 +156,7 @@
 	};
 
 	/* U11 LSM6DSV16BX (owner decision 2026-11-17; was the LSM6DSOX), power island, same land
-	 * and position. WHO_AM_I 0x71. Driver: firmware/drivers/lsm6dsv16bx, accelerometer only.
+	 * and position. WHO_AM_I 0x71. Driver: firmware/drivers/lsm6dsv16bx. The gyroscope runs on request.
 	 * Tied on EVT (DS13771 Table 1): TDMout, BCLK, AH1/Qvar1 and AH2/Qvar2 to GND; WCLK and
 	 * INT2 open. So TDM and Qvar are not available and the firmware never enables them. */
 	imu: lsm6dsv16bx@6a {

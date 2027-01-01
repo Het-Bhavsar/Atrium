@@ -2,9 +2,11 @@
  * Copyright (c) 2026 Het Bhavsar
  * SPDX-License-Identifier: Apache-2.0
  *
- * Vibration capture, research modes 10 and 11 (docs/ble_gatt.md 4.4): the LSM6DSV16BX
- * accelerometer alone in high-performance mode at 3840 or 7680 Hz, +-2 g, LPF2 off, batched in
- * its FIFO and read in bursts; one axis goes out on Vibration Data (0x0207). Register writes,
+ * Vibration capture, research modes 10 to 12 (docs/ble_gatt.md 4.4): the LSM6DSV16BX
+ * accelerometer in high-performance mode at 3840 or 7680 Hz, +-2 g, LPF2 off, batched in
+ * its FIFO and read in bursts; one axis goes out on Vibration Data (0x0207). Modes 10 and 11 run
+ * the accelerometer alone. Mode 12 batches the gyroscope at 120 Hz in the same FIFO and also
+ * hands over the accelerometer's three axes, averaged down to 120 Hz. Register writes,
  * FIFO parsing and the packet layout are here, in plain C, so the host tests pin them; the I2C
  * and the drain thread are in hw/sensors.c. Register facts: ST's lsm6dsv16bx-pid register
  * driver (lsm6dsv16bx_reg.h) and its FIFO example, data sheet DS13771. The FIFO is read with
@@ -25,6 +27,8 @@
 #define VIB_REG_FIFO_CTRL3   0x09 /* BDR_XL[3:0], BDR_GY[7:4] */
 #define VIB_REG_FIFO_CTRL4   0x0A /* FIFO_MODE[2:0]: 000 bypass, 001 FIFO (stop when full) */
 #define VIB_REG_CTRL1        0x10 /* ODR_XL[3:0], OP_MODE_XL[6:4]: 000 high-performance */
+#define VIB_REG_CTRL2        0x11 /* ODR_G[3:0], OP_MODE_G[6:4]: 000 high-performance */
+#define VIB_REG_CTRL6        0x15 /* FS_G[3:0]: 0011 = +-1000 dps */
 #define VIB_REG_CTRL8        0x17 /* FS_XL[1:0]: 00 = +-2 g; HP_LPF2_XL_BW[7:5] */
 #define VIB_REG_CTRL9        0x18 /* LPF2_XL_EN[3] */
 #define VIB_REG_FIFO_STATUS1 0x1B /* DIFF_FIFO[7:0], then FIFO_STATUS2 */
@@ -37,6 +41,7 @@
 #define VIB_WORD        7
 #define VIB_BURST_WORDS 36
 #define VIB_WTM         VIB_BURST_WORDS
+#define VIB_TAG_GY_NC   0x01 /* gyroscope, not compressed */
 #define VIB_TAG_XL_NC   0x02 /* accelerometer, not compressed (lsm6dsv16bx_fifo_tag_t) */
 
 /* Vibration Data notification: 14-byte header, then up to 115 samples (a 247-byte ATT MTU) */
@@ -52,7 +57,7 @@ struct vib_reg {
 	uint8_t val;
 };
 
-#define VIB_MAX_WRITES 12
+#define VIB_MAX_WRITES 14
 
 /* CTRL1 ODR_XL and FIFO_CTRL3 BDR_XL code: 0xB (3840 Hz) or 0xC (7680 Hz); 0 for other modes */
 uint8_t vib_odr_code(enum pod_mode m);
@@ -64,8 +69,8 @@ uint16_t vib_rate_hz(enum pod_mode m);
  * The writes that take the accelerometer from mode `from` to mode `to`. Leaving a vibration
  * mode powers the accelerometer down, empties the FIFO and stops batching; the driver's rate
  * call for the next mode then writes CTRL1 whole (rate and power mode). Entering one powers
- * down, sets the watermark and the batch rate, starts FIFO mode, sets +-2 g and LPF2 off, and
- * then the ODR in high-performance mode. Other pairs need no writes. Returns the count.
+ * down, sets the watermark and the batch rates, starts FIFO mode, sets +-2 g and LPF2 off, and
+ * then the ODR in high-performance mode. The gyroscope is off but for mode 12. Other pairs need no writes. Returns the count.
  */
 size_t vib_transition(enum pod_mode from, enum pod_mode to, struct vib_reg out[VIB_MAX_WRITES]);
 
@@ -85,7 +90,7 @@ struct vib_hdr {
 	uint16_t rate_hz; /* nominal ODR */
 	uint32_t t_ms;    /* uptime ms of the first sample [ASSUMED within one sample] */
 	uint32_t index;   /* FIFO sample count of the first sample since the capture started */
-	uint8_t mode;     /* 10 or 11 */
+	uint8_t mode;     /* 10, 11 or 12 */
 	uint8_t flags;    /* VIB_FLAG_* */
 };
 
@@ -95,6 +100,15 @@ int vib_decode(const uint8_t *p, size_t len, struct vib_hdr *h, int16_t *s, size
 
 typedef void (*vib_emit_t)(const uint8_t *pkt, size_t len, void *user);
 
+/* Mode 12's other signals, at aux_mhz: raw counts in chip order x, y, z, and the sample's uptime.
+ * VIB_ACCEL is the mean of the accelerometer samples since the last one (0.061 mg per count),
+ * VIB_GYRO a gyroscope sample (0.035 dps per count). */
+enum vib_aux {
+	VIB_ACCEL,
+	VIB_GYRO,
+};
+typedef void (*vib_aux_t)(enum vib_aux kind, const int16_t xyz[3], uint64_t t_us);
+
 struct vib_cap {
 	uint8_t mode;
 	uint8_t axis; /* chip axis, 0 x, 1 y, 2 z (the FIFO word holds z, y, x) */
@@ -102,6 +116,10 @@ struct vib_cap {
 	uint8_t max;  /* samples per notification */
 	uint16_t hz;
 	uint32_t imu_mhz;
+	uint32_t aux_mhz; /* 0: no gyroscope words, no means */
+	vib_aux_t aux;    /* set after vib_cap_start(); may stay NULL */
+	int32_t sum[3];
+	uint16_t sum_n;
 	uint16_t seq;
 	uint32_t index; /* index of the next sample from the FIFO */
 	uint8_t flags;  /* for the packet being filled */

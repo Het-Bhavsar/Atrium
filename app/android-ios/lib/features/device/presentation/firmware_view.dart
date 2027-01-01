@@ -125,7 +125,7 @@ class _RealFirmwareViewState extends ConsumerState<RealFirmwareView> {
 
     return PlainPage(
       title: 'Pod software',
-      back: 'Device',
+      back: 'Pod',
       children: [
         if (!kRealData) ...[
           Text('Demo: a simulated pod, so nothing is downloaded or sent. Every step below is the real one.', style: AtriumType.secondary(t.ink2)),
@@ -139,7 +139,10 @@ class _RealFirmwareViewState extends ConsumerState<RealFirmwareView> {
               const SizedBox(height: Space.s),
               _VersionRow(name: 'Latest release', value: r?.version.toString() ?? (s.working ? '…' : 'None found')),
               // Notes only when there is something to install: a release can carry the same pod image with notes about other parts.
-              if (r != null && r.notes.isNotEmpty && s.phase == OtaPhase.available) ...[const SizedBox(height: Space.m), Text(_trim(r.notes), style: AtriumType.secondary(t.ink))],
+              if (r != null && r.notes.isNotEmpty && s.phase == OtaPhase.available) ...[
+                const SizedBox(height: Space.m),
+                Text(_trim(r.notes), style: AtriumType.secondary(t.ink)),
+              ],
             ],
           ),
         ),

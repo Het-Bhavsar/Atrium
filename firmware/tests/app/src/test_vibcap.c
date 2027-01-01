@@ -228,7 +228,7 @@ static void burst(struct imu_sim *m, struct vib_cap *c, uint16_t level, size_t n
  * packets keep their true times (vib_cap_clock), not the read time. */
 ZTEST(vibcap, test_stopped_fifo_keeps_true_time)
 {
-	const uint16_t cap = 438; /* the LSM6DSOX's 3 kB / 7 B, kept [VERIFY the LSM6DSV16BX FIFO depth] */
+	const uint16_t cap = 256; /* words (ST AN5845 Rev 2, 8) */
 	struct vib_cap c;
 	struct imu_sim m = {.mhz = 7680000, .t0_us = 1000000};
 	uint64_t t = m.t0_us + 20000;
@@ -241,7 +241,7 @@ ZTEST(vibcap, test_stopped_fifo_keeps_true_time)
 	zassert_equal(vib_cap_clock(&c, &fs, false, VIB_BURST_WORDS, t), t, "running: read time");
 	burst(&m, &c, fs.level, VIB_BURST_WORDS, t);
 
-	/* held off 100 ms: the FIFO filled about 35 ms ago and stopped */
+	/* held off 100 ms: the FIFO filled about 65 ms ago and stopped */
 	t += 100000;
 	uint32_t newest = m.taken_read + cap - 1;
 	uint64_t newest_us = m.t0_us + (uint64_t)newest * 1000000000ULL / m.mhz;
@@ -263,7 +263,7 @@ ZTEST(vibcap, test_stopped_fifo_keeps_true_time)
 		level -= (uint16_t)n;
 		t += 6000;
 	}
-	zassert_true(got.count >= 3);
+	zassert_true(got.count >= 2);
 	for (int i = 0; i < got.count; i++) {
 		uint64_t true_us = m.t0_us + (uint64_t)got.h[i].index * 1000000000ULL / m.mhz;
 		int64_t err = (int64_t)got.h[i].t_ms * 1000 - (int64_t)true_us;
@@ -398,7 +398,15 @@ static void check_mode(const struct imu_regs *s, enum pod_mode m)
 		zassert_equal(op, 0, "high-performance");
 		zassert_equal(s->r[VIB_REG_CTRL8] & 0x03, 0, "+-2 g");
 		zassert_equal(s->r[VIB_REG_CTRL9] & 0x08, 0, "LPF2 off");
-		zassert_equal(s->r[VIB_REG_FIFO_CTRL3], vib_odr_code(m), "accelerometer only");
+		if (m == MODE_RESEARCH_ALL) {
+			/* BDR_GY 120 Hz beside it; the gyroscope at 120 Hz, high-performance, 1000 dps */
+			zassert_equal(s->r[VIB_REG_FIFO_CTRL3], 0x6B);
+			zassert_equal(s->r[VIB_REG_CTRL2], 0x06);
+			zassert_equal(s->r[VIB_REG_CTRL6], 0x03);
+		} else {
+			zassert_equal(s->r[VIB_REG_FIFO_CTRL3], vib_odr_code(m), "accelerometer only");
+			zassert_equal(s->r[VIB_REG_CTRL2], 0, "no gyroscope");
+		}
 		zassert_equal(s->r[VIB_REG_FIFO_CTRL4] & 0x07, VIB_FIFO_FIFO_MODE);
 		zassert_equal(s->r[VIB_REG_FIFO_CTRL1], VIB_WTM);
 		zassert_equal(s->r[VIB_REG_FIFO_CTRL2], 0, "no compression");
@@ -411,6 +419,7 @@ static void check_mode(const struct imu_regs *s, enum pod_mode m)
 		      mode_get(m)->name);
 	zassert_equal(s->r[VIB_REG_FIFO_CTRL4] & 0x07, 0, "%s: bypass", mode_get(m)->name);
 	zassert_equal(s->r[VIB_REG_FIFO_CTRL3], 0, "%s", mode_get(m)->name);
+	zassert_equal(s->r[VIB_REG_CTRL2], 0, "%s: no gyroscope left on", mode_get(m)->name);
 }
 
 ZTEST(vibcap, test_mode_switch_in_and_out)
@@ -457,4 +466,108 @@ ZTEST(vibcap, test_stream_size)
 
 		zassert_true(m->stream_bps + pkts * VIB_HDR_LEN < (i ? 16400 : 8200));
 	}
+}
+
+/* ---- mode 12: gyroscope words in the same FIFO, and the three axes averaged down ---- */
+
+static struct {
+	int16_t v[2][600][3];
+	uint64_t t[2][600];
+	int n[2];
+} aux;
+
+static void aux_collect(enum vib_aux kind, const int16_t xyz[3], uint64_t t_us)
+{
+	zassert_true(aux.n[kind] < 600);
+	memcpy(aux.v[kind][aux.n[kind]], xyz, 3 * sizeof(int16_t));
+	aux.t[kind][aux.n[kind]++] = t_us;
+}
+
+/* One second of the chip: the gyroscope's word j follows the accelerometer's word 32 j, as both
+ * rates come from one clock. Sample i of the accelerometer is made at 1 s + i / 3840. */
+ZTEST(vibcap, test_all_signals_through_one_fifo)
+{
+	static uint8_t raw[(3840 + 120) * VIB_WORD];
+	struct vib_cap c;
+	size_t n = 0;
+
+	for (int i = 0; i < 3840; i++) {
+		word(&raw[n++ * VIB_WORD], VIB_TAG_XL_NC, (int16_t)(100 + i % 32), (int16_t)(-i), (int16_t)i);
+		if (i % 32 == 0) {
+			int j = i / 32;
+			/* the gyroscope's word runs x, y, z */
+			word(&raw[n++ * VIB_WORD], VIB_TAG_GY_NC, (int16_t)(3000 + j), (int16_t)(2000 + j),
+			     (int16_t)(1000 + j));
+		}
+	}
+	memset(&got, 0, sizeof(got));
+	memset(&aux, 0, sizeof(aux));
+	vib_cap_start(&c, MODE_RESEARCH_ALL, 2, false, 244);
+	c.aux = aux_collect;
+	for (size_t at = 0; at < n; at += VIB_BURST_WORDS) {
+		size_t k = MIN(n - at, VIB_BURST_WORDS);
+		/* read as the last of these words is made */
+		uint64_t t = 1000000 + (uint64_t)(at + k - 1) * 1000000 / 3960;
+
+		vib_cap_burst(&c, &raw[at * VIB_WORD], k, (uint16_t)k, t, collect, NULL);
+	}
+	/* the vibration stream is as in mode 10: every sample, in order, no flag */
+	int s = 0;
+
+	for (int p = 0; p < got.count; p++) {
+		zassert_equal(got.h[p].mode, 12);
+		zassert_equal(got.h[p].rate_hz, 3840);
+		zassert_equal(got.h[p].flags, 0, "a gyroscope word is not a skipped word");
+		zassert_equal(got.h[p].index, (uint32_t)s);
+		zassert_within((int64_t)got.h[p].t_ms * 1000, 1000000 + (int64_t)s * 1000000 / 3840, 1500);
+		for (int i = 0; i < got.n[p]; i++) {
+			zassert_equal(got.s[p][i], (int16_t)s++);
+		}
+	}
+	zassert_equal(s, 3840 / 115 * 115);
+	/* 120 of each of the others, in the chip's axes, at their own times */
+	zassert_equal(aux.n[VIB_GYRO], 120);
+	zassert_equal(aux.n[VIB_ACCEL], 120);
+	for (int j = 0; j < 120; j++) {
+		int64_t t = 1000000 + (int64_t)j * 1000000 / 120;
+
+		zassert_equal(aux.v[VIB_GYRO][j][0], 1000 + j, "x");
+		zassert_equal(aux.v[VIB_GYRO][j][1], 2000 + j, "y");
+		zassert_equal(aux.v[VIB_GYRO][j][2], 3000 + j, "z");
+		zassert_within((int64_t)aux.t[VIB_GYRO][j], t, 600);
+		/* the mean of 32, dated to their middle */
+		zassert_equal(aux.v[VIB_ACCEL][j][0], 115);
+		zassert_equal(aux.v[VIB_ACCEL][j][2], 32 * j + 15);
+		zassert_within((int64_t)aux.t[VIB_ACCEL][j], t + 4036, 600);
+	}
+}
+
+ZTEST(vibcap, test_mean_does_not_cross_a_gap)
+{
+	struct vib_cap c;
+	uint8_t raw[32 * VIB_WORD];
+
+	memset(&aux, 0, sizeof(aux));
+	vib_cap_start(&c, MODE_RESEARCH_ALL, 2, false, 244);
+	c.aux = aux_collect;
+	for (int i = 0; i < 32; i++) {
+		word(&raw[i * VIB_WORD], VIB_TAG_XL_NC, 0, 0, 8000);
+	}
+	vib_cap_burst(&c, raw, 20, 20, 2000000, collect, NULL);
+	vib_cap_gap(&c, collect, NULL);
+	for (int i = 0; i < 32; i++) {
+		word(&raw[i * VIB_WORD], VIB_TAG_XL_NC, 0, 0, -8000);
+	}
+	vib_cap_burst(&c, raw, 31, 31, 3000000, collect, NULL);
+	zassert_equal(aux.n[VIB_ACCEL], 0);
+	vib_cap_burst(&c, raw, 1, 1, 3000260, collect, NULL);
+	zassert_equal(aux.n[VIB_ACCEL], 1);
+	zassert_equal(aux.v[VIB_ACCEL][0][2], -8000, "only samples from after the gap");
+	/* modes 10 and 11 hand over nothing, and a gyroscope word there is still a wrong word */
+	vib_cap_start(&c, MODE_RESEARCH_VIB3K3, 2, false, 244);
+	c.aux = aux_collect;
+	word(raw, VIB_TAG_GY_NC, 1, 2, 3);
+	vib_cap_burst(&c, raw, 32, 32, 4000000, collect, NULL);
+	zassert_equal(aux.n[VIB_ACCEL] + aux.n[VIB_GYRO], 1);
+	zassert_equal(c.flags, VIB_FLAG_SKIPPED);
 }

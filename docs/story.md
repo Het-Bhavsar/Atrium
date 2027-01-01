@@ -40,7 +40,7 @@ grid. They were routed by hand, RF first: a 50 Ω coplanar feed with arc bends t
 copper on every layer, Nordic's reference layout around the radio, solid ground planes and stitching, and EMC rules
 written down before the first track. The flex keeps single-layer bend zones and a steel stiffener under the contacts.
 
-The enclosure followed: a satin silver-grey capsule with a flat top, a base that holds a hidden 0.15 mm skin pad, a
+The enclosure followed: a satin silver-grey pod with a flat top, a base that holds a hidden skin pad, a
 Plinth that charges it on magnets either way round, and a pocket case with its own small MCU. Then the production
 files: Gerbers checked layer by layer, stencil apertures checked per pad, and a 4 × 5 panel that carries both islands
 so a first build is one order.
@@ -50,7 +50,13 @@ so a first build is one order.
 The pod firmware runs on Zephyr with unit tests for every signal block. The case firmware runs on a CH32V003. The
 phone app, in Flutter for Android and iOS, works without an account or a server: the data stays on the phone.
 
+## The first boards
+
+The islands were fabricated, assembled and X-rayed by JLCPCB on a small panel of two pods, and the flexes were made with
+their steel stiffener. They arrived on 1 January 2027, with the charging-case boards. The same day a Nordic USB dongle was turned into the pod's 1.8 V
+programmer ([guide](getting-started-nordic.md)), and the first flex went under the iron.
+
 ## What is next
 
-First units, then measurements: signal quality on real heads, battery life in each mode, comfort over a night and a
+First power and the first flash, then complete pods, then measurements: signal quality on real heads, battery life in each mode, comfort over a night and a
 day. The [roadmap](roadmap.md) lists the steps, and [open-items.md](open-items.md) the engineering questions still open.

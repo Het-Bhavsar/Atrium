@@ -19,7 +19,6 @@ library;
 
 import 'dart:math' as math;
 
-
 const String scoresVersion = 'scores_v0';
 
 /// Nights before a baseline exists (ML note, I).

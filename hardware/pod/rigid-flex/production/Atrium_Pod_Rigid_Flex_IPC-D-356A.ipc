@@ -1,0 +1,774 @@
+C  Project Name:Atrium
+C  Board Name:
+C  PCB Name:Pod_Islands_Panel_4x5_PCB_2
+C  Date:2027/01/01
+C  Time:22:37:23
+C  --------------- Layer Stackup --------------------
+C  Top Layer
+C  Inner1
+C  Inner2
+C  Inner3
+C  Inner4
+C  Bottom Layer
+C  ------------- Replace The Group ------------------
+C  --------------------------------------------------
+P  JOB 
+P  CODE  UTF-8
+P  UNITS  CUST 1
+P  TITLE  
+P  NUM   1.0
+P  REV   A
+P  VER   IPC-D-356A
+327NRESET_TP              -TP1       PA01X 017051Y 008900X0599Y         S2
+327PPG_GPIO               -TP2       PA06X 017150Y 008951X0500Y         S1
+327CELL_P                 -BT1       PA01X-000502Y 003200X1001Y1199R000 S2
+327CELL_N                 -BT2       PA01X-000502Y 007800X1001Y1199R000 S2
+367N/C                    -H1   D0600UA00X 003720Y 002025X0600Y         S0
+367N/C                    -H2   D0600UA00X 003720Y 008975X0600Y         S0
+367N/C                    -H3   D0600UA00X 010370Y 002025X0600Y         S0
+367N/C                    -H4   D0600UA00X 010370Y 008975X0600Y         S0
+327N/C              ANT1  -1         PA01X 019400Y 004562X0700Y0900R090 S2
+327ANT_FEED         ANT1  -2         PA01X 019400Y 006438X0700Y0900R090 S2
+327GND              C1    -2         PA01X 017502Y 002300X0368Y0324R180 S2
+327XC1              C1    -1         PA01X 018050Y 002300X0368Y0324R180 S2
+327GND              C2    -2         PA01X 016460Y 003476X0368Y0324R270 S2
+327XC2              C2    -1         PA01X 016460Y 004024X0368Y0324R270 S2
+327GND              C3    -2         PA01X 017300Y 006401X0368Y0324R090 S2
+327ANT_NRF          C3    -1         PA01X 017300Y 005853X0368Y0324R090 S2
+327GND              C4    -2         PA01X 014819Y 003620X0368Y0324R000 S2
+327DEC1             C4    -1         PA01X 014270Y 003620X0368Y0324R000 S2
+327GND              C5    -2         PA01X 014223Y 008694X0368Y0324R090 S2
+327VDD_1V8          C5    -1         PA01X 014223Y 008146X0368Y0324R090 S2
+327GND              C6    -2         PA01X 017724Y 004860X0368Y0324R000 S2
+327DEC3             C6    -1         PA01X 017176Y 004860X0368Y0324R000 S2
+327GND              C7    -2         PA01X 015979Y 003717X0368Y0324R270 S2
+327DEC2             C7    -1         PA01X 015979Y 004265X0368Y0324R270 S2
+327GND              C8    -2         PA01X 014823Y 004150X0368Y0324R000 S2
+327VDD_1V8          C8    -1         PA01X 014275Y 004150X0368Y0324R000 S2
+327GND              C9    -2         PA01X 015260Y 003722X0368Y0324R270 S2
+327DEC4             C9    -1         PA01X 015260Y 004270X0368Y0324R270 S2
+327GND              C10   -2         PA01X 014550Y 009874X0368Y0324R090 S2
+327TH1_SENSE        C10   -1         PA01X 014550Y 009326X0368Y0324R090 S2
+327GND              C12   -2         PA01X 016700Y 002424X0368Y0324R090 S2
+327VSYS_SENSE       C12   -1         PA01X 016700Y 001876X0368Y0324R090 S2
+327GND              C20   -2         PA06X 015624Y 001700X0368Y0324R000 S1
+327VSYS             C20   -1         PA06X 015076Y 001700X0368Y0324R000 S1
+327GND              C21   -2         PA06X 014230Y 002346X0368Y0324R270 S1
+327VDD_1V8          C21   -1         PA06X 014230Y 002894X0368Y0324R270 S1
+327GND              C30   -2         PA01X 015730Y 001290X0500Y0540R180 S2
+327VSYS             C30   -1         PA01X 016570Y 001290X0500Y0540R180 S2
+327GND              C31   -2         PA01X 018400Y 008074X0368Y0324R090 S2
+327PPG_VLDO         C31   -1         PA01X 018400Y 007526X0368Y0324R090 S2
+327GND              C32   -2         PA06X 015546Y 002250X0368Y0324R180 S1
+327PPG_VREF         C32   -1         PA06X 016094Y 002250X0368Y0324R180 S1
+327GND              C40   -2         PA01X 018511Y 005355X0368Y0324R270 S2
+327ANT_FEED         C40   -1         PA01X 018511Y 005903X0368Y0324R270 S2
+327GND              C42   -2         PA01X 017775Y 007444X0368Y0324R090 S2
+327RF_50R           C42   -1         PA01X 017775Y 006896X0368Y0324R090 S2
+327DCC              L1    -1         PA01X 015900Y 002100X0800Y0864R000 S2
+327DCC_L            L1    -2         PA01X 014500Y 002100X0800Y0864R000 S2
+327DCC_L            L2    -1         PA01X 014455Y 003000X0790Y0540R000 S2
+327DEC4             L2    -2         PA01X 015545Y 003000X0790Y0540R000 S2
+327ANT_NRF          L3    -1         PA01X 017775Y 005359X0368Y0324R090 S2
+327RF_50R           L3    -2         PA01X 017775Y 005907X0368Y0324R090 S2
+327I2C_SDA          R1    -2         PA06X 014300Y 008892X0303Y0324R090 S1
+327VDD_1V8          R1    -1         PA06X 014300Y 008408X0303Y0324R090 S1
+327I2C_SCL          R2    -2         PA06X 016008Y 009450X0303Y0324R180 S1
+327VDD_1V8          R2    -1         PA06X 016492Y 009450X0303Y0324R180 S1
+327CHG_PG           R3    -2         PA01X 014699Y 008398X0303Y0324R270 S2
+327VDD_1V8          R3    -1         PA01X 014699Y 008881X0303Y0324R270 S2
+327GND              R5    -2         PA06X 017958Y 002300X0303Y0324R180 S1
+327PPG_LDO_EN       R5    -1         PA06X 018442Y 002300X0303Y0324R180 S1
+327TH1_SENSE        R10   -2         PA06X 016058Y 008900X0303Y0324R180 S1
+327NTC_EN           R10   -1         PA06X 016542Y 008900X0303Y0324R180 S1
+327TH4_SENSE        R11   -2         PA01X 017842Y 008100X0303Y0324R000 S2
+327NTC_EN           R11   -1         PA01X 017358Y 008100X0303Y0324R000 S2
+327VSYS_SENSE       R40   -2         PA06X 016808Y 002150X0303Y0324R180 S1
+327VSYS             R40   -1         PA06X 017292Y 002150X0303Y0324R180 S1
+327GND              R41   -2         PA06X 016208Y 001600X0303Y0324R180 S1
+327VSYS_SENSE       R41   -1         PA06X 016692Y 001600X0303Y0324R180 S1
+327GND              TH1   -2         PA06X 014908Y 009550X0303Y0324R180 S1
+327TH1_SENSE        TH1   -1         PA06X 015392Y 009550X0303Y0324R180 S1
+327GND              TH4   -2         PA01X 017850Y 009002X0303Y0324R090 S2
+327TH4_SENSE        TH4   -1         PA01X 017850Y 008518X0303Y0324R090 S2
+327VDD_1V8          U1    -H7        PA01X 014200Y 007550X0170Y         S2
+327N/C              U1    -G7        PA01X 014200Y 007150X0170Y         S2
+327N/C              U1    -F7        PA01X 014200Y 006750X0170Y         S2
+327N/C              U1    -E7        PA01X 014200Y 006350X0170Y         S2
+327N/C              U1    -D7        PA01X 014200Y 005950X0170Y         S2
+327N/C              U1    -C7        PA01X 014200Y 005550X0170Y         S2
+327DEC1             U1    -B7        PA01X 014200Y 005150X0170Y         S2
+327VDD_1V8          U1    -A7        PA01X 014200Y 004750X0170Y         S2
+327IMU_INT1         U1    -H6        PA01X 014600Y 007550X0170Y         S2
+327N/C              U1    -G6        PA01X 014600Y 007150X0170Y         S2
+327N/C              U1    -F6        PA01X 014600Y 006750X0170Y         S2
+327N/C              U1    -E6        PA01X 014600Y 006350X0170Y         S2
+327TH1_SENSE        U1    -D6        PA01X 014600Y 005950X0170Y         S2
+327TH4_SENSE        U1    -C6        PA01X 014600Y 005550X0170Y         S2
+327DCC              U1    -B6        PA01X 014600Y 005150X0170Y         S2
+327DEC4             U1    -A6        PA01X 014600Y 004750X0170Y         S2
+327CHG_PG           U1    -H5        PA01X 015000Y 007550X0170Y         S2
+327N/C              U1    -G5        PA01X 015000Y 007150X0170Y         S2
+327GND              U1    -F5        PA01X 015000Y 006750X0170Y         S2
+327GND              U1    -C5        PA01X 015000Y 005550X0170Y         S2
+327N/C              U1    -B5        PA01X 015000Y 005150X0170Y         S2
+327N/C              U1    -A5        PA01X 015000Y 004750X0170Y         S2
+327I2C_SDA          U1    -H4        PA01X 015400Y 007550X0170Y         S2
+327N/C              U1    -G4        PA01X 015400Y 007150X0170Y         S2
+327N/C              U1    -F4        PA01X 015400Y 006750X0170Y         S2
+327GND              U1    -C4        PA01X 015400Y 005550X0170Y         S2
+327N/C              U1    -B4        PA01X 015400Y 005150X0170Y         S2
+327N/C              U1    -A4        PA01X 015400Y 004750X0170Y         S2
+327I2C_SCL          U1    -H3        PA01X 015800Y 007550X0170Y         S2
+327NTC_EN           U1    -G3        PA01X 015800Y 007150X0170Y         S2
+327N/C              U1    -F3        PA01X 015800Y 006750X0170Y         S2
+327GND              U1    -E3        PA01X 015800Y 006350X0170Y         S2
+327N/C              U1    -D3        PA01X 015800Y 005950X0170Y         S2
+327N/C              U1    -C3        PA01X 015800Y 005550X0170Y         S2
+327N/C              U1    -B3        PA01X 015800Y 005150X0170Y         S2
+327VSYS_SENSE       U1    -A3        PA01X 015800Y 004750X0170Y         S2
+327PPG_INT          U1    -H2        PA01X 016200Y 007550X0170Y         S2
+327PPG_LDO_EN       U1    -G2        PA01X 016200Y 007150X0170Y         S2
+327N/C              U1    -F2        PA01X 016200Y 006750X0170Y         S2
+327N/C              U1    -E2        PA01X 016200Y 006350X0170Y         S2
+327GND              U1    -D2        PA01X 016200Y 005950X0170Y         S2
+327DEC3             U1    -C2        PA01X 016200Y 005550X0170Y         S2
+327XC1              U1    -B2        PA01X 016200Y 005150X0170Y         S2
+327DEC2             U1    -A2        PA01X 016200Y 004750X0170Y         S2
+327NRESET_TP        U1    -H1        PA01X 016600Y 007550X0170Y         S2
+327SWDIO            U1    -G1        PA01X 016600Y 007150X0170Y         S2
+327SWDCLK           U1    -F1        PA01X 016600Y 006750X0170Y         S2
+327N/C              U1    -E1        PA01X 016600Y 006350X0170Y         S2
+327ANT_NRF          U1    -D1        PA01X 016600Y 005950X0170Y         S2
+327XC2              U1    -A1        PA01X 016600Y 004750X0170Y         S2
+327GND              U2    -B2        PA06X 014775Y 002445X0158Y         S1
+327VDD_1V8          U2    -A2        PA06X 014775Y 002795X0158Y         S1
+327VSYS             U2    -B1        PA06X 015125Y 002445X0158Y         S1
+327VSYS             U2    -A1        PA06X 015125Y 002795X0158Y         S1
+327I2C_SDA          U3    -1         PA06X 018060Y 007300X0660Y0400R180 S1
+327PPG_INT          U3    -14        PA06X 016160Y 007300X0660Y0400R180 S1
+327I2C_SCL          U3    -2         PA06X 018060Y 006700X0660Y0400R180 S1
+327PPG_LDO_EN       U3    -3         PA06X 018060Y 006100X0660Y0400R180 S1
+327PPG_GPIO         U3    -13        PA06X 016160Y 006700X0660Y0400R180 S1
+327PPG_VLDO         U3    -4         PA06X 018060Y 005500X0660Y0400R180 S1
+327PPG_VREF         U3    -12        PA06X 016160Y 006100X0660Y0400R180 S1
+327VSYS             U3    -5         PA06X 018060Y 004900X0660Y0400R180 S1
+327GND              U3    -11        PA06X 016160Y 005500X0660Y0400R180 S1
+327N/C              U3    -6         PA06X 018060Y 004300X0660Y0400R180 S1
+327GND              U3    -10        PA06X 016160Y 004900X0660Y0400R180 S1
+327N/C              U3    -7         PA06X 018060Y 003700X0660Y0400R180 S1
+327GND              U3    -9         PA06X 016160Y 004300X0660Y0400R180 S1
+327N/C              U3    -8         PA06X 016160Y 003700X0660Y0400R180 S1
+327GND              Y1    -4         PA01X 017250Y 002990X0730Y0600R090 S2
+327XC2              Y1    -3         PA01X 017250Y 004090X0730Y0600R090 S2
+327GND              Y1    -2         PA01X 018050Y 004090X0730Y0600R090 S2
+327XC1              Y1    -1         PA01X 018050Y 002990X0730Y0600R090 S2
+327ANT_FEED         Z41   -2         PA01X 018605Y 006401X0303Y0324R000 S2
+327RF_50R           Z41   -1         PA01X 018121Y 006401X0303Y0324R000 S2
+327GND              C51   -2         PA06X-002030Y 007870X0500Y0540R090 S1
+327VSYS             C51   -1         PA06X-002030Y 007030X0500Y0540R090 S1
+327GND              C53   -2         PA06X-001520Y 002600X0500Y0540R270 S1
+327BQ_VDD           C53   -1         PA06X-001520Y 003440X0500Y0540R270 S1
+327CELL_N           C55   -2         PA06X-001440Y 006891X0368Y0324R270 S1
+327U12_VDD          C55   -1         PA06X-001440Y 007439X0368Y0324R270 S1
+327GND              C56   -2         PA06X-002110Y 002936X0368Y0324R270 S1
+327VINLS            C56   -1         PA06X-002110Y 003484X0368Y0324R270 S1
+327GND              C60   -2         PA01X-001487Y 003580X0368Y0324R000 S2
+327VDD_IMU          C60   -1         PA01X-002036Y 003580X0368Y0324R000 S2
+327GND              C63   -2         PA06X-002843Y 005936X0368Y0324R270 S1
+327VDD_IMU          C63   -1         PA06X-002843Y 006484X0368Y0324R270 S1
+327VIN              D10   -1         PA06X-001465Y 006050X0200Y0300R270 S1
+327GND              D10   -2         PA06X-001465Y 006450X0200Y0300R270 S1
+327GND              R50   -2         PA01X-001582Y 002330X0303Y0324R180 S2
+327TS               R50   -1         PA01X-001098Y 002330X0303Y0324R180 S2
+327U12_VDD          R51   -2         PA06X-000952Y 003150X0303Y0324R180 S1
+327CELL_P           R51   -1         PA06X-000468Y 003150X0303Y0324R180 S1
+327GND              TH5   -2         PA01X-002002Y 002901X0303Y0324R180 S2
+327TS               TH5   -1         PA01X-001519Y 002901X0303Y0324R180 S2
+327VIN              U10   -A1        PA06X-001510Y 005500X0200Y         S1
+327VSYS             U10   -A2        PA06X-001910Y 005500X0200Y         S1
+327CELL_P           U10   -A3        PA06X-002310Y 005500X0200Y         S1
+327GND              U10   -A4        PA06X-002710Y 005500X0200Y         S1
+327CHG_PG           U10   -B1        PA06X-001510Y 005100X0200Y         S1
+327VSYS             U10   -B2        PA06X-001910Y 005100X0200Y         S1
+327CELL_P           U10   -B3        PA06X-002310Y 005100X0200Y         S1
+327TS               U10   -B4        PA06X-002710Y 005100X0200Y         S1
+327N/C              U10   -C1        PA06X-001510Y 004700X0200Y         S1
+327N/C              U10   -C2        PA06X-001910Y 004700X0200Y         S1
+327N/C              U10   -C3        PA06X-002310Y 004700X0200Y         S1
+327N/C              U10   -C4        PA06X-002710Y 004700X0200Y         S1
+327BQ_VDD           U10   -D1        PA06X-001510Y 004300X0200Y         S1
+327N/C              U10   -D2        PA06X-001910Y 004300X0200Y         S1
+327GND              U10   -D3        PA06X-002310Y 004300X0200Y         S1
+327VINLS            U10   -D4        PA06X-002710Y 004300X0200Y         S1
+327BQ_VDD           U10   -E1        PA06X-001510Y 003900X0200Y         S1
+327I2C_SDA          U10   -E2        PA06X-001910Y 003900X0200Y         S1
+327I2C_SCL          U10   -E3        PA06X-002310Y 003900X0200Y         S1
+327VINLS            U10   -E4        PA06X-002710Y 003900X0200Y         S1
+327GND              U11   -1         PA01X-000910Y 006675X0500Y0280R270 S2
+327GND              U11   -2         PA01X-001410Y 006675X0500Y0280R270 S2
+327GND              U11   -3         PA01X-001910Y 006675X0500Y0280R270 S2
+327IMU_INT1         U11   -4         PA01X-002410Y 006675X0500Y0280R270 S2
+327VDD_IMU          U11   -5         PA01X-002585Y 006000X0280Y0500R270 S2
+327GND              U11   -6         PA01X-002585Y 005500X0280Y0500R270 S2
+327GND              U11   -7         PA01X-002585Y 005000X0280Y0500R270 S2
+327VDD_IMU          U11   -8         PA01X-002410Y 004325X0500Y0280R270 S2
+327GND              U11   -9         PA01X-001910Y 004325X0500Y0280R270 S2
+327N/C              U11   -10        PA01X-001410Y 004325X0500Y0280R270 S2
+327N/C              U11   -11        PA01X-000910Y 004325X0500Y0280R270 S2
+327VDD_IMU          U11   -12        PA01X-000735Y 005000X0280Y0500R270 S2
+327I2C_SCL          U11   -13        PA01X-000735Y 005500X0280Y0500R270 S2
+327I2C_SDA          U11   -14        PA01X-000735Y 006000X0280Y0500R270 S2
+327N/C              U12   -5         PA06X-000859Y 008324X0480Y0480R045 S1
+327CELL_N           U12   -2         PA06X-001334Y 008645X0200Y         S1
+327U12_VDD          U12   -1         PA06X-001335Y 007995X0200Y         S1
+327GND              U12   -4         PA06X-000385Y 007995X0200Y         S1
+327CELL_N           U12   -3         PA06X-000385Y 008645X0200Y         S1
+327GND              U13   -B2        PA06X-002328Y 006075X0158Y         S1
+327VDD_IMU          U13   -A2        PA06X-002328Y 006425X0158Y         S1
+327VSYS             U13   -B1        PA06X-001977Y 006075X0158Y         S1
+327VSYS             U13   -A1        PA06X-001977Y 006425X0158Y         S1
+327SWDIO            D12   -1         PA01X-000260Y 001970X0200Y0300R270 S2
+327GND              D12   -2         PA01X-000260Y 002370X0200Y0300R270 S2
+327SWDCLK           D13   -1         PA01X-000460Y 008700X0200Y0300R270 S2
+327GND              D13   -2         PA01X-000460Y 009100X0200Y0300R270 S2
+327GND              C50   -2         PA01X-001509Y 008277X0500Y0540R090 S2
+327VIN              C50   -1         PA01X-001509Y 007436X0500Y0540R090 S2
+327GND              C52   -2         PA06X-000275Y 001760X0500Y0540R270 S1
+327CELL_P           C52   -1         PA06X-000275Y 002600X0500Y0540R270 S1
+307GND              VIA   -     D0102PA01X 016200Y 005951     Y         S3L01L02
+027                 VIA   -           A01X 016200Y 005951X0249Y         
+307GND              VIA   -     D0102PA01X 017630Y 007586     Y         S3L01L02
+027                 VIA   -           A01X 017630Y 007586X0249Y         
+307GND              VIA   -     D0102PA01X 018542Y 004964     Y         S3L01L02
+027                 VIA   -           A01X 018542Y 004964X0249Y         
+307GND              VIA   -     D0102PA01X 018500Y 006950     Y         S3L01L02
+027                 VIA   -           A01X 018500Y 006950X0249Y         
+307GND              VIA   -     D0102PA01X 018400Y 004550     Y         S3L01L02
+027                 VIA   -           A01X 018400Y 004550X0249Y         
+307DEC1             VIA   -     D0102PA01X 014201Y 005151     Y         S3L01L02
+027                 VIA   -           A01X 014201Y 005151X0249Y         
+307TH1_SENSE        VIA   -     D0102PA01X 014600Y 005951     Y         S3L01L05
+027                 VIA   -           A01X 014600Y 005951X0249Y         
+307DCC              VIA   -     D0102PA01X 014600Y 005151     Y         S3L01L05
+027                 VIA   -           A01X 014600Y 005151X0249Y         
+307GND              VIA   -     D0102PA01X 014999Y 006749     Y         S3L01L02
+027                 VIA   -           A01X 014999Y 006749X0249Y         
+307NTC_EN           VIA   -     D0102PA01X 015799Y 007150     Y         S3L01L05
+027                 VIA   -           A01X 015799Y 007150X0249Y         
+307GND              VIA   -     D0102PA01X 015799Y 006350     Y         S3L01L02
+027                 VIA   -           A01X 015799Y 006350X0249Y         
+307VSYS_SENSE       VIA   -     D0102PA01X 015799Y 004750     Y         S3L01L05
+027                 VIA   -           A01X 015799Y 004750X0249Y         
+307PPG_LDO_EN       VIA   -     D0102PA01X 016200Y 007150     Y         S3L01L05
+027                 VIA   -           A01X 016200Y 007150X0249Y         
+307XC1              VIA   -     D0102PA01X 016200Y 005151     Y         S3L01L05
+027                 VIA   -           A01X 016200Y 005151X0249Y         
+317VDD_1V8          VIA   -     D0152PA00X 014222Y 008146X0249Y         S3
+307VDD_1V8          VIA   -     D0102PA01X 015100Y 008976     Y         S3L01L05
+027                 VIA   -           A01X 015100Y 008976X0249Y         
+307VDD_1V8          VIA   -     D0102PA06X 016492Y 009449     Y         S3L02L06
+027                 VIA   -           A06X 016492Y 009449X0249Y         
+307VSYS             VIA   -     D0102PA06X 018059Y 004900     Y         S3L02L06
+027                 VIA   -           A06X 018059Y 004900X0249Y         
+307VSYS             VIA   -     D0102PA06X 017250Y 002060     Y         S3L02L06
+027                 VIA   -           A06X 017250Y 002060X0249Y         
+307VSYS             VIA   -     D0102PA01X 016571Y 001290     Y         S3L01L05
+027                 VIA   -           A01X 016571Y 001290X0249Y         
+307GND              VIA   -     D0102PA06X 016400Y 004800     Y         S3L05L06
+027                 VIA   -           A06X 016400Y 004800X0249Y         
+307GND              VIA   -     D0102PA01X 015400Y 005580     Y         S3L01L02
+027                 VIA   -           A01X 015400Y 005580X0249Y         
+307GND              VIA   -     D0102PA06X 015624Y 001699     Y         S3L05L06
+027                 VIA   -           A06X 015624Y 001699X0249Y         
+307GND              VIA   -     D0102PA01X 015730Y 001290     Y         S3L01L02
+027                 VIA   -           A01X 015730Y 001290X0249Y         
+307I2C_SDA          VIA   -     D0102PA06X 015400Y 005100     Y         S3L02L06
+027                 VIA   -           A06X 015400Y 005100X0249Y         
+307SWDIO            VIA   -     D0102PA06X 015020Y 006300     Y         S3L02L06
+027                 VIA   -           A06X 015020Y 006300X0249Y         
+307SWDCLK           VIA   -     D0102PA06X 014750Y 007620     Y         S3L02L06
+027                 VIA   -           A06X 014750Y 007620X0249Y         
+307SWDIO            VIA   -     D0102PA01X 016599Y 007150     Y         S3L01L05
+027                 VIA   -           A01X 016599Y 007150X0249Y         
+307SWDCLK           VIA   -     D0102PA01X 016599Y 006749     Y         S3L01L05
+027                 VIA   -           A01X 016599Y 006749X0249Y         
+307DEC1             VIA   -     D0102PA01X 014270Y 003620     Y         S3L01L02
+027                 VIA   -           A01X 014270Y 003620X0249Y         
+307DCC              VIA   -     D0102PA01X 015920Y 002101     Y         S3L01L05
+027                 VIA   -           A01X 015920Y 002101X0249Y         
+317IMU_INT1         VIA   -     D0152PA00X 014620Y 008000X0249Y         S3
+317PPG_INT          VIA   -     D0152PA00X 016200Y 007950X0249Y         S3
+317CHG_PG           VIA   -     D0152PA00X 015000Y 008400X0249Y         S3
+317I2C_SDA          VIA   -     D0152PA00X 015400Y 008400X0249Y         S3
+317I2C_SCL          VIA   -     D0152PA00X 015800Y 008400X0249Y         S3
+307I2C_SDA          VIA   -     D0102PA06X 018000Y 007250     Y         S3L02L06
+027                 VIA   -           A06X 018000Y 007250X0249Y         
+307I2C_SCL          VIA   -     D0102PA06X 016010Y 009449     Y         S3L02L06
+027                 VIA   -           A06X 016010Y 009449X0249Y         
+307PPG_VLDO         VIA   -     D0102PA06X 018300Y 005349     Y         S3L02L06
+027                 VIA   -           A06X 018300Y 005349X0249Y         
+307PPG_VLDO         VIA   -     D0102PA01X 018400Y 007526     Y         S3L01L05
+027                 VIA   -           A01X 018400Y 007526X0249Y         
+317TH4_SENSE        VIA   -     D0152PA00X 017835Y 008100X0249Y         S3
+307TH4_SENSE        VIA   -     D0102PA01X 014600Y 005550     Y         S3L01L05
+027                 VIA   -           A01X 014600Y 005550X0249Y         
+307TH4_SENSE        VIA   -     D0102PA06X 017200Y 005160     Y         S3L02L06
+027                 VIA   -           A06X 017200Y 005160X0249Y         
+307NTC_EN           VIA   -     D0102PA06X 016540Y 008300     Y         S3L02L06
+027                 VIA   -           A06X 016540Y 008300X0249Y         
+307NTC_EN           VIA   -     D0102PA01X 017100Y 007850     Y         S3L01L05
+027                 VIA   -           A01X 017100Y 007850X0249Y         
+307TH1_SENSE        VIA   -     D0102PA01X 014549Y 009327     Y         S3L01L05
+027                 VIA   -           A01X 014549Y 009327X0249Y         
+307TH1_SENSE        VIA   -     D0102PA06X 015392Y 009550     Y         S3L02L06
+027                 VIA   -           A06X 015392Y 009550X0249Y         
+317VSYS_SENSE       VIA   -     D0152PA00X 016701Y 001875X0249Y         S3
+307GND              VIA   -     D0102PA01X 014823Y 004150     Y         S3L01L02
+027                 VIA   -           A01X 014823Y 004150X0249Y         
+307GND              VIA   -     D0102PA01X 014818Y 003620     Y         S3L01L02
+027                 VIA   -           A01X 014818Y 003620X0249Y         
+307GND              VIA   -     D0102PA01X 016459Y 003475     Y         S3L01L02
+027                 VIA   -           A01X 016459Y 003475X0249Y         
+307GND              VIA   -     D0102PA01X 014549Y 009876     Y         S3L01L05
+027                 VIA   -           A01X 014549Y 009876X0249Y         
+307GND              VIA   -     D0102PA01X 016701Y 002423     Y         S3L01L02
+027                 VIA   -           A01X 016701Y 002423X0249Y         
+307GND              VIA   -     D0102PA01X 018400Y 008075     Y         S3L01L02
+027                 VIA   -           A01X 018400Y 008075X0249Y         
+307GND              VIA   -     D0102PA06X 017958Y 002301     Y         S3L05L06
+027                 VIA   -           A06X 017958Y 002301X0249Y         
+307GND              VIA   -     D0102PA06X 016208Y 001600     Y         S3L05L06
+027                 VIA   -           A06X 016208Y 001600X0249Y         
+307GND              VIA   -     D0102PA06X 014907Y 009550     Y         S3L05L06
+027                 VIA   -           A06X 014907Y 009550X0249Y         
+307GND              VIA   -     D0102PA01X 017851Y 009122     Y         S3L01L05
+027                 VIA   -           A01X 017851Y 009122X0249Y         
+307GND              VIA   -     D0102PA01X 014999Y 005610     Y         S3L01L02
+027                 VIA   -           A01X 014999Y 005610X0249Y         
+307GND              VIA   -     D0102PA06X 016160Y 005559     Y         S3L05L06
+027                 VIA   -           A06X 016160Y 005559X0249Y         
+307GND              VIA   -     D0102PA06X 016110Y 004290     Y         S3L05L06
+027                 VIA   -           A06X 016110Y 004290X0249Y         
+307GND              VIA   -     D0102PA06X 014285Y 003500     Y         S3L05L06
+027                 VIA   -           A06X 014285Y 003500X0249Y         
+307GND              VIA   -     D0102PA06X 014884Y 003500     Y         S3L05L06
+027                 VIA   -           A06X 014884Y 003500X0249Y         
+307GND              VIA   -     D0152PA01X 015776Y 007574     Y         S3L02L05
+027                 VIA   -           A01X 015776Y 007574X0300Y         
+307GND              VIA   -     D0152PA01X 016181Y 001065     Y         S3L02L05
+027                 VIA   -           A01X 016181Y 001065X0300Y         
+307GND              VIA   -     D0152PA01X 016235Y 009839     Y         S3L02L05
+027                 VIA   -           A01X 016235Y 009839X0300Y         
+307GND              VIA   -     D0152PA01X 016990Y 008300     Y         S3L02L05
+027                 VIA   -           A01X 016990Y 008300X0300Y         
+307GND              VIA   -     D0152PA01X 015711Y 009869     Y         S3L02L05
+027                 VIA   -           A01X 015711Y 009869X0300Y         
+317GND              VIA   -     D0152PA00X 015436Y 000939X0249Y         S3
+317GND              VIA   -     D0152PA00X 014629Y 001006X0249Y         S3
+307GND              VIA   -     D0152PA01X 014520Y 007235     Y         S3L02L05
+027                 VIA   -           A01X 014520Y 007235X0300Y         
+317GND              VIA   -     D0152PA00X 017121Y 009723X0249Y         S3
+317GND              VIA   -     D0152PA00X 017542Y 009525X0249Y         S3
+317GND              VIA   -     D0152PA00X 018406Y 008931X0249Y         S3
+317GND              VIA   -     D0152PA00X 018560Y 008450X0249Y         S3
+317GND              VIA   -     D0152PA00X 014210Y 001150X0249Y         S3
+317GND              VIA   -     D0152PA00X 015110Y 010050X0249Y         S3
+307GND              VIA   -     D0102PA01X 018585Y 002350     Y         S3L01L02
+027                 VIA   -           A01X 018585Y 002350X0249Y         
+307GND              VIA   -     D0102PA01X 018585Y 002850     Y         S3L01L02
+027                 VIA   -           A01X 018585Y 002850X0249Y         
+307GND              VIA   -     D0102PA01X 018585Y 003350     Y         S3L01L02
+027                 VIA   -           A01X 018585Y 003350X0249Y         
+307GND              VIA   -     D0102PA01X 018585Y 003850     Y         S3L01L02
+027                 VIA   -           A01X 018585Y 003850X0249Y         
+307GND              VIA   -     D0152PA01X 016360Y 002900     Y         S3L02L05
+027                 VIA   -           A01X 016360Y 002900X0300Y         
+307GND              VIA   -     D0102PA06X 016760Y 002600     Y         S3L05L06
+027                 VIA   -           A06X 016760Y 002600X0249Y         
+307GND              VIA   -     D0102PA06X 015660Y 003000     Y         S3L05L06
+027                 VIA   -           A06X 015660Y 003000X0249Y         
+307GND              VIA   -     D0152PA01X 017460Y 003400     Y         S3L02L05
+027                 VIA   -           A01X 017460Y 003400X0300Y         
+307GND              VIA   -     D0152PA01X 016470Y 003900     Y         S3L02L05
+027                 VIA   -           A01X 016470Y 003900X0300Y         
+307GND              VIA   -     D0102PA06X 017160Y 003800     Y         S3L05L06
+027                 VIA   -           A06X 017160Y 003800X0249Y         
+307GND              VIA   -     D0152PA01X 018060Y 003800     Y         S3L02L05
+027                 VIA   -           A01X 018060Y 003800X0300Y         
+307GND              VIA   -     D0152PA01X 017160Y 004700     Y         S3L02L05
+027                 VIA   -           A01X 017160Y 004700X0300Y         
+307GND              VIA   -     D0152PA01X 015760Y 005900     Y         S3L02L05
+027                 VIA   -           A01X 015760Y 005900X0300Y         
+307GND              VIA   -     D0152PA01X 016860Y 005900     Y         S3L02L05
+027                 VIA   -           A01X 016860Y 005900X0300Y         
+307GND              VIA   -     D0102PA01X 015460Y 008800     Y         S3L01L02
+027                 VIA   -           A01X 015460Y 008800X0249Y         
+307GND              VIA   -     D0102PA06X 015560Y 008900     Y         S3L05L06
+027                 VIA   -           A06X 015560Y 008900X0249Y         
+307GND              VIA   -     D0102PA01X 016260Y 008600     Y         S3L01L02
+027                 VIA   -           A01X 016260Y 008600X0249Y         
+307VSYS             VIA   -     D0102PA06X-001910Y 005100     Y         S3L02L06
+027                 VIA   -           A06X-001910Y 005100X0249Y         
+307VSYS             VIA   -     D0102PA06X-000285Y 004661     Y         S3L02L06
+027                 VIA   -           A06X-000285Y 004661X0249Y         
+307CELL_P           VIA   -     D0102PA06X-002309Y 005100     Y         S3L02L06
+027                 VIA   -           A06X-002309Y 005100X0249Y         
+317CELL_P           VIA   -     D0152PA00X-000500Y 003220X0249Y         S3
+317CELL_N           VIA   -     D0152PA00X-000260Y 007660X0249Y         S3
+307CELL_N           VIA   -     D0102PA06X-001260Y 006800     Y         S3L02L06
+027                 VIA   -           A06X-001260Y 006800X0249Y         
+307CELL_N           VIA   -     D0102PA06X-001334Y 008646     Y         S3L02L06
+027                 VIA   -           A06X-001334Y 008646X0249Y         
+307I2C_SCL          VIA   -     D0102PA06X-002309Y 003899     Y         S3L02L06
+027                 VIA   -           A06X-002309Y 003899X0249Y         
+317I2C_SCL          VIA   -     D0152PA00X-000836Y 005499X0249Y         S3
+307CHG_PG           VIA   -     D0102PA06X-001509Y 005100     Y         S3L02L06
+027                 VIA   -           A06X-001509Y 005100X0249Y         
+307CHG_PG           VIA   -     D0102PA06X-000285Y 006340     Y         S3L02L06
+027                 VIA   -           A06X-000285Y 006340X0249Y         
+307CHG_PG           VIA   -     D0152PA01X-001910Y 006200     Y         S3L02L05
+027                 VIA   -           A01X-001910Y 006200X0300Y         
+307I2C_SDA          VIA   -     D0102PA06X-001910Y 003899     Y         S3L02L06
+027                 VIA   -           A06X-001910Y 003899X0249Y         
+307I2C_SDA          VIA   -     D0102PA06X-000836Y 004661     Y         S3L02L06
+027                 VIA   -           A06X-000836Y 004661X0249Y         
+307I2C_SDA          VIA   -     D0102PA01X-000210Y 005800     Y         S3L01L05
+027                 VIA   -           A01X-000210Y 005800X0249Y         
+307IMU_INT1         VIA   -     D0102PA01X-002660Y 006950     Y         S3L01L05
+027                 VIA   -           A01X-002660Y 006950X0249Y         
+307IMU_INT1         VIA   -     D0102PA06X-000285Y 007181     Y         S3L02L06
+027                 VIA   -           A06X-000285Y 007181X0249Y         
+307SWDIO            VIA   -     D0102PA06X-000285Y 003820     Y         S3L02L06
+027                 VIA   -           A06X-000285Y 003820X0249Y         
+307SWDIO            VIA   -     D0102PA01X-000259Y 001971     Y         S3L01L05
+027                 VIA   -           A01X-000259Y 001971X0249Y         
+307SWDCLK           VIA   -     D0102PA06X-000836Y 007181     Y         S3L02L06
+027                 VIA   -           A06X-000836Y 007181X0249Y         
+307SWDCLK           VIA   -     D0102PA01X-000460Y 008700     Y         S3L01L05
+027                 VIA   -           A01X-000460Y 008700X0249Y         
+307U12_VDD          VIA   -     D0102PA06X-000710Y 007680     Y         S3L02L06
+027                 VIA   -           A06X-000710Y 007680X0249Y         
+307U12_VDD          VIA   -     D0102PA06X-001040Y 003100     Y         S3L02L06
+027                 VIA   -           A06X-001040Y 003100X0249Y         
+307VIN              VIA   -     D0102PA06X-001509Y 005920     Y         S3L02L06
+027                 VIA   -           A06X-001509Y 005920X0249Y         
+307VIN              VIA   -     D0102PA01X-001509Y 007436     Y         S3L01L05
+027                 VIA   -           A01X-001509Y 007436X0249Y         
+317VDD_IMU          VIA   -     D0152PA00X-002830Y 006420X0249Y         S3
+307VDD_IMU          VIA   -     D0102PA01X-000960Y 005050     Y         S3L01L05
+027                 VIA   -           A01X-000960Y 005050X0249Y         
+307TS               VIA   -     D0102PA06X-002710Y 005100     Y         S3L02L06
+027                 VIA   -           A06X-002710Y 005100X0249Y         
+307TS               VIA   -     D0102PA01X-001519Y 002901     Y         S3L01L05
+027                 VIA   -           A01X-001519Y 002901X0249Y         
+307GND              VIA   -     D0102PA06X-002710Y 005499     Y         S3L05L06
+027                 VIA   -           A06X-002710Y 005499X0249Y         
+307GND              VIA   -     D0102PA06X-002309Y 004330     Y         S3L05L06
+027                 VIA   -           A06X-002309Y 004330X0249Y         
+307GND              VIA   -     D0102PA06X-000410Y 008050     Y         S3L05L06
+027                 VIA   -           A06X-000410Y 008050X0249Y         
+307GND              VIA   -     D0102PA06X-001519Y 002450     Y         S3L05L06
+027                 VIA   -           A06X-001519Y 002450X0249Y         
+307GND              VIA   -     D0102PA06X-002111Y 002936     Y         S3L05L06
+027                 VIA   -           A06X-002111Y 002936X0249Y         
+307GND              VIA   -     D0102PA06X-002781Y 005967     Y         S3L05L06
+027                 VIA   -           A06X-002781Y 005967X0249Y         
+307GND              VIA   -     D0102PA01X-001510Y 003810     Y         S3L01L02
+027                 VIA   -           A01X-001510Y 003810X0249Y         
+307GND              VIA   -     D0102PA01X-002002Y 002901     Y         S3L01L02
+027                 VIA   -           A01X-002002Y 002901X0249Y         
+307GND              VIA   -     D0102PA01X-001583Y 002329     Y         S3L01L02
+027                 VIA   -           A01X-001583Y 002329X0249Y         
+307GND              VIA   -     D0102PA06X-002029Y 007869     Y         S3L05L06
+027                 VIA   -           A06X-002029Y 007869X0249Y         
+307GND              VIA   -     D0102PA06X-001509Y 006400     Y         S3L05L06
+027                 VIA   -           A06X-001509Y 006400X0249Y         
+307GND              VIA   -     D0102PA01X-000259Y 002370     Y         S3L01L02
+027                 VIA   -           A01X-000259Y 002370X0249Y         
+307GND              VIA   -     D0102PA01X-000460Y 009101     Y         S3L01L05
+027                 VIA   -           A01X-000460Y 009101X0249Y         
+307GND              VIA   -     D0102PA01X-001910Y 006675     Y         S3L01L02
+027                 VIA   -           A01X-001910Y 006675X0249Y         
+307GND              VIA   -     D0102PA01X-002586Y 005529     Y         S3L01L02
+027                 VIA   -           A01X-002586Y 005529X0249Y         
+307GND              VIA   -     D0102PA01X-000860Y 006600     Y         S3L01L02
+027                 VIA   -           A01X-000860Y 006600X0249Y         
+307GND              VIA   -     D0152PA01X-000616Y 002785     Y         S3L02L05
+027                 VIA   -           A01X-000616Y 002785X0300Y         
+307GND              VIA   -     D0152PA01X-001061Y 005889     Y         S3L02L05
+027                 VIA   -           A01X-001061Y 005889X0300Y         
+307GND              VIA   -     D0152PA01X-002360Y 006200     Y         S3L02L05
+027                 VIA   -           A01X-002360Y 006200X0300Y         
+317GND              VIA   -     D0152PA00X-002557Y 007336X0249Y         S3
+307GND              VIA   -     D0152PA01X-001129Y 002676     Y         S3L02L05
+027                 VIA   -           A01X-001129Y 002676X0300Y         
+317GND              VIA   -     D0152PA00X-000156Y 001267X0249Y         S3
+317GND              VIA   -     D0152PA00X-002026Y 008345X0249Y         S3
+317GND              VIA   -     D0152PA00X-000292Y 009676X0249Y         S3
+317GND              VIA   -     D0152PA00X-000810Y 009387X0249Y         S3
+317GND              VIA   -     D0152PA00X-002410Y 007787X0249Y         S3
+307GND              VIA   -     D0102PA01X-001360Y 005487     Y         S3L01L02
+027                 VIA   -           A01X-001360Y 005487X0249Y         
+307GND              VIA   -     D0102PA01X-000360Y 006787     Y         S3L01L02
+027                 VIA   -           A01X-000360Y 006787X0249Y         
+307GND              VIA   -     D0102PA06X 014276Y 002347     Y         S3L02L06
+027                 VIA   -           A06X 014276Y 002347X0249Y         
+307GND              VIA   -     D0102PA01X 014272Y 008694     Y         S3L01L02
+027                 VIA   -           A01X 014272Y 008694X0249Y         
+307GND              VIA   -     D0102PA06X 014276Y 001615     Y         S3L02L06
+027                 VIA   -           A06X 014276Y 001615X0249Y         
+307GND              VIA   -     D0102PA01X 017130Y 001360     Y         S3L01L02
+027                 VIA   -           A01X 017130Y 001360X0249Y         
+307GND              VIA   -     D0102PA06X 017130Y 001360     Y         S3L05L06
+027                 VIA   -           A06X 017130Y 001360X0249Y         
+307VDD_1V8          VIA   -     D0102PA01X 014270Y 004681     Y         S3L01L05
+027                 VIA   -           A01X 014270Y 004681X0249Y         
+307GND              VIA   -     D0102PA06X 014276Y 009620     Y         S3L02L06
+027                 VIA   -           A06X 014276Y 009620X0249Y         
+307VSYS             VIA   -     D0102PA06X 014270Y 004280     Y         S3L02L06
+027                 VIA   -           A06X 014270Y 004280X0249Y         
+307GND              VIA   -     D0102PA01X-002780Y 004287     Y         S3L01L02
+027                 VIA   -           A01X-002780Y 004287X0249Y         
+307GND              VIA   -     D0102PA01X-000216Y 005087     Y         S3L01L02
+027                 VIA   -           A01X-000216Y 005087X0249Y         
+307VDD_IMU          VIA   -     D0102PA01X-002460Y 003520     Y         S3L01L05
+027                 VIA   -           A01X-002460Y 003520X0249Y         
+307GND              VIA   -     D0102PA01X-001215Y 009043     Y         S3L01L05
+027                 VIA   -           A01X-001215Y 009043X0249Y         
+307GND              VIA   -     D0152PA01X-002025Y 003464     Y         S3L02L05
+027                 VIA   -           A01X-002025Y 003464X0300Y         
+317GND              VIA   -     D0152PA00X-000760Y 001620X0249Y         S3
+307GND              VIA   -     D0102PA01X-001509Y 008277     Y         S3L01L02
+027                 VIA   -           A01X-001509Y 008277X0249Y         
+307GND              VIA   -     D0102PA01X 017300Y 006850     Y         S3L01L02
+027                 VIA   -           A01X 017300Y 006850X0249Y         
+307GND              VIA   -     D0102PA01X 017660Y 004860     Y         S3L01L02
+027                 VIA   -           A01X 017660Y 004860X0249Y         
+307PPG_LDO_EN       VIA   -     D0102PA06X 018050Y 005980     Y         S3L02L06
+027                 VIA   -           A06X 018050Y 005980X0249Y         
+307I2C_SCL          VIA   -     D0102PA06X 017950Y 006850     Y         S3L02L06
+027                 VIA   -           A06X 017950Y 006850X0249Y         
+307GND              VIA   -     D0102PA01X 017250Y 002990     Y         S3L01L02
+027                 VIA   -           A01X 017250Y 002990X0249Y         
+307XC1              VIA   -     D0102PA01X 018050Y 002990     Y         S3L01L05
+027                 VIA   -           A01X 018050Y 002990X0249Y         
+307GND              VIA   -     D0102PA01X 017502Y 002400     Y         S3L01L02
+027                 VIA   -           A01X 017502Y 002400X0249Y         
+307GND              VIA   -     D0102PA01X 015260Y 003723     Y         S3L01L02
+027                 VIA   -           A01X 015260Y 003723X0249Y         
+307GND              VIA   -     D0102PA01X 015979Y 003717     Y         S3L01L02
+027                 VIA   -           A01X 015979Y 003717X0249Y         
+307VSYS             VIA   -     D0102PA06X 015126Y 002446     Y         S3L02L06
+027                 VIA   -           A06X 015126Y 002446X0249Y         
+307VDD_1V8          VIA   -     D0102PA06X 014775Y 002794     Y         S3L02L06
+027                 VIA   -           A06X 014775Y 002794X0249Y         
+307GND              VIA   -     D0102PA06X 015545Y 002250     Y         S3L05L06
+027                 VIA   -           A06X 015545Y 002250X0249Y         
+307GND              VIA   -     D0102PA01X 018050Y 004200     Y         S3L01L02
+027                 VIA   -           A01X 018050Y 004200X0249Y         
+307GND              VIA   -     D0102PA01X-001910Y 004326     Y         S3L01L02
+027                 VIA   -           A01X-001910Y 004326X0249Y         
+307U12_VDD          VIA   -     D0100PA06X-000610Y 005830     Y         S3L02L06
+027                 VIA   -           A06X-000610Y 005830X0250Y         
+307CHG_PG           VIA   -     D0100PA06X 014285Y 006850     Y         S3L02L06
+027                 VIA   -           A06X 014285Y 006850X0250Y         
+307I2C_SCL          VIA   -     D0100PA06X 014290Y 006210     Y         S3L02L06
+027                 VIA   -           A06X 014290Y 006210X0250Y         
+307I2C_SDA          VIA   -     D0100PA06X 014245Y 005765     Y         S3L02L06
+027                 VIA   -           A06X 014245Y 005765X0250Y         
+307VIN              VIA   -     D0100PA06X-000110Y 008320     Y         S3L02L06
+027                 VIA   -           A06X-000110Y 008320X0250Y         
+378GND            L01 X200 X18512Y5354 X18542Y4964
+378VDD_1V8        L01 X150 X14275Y4150 X14201Y4224  Y4750  X14270Y4681
+378VDD_1V8        L01 X150 X14222Y8146 X14194Y8118  X14201Y7549
+378DEC4           L01 X120 X14600Y4750 Y4470  X15260  Y4271
+378DEC4           L01 X150 X15645Y4470 Y3100  X15545Y3000
+378DEC2           L01 X120 X16200Y4750 Y4506 X16200Y4506 X15979Y4265
+378DCC            L03 X200 X14600Y5151 X15425Y4326  Y2575  X15920Y2101
+378DCC_L          L01 X200 X14501Y2101 Y2954  X14455Y3000
+378DEC3           L01 X120 X16200Y5550 X16850  X17176Y5185  X17175Y4860
+378NRESET_TP      L01 X100 X16599Y7549 X16750Y7699  Y8750  X16901  
+078 X17051Y8900
+378IMU_INT1       L01 X100 X14600Y7549 Y7980  X14620Y8000
+378PPG_INT        L01 X100 X16200Y7549 X16200Y7950
+378PPG_INT        L06 X100 X16200Y7950 Y7341  X16160Y7300
+378CHG_PG         L01 X100 X14999Y7549 X15000Y8400  X14997Y8397  X14699
+378CHG_PG         L06 X100 X15000Y8400 Y8100  X15270Y7830  Y7000  X14285  
+078 Y6850  Y6500
+378I2C_SDA        L01 X100 X15400Y7549 Y8400
+378I2C_SDA        L04 X100 X15400Y8400 Y8850  X18115  Y7365  X18000Y7250
+378I2C_SDA        L06 X100 X15400Y8400 Y8580  X15250Y8730  X14300  Y8893
+378I2C_SCL        L01 X100 X15799Y7549 X15800Y8400
+378I2C_SCL        L04 X100 X15800Y8400 Y8620  X17550  Y6850  X17950
+378I2C_SCL        L03 X100 X16010Y9449 X15800Y9239  Y8400
+378PPG_GPIO       L06 X100 X16160Y6701 X16750  Y8076  X17150Y8476  Y8951
+378PPG_VREF       L06 X150 X16160Y6101 X16750  Y3150  X16200Y2600  Y2527 
+078 Y2527 X16094Y2250
+378PPG_LDO_EN     L04 X100 X16200Y7150 Y7550  X17350  Y6300  X18050  Y5980
+378PPG_LDO_EN     L06 X100 X18050Y5980 X18059Y6101 X18059Y6101 X18580  
+078 Y2441  X18440Y2301
+378PPG_VLDO       L03 X150 X18300Y5349 X18350Y5399  Y7476  X18400Y7526
+378PPG_VLDO       L06 X150 X18300Y5349 X18209  X18059Y5499
+378VDD_1V8        L01 X150 X14699Y8880 X15004  X15100Y8976
+378VDD_1V8        L04 X150 X16492Y9449 Y9080  X15204  X15100Y8976  X14400  
+078 X14229Y8805  X14222Y8146
+378VDD_1V8        L06 X150 X14775Y2794 X14331  X14229Y2896
+378VSYS           L04 X200 X16571Y1290 Y1450  X17250  X17400  X18430Y2480  
+078 Y4700  X18230Y4900  X18059
+378VSYS           L04 X150 X17250Y2060 Y1450
+378GND            L06 X150 X16160Y4900 X16300  X16400Y4800
+378GND            L01 X150 X15400Y5550 Y5580
+378SWDIO          L04 X100 X16599Y7150 X16875  Y6275  X15020  Y6300 
+078 X15020Y6300 X14710  X14510Y6500  X13610  X13510Y6400  Y3450  
+078 X13360Y3300  X4720  X4200Y3820  X-280
+378SWDCLK         L04 X100 X16599Y6749 Y6875  X15150  Y7620  X14750 X14750 
+078 X13790  X13260Y8150  X5170  X4720Y7700  X4270Y8150  X700  X150Y8700  
+078 X-460
+378I2C_SCL        L06 X100 X15800Y8400 X15600Y8200 X15600Y8200 Y6100  
+078 X15500Y6000  X14500  X14290Y6210
+378I2C_SDA        L03 X100 X15400Y8400 Y5100
+378TH4_SENSE      L01 X100 X17851Y8519 Y8110  X17835Y8100
+378TH4_SENSE      L04 X100 X14600Y5550 X16850Y5550  X17200Y5160
+378TH4_SENSE      L06 X100 X17200Y5160 Y7800  X17500Y8100  X17835Y8100
+378NTC_EN         L03 X100 X15799Y7150 X16410Y7760  X16540  Y8300
+378NTC_EN         L03 X100 X16540Y7760 X17100  Y7850
+378NTC_EN         L06 X100 X16540Y8300 X16541Y8900
+378NTC_EN         L01 X100 X17100Y7850 X17108  X17358Y8100
+378TH1_SENSE      L03 X100 X14600Y5951 Y6900  X15060Y7360  Y7950  
+078 X14700Y8310  Y9180  X14696  X14549Y9327
+378TH1_SENSE      L03 X100 X14700Y9180 X15070Y9550  X15392
+378TH1_SENSE      L06 X100 X16058Y8900 X16040  X15392Y9550
+378VSYS_SENSE     L04 X100 X15799Y4750 Y3000  X16701Y2098  Y1875
+378VSYS_SENSE     L06 X100 X16690Y1600 X16701Y1610  Y1875  Y2040  
+078 X16810Y2149
+378ANT_NRF        L01 X124 X16599Y5951 X16779 X16779 X16912Y5939 
+078 X17041Y5903  X17168Y5865 X17300Y5852
+378XC2            L01 X100 X16599Y4750 X16459Y4610  Y4023  X16536Y4100  
+078 X17250
+378VSYS           L06 X200 X-2029Y7031 X-2009Y6550  X-1978Y6524  Y6426  
+078 Y6076  Y5868  X-1910Y5800  X-1910Y5499  Y5100
+378CELL_P         L06 X200 X-2309Y5499 Y5100
+378BQ_VDD         L06 X150 X-1509Y4300 Y3899  Y3500
+378VINLS          L06 X150 X-2710Y4300 Y3899  X-2710Y3720  X-2590Y3600  
+078 X-2111
+378U12_VDD        L06 X150 X-1440Y7439 X-1440Y7800  X-1336Y7904  Y7996
+378U12_VDD        L06 X100 X-710Y7680 X-1210  X-1336Y7806  Y7904
+378CELL_N         L06 X150 X-1440Y6890 X-1290  X-1260Y6800
+378CELL_N         L06 X200 X-1334Y8646 Y8870  X-384  Y8646
+378CELL_P         L06 X250 X-500Y3220 Y3182  X-468Y3150 Y3148 X-360Y3040  
+078 Y2750
+378U12_VDD        L06 X100 X-1040Y3100 X-1002  X-953Y3150
+378I2C_SDA        L01 X100 X-734Y6000 X-409  X-210Y5800
+378IMU_INT1       L01 X100 X-2411Y6675 Y6701  X-2660Y6950
+378GND            L01 X200 X-2586Y4999 Y5499  Y5529
+378GND            L06 X150 X-2309Y4300 Y4330
+378GND            L01 X150 X-1910Y6675 X-1410  X-910
+378VDD_IMU        L01 X150 X-2830Y6420 X-2780Y6050
+378TS             L01 X100 X-1519Y2901 Y2700  X-1160  Y2329
+378CELL_P         L01 X300 X-500Y3220 Y3201
+378CELL_N         L01 X300 X-260Y7660 X-360  X-501Y7800
+378CELL_P         L04 X200 X-2309Y5100 Y5025  X-500Y3216  Y3220
+378CELL_N         L04 X150 X-1260Y6800 X-1810  Y8100  X-1334
+378CELL_N         L04 X200 X-1334Y8646 Y8100
+378U12_VDD        L03 X100 X-610Y5830 X-560Y5880  Y7530 X-560Y7530 
+078 X-710Y7680
+378I2C_SDA        L03 X100 X-1910Y3899 X-836  Y4661
+378I2C_SDA        L04 X100 X-836Y4661 X-210Y5287  Y5800
+378I2C_SCL        L03 X100 X-2309Y3899 X-1235Y4973  Y5175  X-911Y5499  
+078 X-839Y5499  X-836Y5499
+378VSYS           L04 X200 X-1910Y5100 X-1835Y5025  Y4975  X-1635Y4775  
+078 X-1410  X-960Y4325  X-285  Y4661
+378CHG_PG         L03 X100 X-1509Y5100 X-1810Y5400  Y6100  X-1910Y6200
+378CHG_PG         L04 X100 X-1910Y6200 X-425  X-285Y6340
+378VDD_IMU        L04 X150 X-960Y5050 X-1160Y5250  Y5550  X-2780  
+078 X-2830Y6420
+378IMU_INT1       L04 X100 X-2660Y6950 X-2235Y6525  X-660  X-285Y6900  
+078 Y7181
+378SWDCLK         L03 X100 X-836Y7181 X-985Y7329  Y8700  X-460Y8700
+378VIN            L03 X150 X-1509Y7436 X-1509Y6950 X-1510 X-1560Y6900  
+078 Y6700  X-1509Y6649  Y5920
+378VDD_IMU        L03 X150 X-2460Y3520 X-2600Y3660  Y4425  X-3010Y4835  
+078 Y6175  X-2780  X-2830Y6420
+378TS             L04 X100 X-2710Y5100 Y4175  X-1810  X-1635Y4000  Y2900  
+078 X-1519Y2901
+378SWDIO          L03 X100 X-285Y3820 X-220Y3755  Y2010  X-259Y1971
+378GND            L06 X150 X14775Y2446 X14328  X14276Y2347
+378VSYS           L04 X150 X14270Y4280 X14200Y4210  Y3800  X15126Y2874  
+078 Y2446
+378VDD_1V8        L03 X150 X14775Y2794 X14560Y3009  Y4531  X14410Y4681  
+078 X14270
+378DEC1           L02 X120 X14201Y5151 X14545Y4807  Y3895  X14270Y3620
+378VDD_IMU        L01 X150 X-2460Y3520 X-2413Y3567  X-2411Y4326
+378GND            L06 X250 X-156Y1267 Y1550
+378RF_50R         L01 X124 X17775Y5908 Y6401 Y6401 Y6895
+378ANT_FEED       L01 X124 X19401Y6401 X18604  X18512Y5903
+378GND            L01 X200 X17775Y7444 X17630Y7586
+378XC1            L01 X100 X18050Y2990 Y2300
+378I2C_SCL        L06 X100 X18059Y6701 X17950Y6850
+378VSYS           L06 X150 X15126Y2794 Y2446 Y2445 Y1798  X15075Y1699
+378VSYS           L04 X200 X15126Y2446 Y1450  X16571
+378ANT_NRF        L01 X124 X17300Y5700 X17775Y5358
+378GND            L01 X200 X17300Y6401 Y6850
+378RF_50R         L01 X124 X18122Y6401 X17775
+378XC1            L03 X100 X16200Y5151 X18050Y3301 X18050Y3301 Y2990
+378GND            L06 X150 X-1464Y6449 X-1509Y6400
+378GND            L01 X150 X-1486Y3580 X-1510Y3810
+378VDD_IMU        L01 X150 X-2413Y3580 X-2035
+378DEC4           L01 X120 X15260Y4470 X15645
+378VDD_IMU        L06 X150 X-2760Y6426 X-2328
+378GND            L06 X150 X-2328Y6076 X-2760
+378U12_VDD        L06 X100 X-610Y5830 X-560Y5780  Y3850  X-950Y3460  Y3200
+378I2C_SDA        L06 X100 X15400Y5100 X15300Y5200  X14810  X14245Y5765
+378CELL_N         L04 X150 X-260Y7660 Y7970  X-390Y8100  X-1330
+378GND            L03 X300 X13480Y2900 Y2730  X13860Y2350  X14130  
+078 X14280Y2200  Y1610
+378VSYS           L03 X300 X-280Y4660 X-120Y4500  X13560  X13780Y4280  
+078 X14220
+378I2C_SDA        L03 X100 X-840Y4660 X-450Y5050  X13310  X14025Y5765  
+078 X14245
+378I2C_SCL        L03 X100 X-839Y5499 X-760Y5420  X13310  X14100Y6210  
+078 X14290
+378IMU_INT1       L03 X100 X-280Y7180 X13460  X13610Y7330  Y7600  
+078 X13860Y7850  X14470  X14620Y8000
+378VIN            L04 X200 X-125Y8320 X100  X300Y8120  Y7060  X600Y6760
+378VIN            L04 X300 X600Y6760 X7210  X8470Y5500
+378GND            L04 X300 X14520Y7230 X13890  X13460Y6800  X11070  
+078 X10670Y6400  Y5500  X9670Y4500  X7270  X6270Y5500
+378VIN            L06 X150 X-1508Y5922 X-1464Y6050
+378VIN            L06 X200 X-1510Y5920 Y5500
+378VIN            L06 X120 X-1508Y5922 X-1240Y6190  X-560  X-400Y6030  
+078 X-70  X80Y6180  Y8130  X-110Y8320
+378VDD_1V8        L06 X150 X14220Y8150 X13940Y7870  Y3250  X14290Y2900
+378GND            L03 X400 X580Y2900 X13480
+378CHG_PG         L03 X100 X-280Y6340 X13610  X14120Y6850  X14285
+378GND            L03 X250 X-160Y1270 X580Y2010  Y2900
+378GND            L03 X250 X-290Y9680 X100  X580Y9200  Y7900  X730Y7750  
+078 X13230  X13380Y7900  Y8720  X14280Y9620
+389BOARD_EDGE         X102Y102 X1000Y9550 Y10213  X200  X-2Y10151  
+089 X-201Y10080  X-397Y10001  X-589Y9913  X-777Y9817  X-961Y9713  
+089 X-1141Y9602  X-1315Y9482  X-1484Y9355  X-1648Y9222  X-1805Y9081  
+089 X-1956Y8933  X-2101Y8779  X-2239Y8619  X-2370Y8453  X-2494Y8282  
+089 X-2610Y8106  X-2718Y7924  X-2819Y7738  X-2911Y7548  X-2996Y7355  
+089 X-3071Y7157  X-3138Y6957  X-3197Y6754  X-3247Y6548  X-3287Y6341  
+089 X-3319Y6132  X-3342Y5922  X-3355Y5711  X-3360Y5500  X-3355Y5289  
+089 X-3342Y5078  X-3319Y4868  X-3287Y4659  X-3247Y4452  X-3197Y4246  
+089 X-3138Y4043  X-3071Y3843  X-2996Y3646  X-2911Y3452  X-2819Y3262  
+089 X-2718Y3076  X-2610Y2895  X-2494Y2718  X-2370Y2547  X-2239Y2381  
+089 X-2101Y2221  X-1956Y2067  X-1805Y1919  X-1648Y1778  X-1484Y1645  
+089 X-1315Y1518  X-1141Y1398  X-961Y1287  X-777Y1183  X-589Y1087  
+089 X-397Y999  X-201Y920  X-2Y849  X200Y787  X1000  Y1450  X13060  Y848  
+089 X13878Y842  X14174Y756  X14474Y688  X14779Y640  X15085Y610  X15393Y600 
+089  X15701Y609  X16008Y638  X16312Y686  X16613Y753  X16909Y838  
+089 X17199Y942  X17482Y1064  X17757Y1204  X18022Y1361  X18277Y1533  
+089 X18521Y1722  X18752Y1926  X18970Y2143  X19174Y2374  X19363Y2618  
+089 X19536Y2872  X19693Y3138  X19833Y3412  X19955Y3695  X20060Y3985  
+089 X20146Y4280  X20213Y4581  X20261Y4885  X20290Y5192  X20300Y5500  
+089 X20290Y5808  X20261Y6115  X20213Y6419  X20146Y6720  X20060Y7015  
+089 X19955Y7305  X19833Y7588  X19693Y7862  X19536Y8128  X19363Y8382  
+089 X19174Y8626  X18970Y8857  X18752Y9074  X18521Y9278  X18277Y9467  
+089 X18022Y9640  X17757Y9796  X17482Y9936  X17199Y10058  X16909Y10162  
+089 X16613Y10247  X16312Y10314  X16008Y10362  X15701Y10391  X15393Y10400  
+089 X15085Y10390  X14779Y10360  X14474Y10312  X14174Y10244  X13878Y10158  
+089 X13060Y10152  Y9550  X1000
+999

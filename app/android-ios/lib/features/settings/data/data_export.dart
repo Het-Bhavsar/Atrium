@@ -9,9 +9,11 @@ library;
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:atrium/features/day/domain/entry.dart';
 import 'package:atrium/features/insights/domain/metrics.dart';
 import 'package:atrium/features/pod/data/epoch_store.dart';
 import 'package:atrium/features/pod/data/log_record.dart';
+import 'package:atrium/features/workout/domain/workout_session.dart';
 import 'package:flutter/foundation.dart' show compute;
 
 /// Daily summary columns, units in the names. One row per local day, oldest first.
@@ -129,9 +131,31 @@ String recordsCsv(Uint8List rows) {
   return out.toString();
 }
 
+/// What the person logged (#28): local time, kind, their words.
+const List<String> entryColumns = ['time_local', 'kind', 'text'];
+
+/// Workouts started on the phone (#30). The two estimates are named as such.
+const List<String> workoutColumns = ['start_local', 'sport', 'duration_s', 'average_bpm', 'max_bpm', 'recovery_60s_bpm', 'energy_estimate_kcal'];
+
+String _local(DateTime t) => t.toIso8601String().substring(0, 19);
+
+/// Quoted when it has to be, and never the start of a formula: a spreadsheet would run "=..." from a note.
+String _text(String s) {
+  final safe = RegExp('^[=+@\\-\t\r]').hasMatch(s) ? "'$s" : s;
+  return RegExp('[",\n\r]').hasMatch(safe) ? '"${safe.replaceAll('"', '""')}"' : safe;
+}
+
+String entriesCsv(List<Entry> entries) => [entryColumns.join(','), for (final e in entries) '${_local(e.at)},${e.kind.name},${_text(e.text)}', ''].join('\n');
+
+String workoutsCsv(List<WorkoutSession> ws) => [
+  workoutColumns.join(','),
+  for (final w in ws) '${_local(w.start)},${_text(w.sport)},${w.seconds},${w.averageBpm ?? ''},${w.maxBpm ?? ''},${w.recoveryBpm ?? ''},${w.kcal ?? ''}',
+  '',
+].join('\n');
+
 /// What the export sheet shows and writes.
 class ExportPlan {
-  const ExportPlan({required this.days, required this.records, this.recordRows});
+  const ExportPlan({required this.days, required this.records, this.recordRows, this.entries = const [], this.workouts = const []});
 
   final List<DayMetrics> days;
 
@@ -139,7 +163,11 @@ class ExportPlan {
   final int records;
   final Uint8List? recordRows;
 
-  bool get isEmpty => days.isEmpty && records == 0;
+  /// What the person logged and trained.
+  final List<Entry> entries;
+  final List<WorkoutSession> workouts;
+
+  bool get isEmpty => days.isEmpty && records == 0 && entries.isEmpty && workouts.isEmpty;
   bool get hasRecords => records > 0;
 
   /// The span of the stored data, first to last day (local), or null when there is nothing.
@@ -196,6 +224,8 @@ Future<List<File>> writeExport(ExportPlan plan, Directory dir, {required bool wi
     final csv = rows.length > EpochStore.isolateAbove ? await compute(recordsCsv, rows) : recordsCsv(rows);
     files.add(await File('${dir.path}/atrium-records-$stamp.csv').writeAsString(csv, flush: true));
   }
+  if (plan.entries.isNotEmpty) files.add(await File('${dir.path}/atrium-day-$stamp.csv').writeAsString(entriesCsv(plan.entries), flush: true));
+  if (plan.workouts.isNotEmpty) files.add(await File('${dir.path}/atrium-workouts-$stamp.csv').writeAsString(workoutsCsv(plan.workouts), flush: true));
   if (files.isEmpty) throw const NothingToExport();
   return files;
 }

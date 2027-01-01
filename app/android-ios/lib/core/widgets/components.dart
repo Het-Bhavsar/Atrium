@@ -66,7 +66,7 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AtriumColors.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 26, 4, 10),
+      padding: const EdgeInsets.fromLTRB(4, 34, 4, 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
@@ -251,6 +251,21 @@ class Segmented<T> extends StatelessWidget {
   }
 }
 
+/// A whole number that counts to its value.
+class CountUp extends StatelessWidget {
+  const CountUp(this.value, {required this.style, super.key});
+  final int value;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: Motion.reduced(context) ? value.toDouble() : 0, end: value.toDouble()),
+    duration: Motion.of(context, Motion.gauge),
+    curve: Motion.ease,
+    builder: (_, v, _) => Text('${v.round()}', style: style.copyWith(fontFeatures: const [FontFeature.tabularFigures(), FontFeature.liningFigures()])),
+  );
+}
+
 class Meter extends StatelessWidget {
   const Meter(this.fraction, {this.color, this.height = 6, super.key});
   final double fraction;
@@ -279,7 +294,7 @@ class Meter extends StatelessWidget {
   }
 }
 
-/// Grouped list (iOS-style), with hairlines between rows.
+/// Rows on the open page, a hairline under each.
 class ListGroup extends StatelessWidget {
   const ListGroup({required this.children, super.key});
   final List<Widget> children;
@@ -287,16 +302,10 @@ class ListGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AtriumColors.of(context);
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(Radii.card),
-      child: ColoredBox(
-        color: t.card,
-        child: Column(
-          children: [
-            for (var i = 0; i < children.length; i++) ...[if (i > 0) Divider(height: 0.5, thickness: 0.5, indent: 16, color: t.hair), children[i]],
-          ],
-        ),
-      ),
+    return Column(
+      children: [
+        for (final c in children) ...[c, Divider(height: 1, thickness: 1, indent: 4, endIndent: 4, color: t.hair)],
+      ],
     );
   }
 }
@@ -333,7 +342,7 @@ class ListRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AtriumColors.of(context);
     final row = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Space.l, vertical: 13),
+      padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: 15),
       child: Row(
         children: [
           if (leading != null) ...[
@@ -380,57 +389,6 @@ class ListRow extends StatelessWidget {
   }
 }
 
-/// Tile on Today and detail pages: label, big number, note, sparkline.
-class MetricTile extends StatelessWidget {
-  const MetricTile({
-    required this.icon,
-    required this.name,
-    required this.color,
-    required this.value,
-    required this.unit,
-    required this.note,
-    this.spark,
-    this.band,
-    this.onTap,
-    super.key,
-  });
-
-  final String icon;
-  final String name;
-  final Color color;
-  final String value;
-  final String unit;
-  final String note;
-  final List<double>? spark;
-  final (double, double)? band;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = AtriumColors.of(context);
-    return AtriumCard(
-      onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              AIcon(icon, size: 14, color: color, stroke: 2),
-              const SizedBox(width: 5),
-              Text(name.toUpperCase(), style: AtriumType.label(color)),
-            ],
-          ),
-          const SizedBox(height: 10),
-          BigValue(value, unit),
-          const SizedBox(height: 6),
-          Text(note, style: AtriumType.secondary(t.ink2).copyWith(fontSize: 13.5)),
-          if (spark != null) ...[const SizedBox(height: 10), Sparkline(values: spark!, color: color, band: band)],
-        ],
-      ),
-    );
-  }
-}
-
 class BigValue extends StatelessWidget {
   const BigValue(this.value, this.unit, {this.size = 34, this.color, super.key});
   final String value;
@@ -453,6 +411,19 @@ class BigValue extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A chart straight on the page.
+class ChartArea extends StatelessWidget {
+  const ChartArea({required this.child, this.onTap, super.key});
+  final Widget child;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+    child: onTap == null ? child : Pressable(onTap: onTap!, child: child),
+  );
 }
 
 /// Card with an icon dot, a bold title and a muted line.
@@ -528,7 +499,7 @@ class StepsDots extends StatelessWidget {
   }
 }
 
-/// Battery pill: "● 60%". Taps through to Device.
+/// Battery pill: "● 60%". Taps through to Pod.
 class PodChip extends StatelessWidget {
   const PodChip(this.status, {this.onPhoto = false, this.onTap, super.key});
   final PodStatus status;
@@ -670,7 +641,7 @@ class Reading {
   final double? fraction;
 }
 
-/// Readings on one soft grey card, hairlines between: the inner pages' quiet list (no icons, no verdict words).
+/// Readings on the open page, hairlines between: the inner pages' quiet list (no icons, no verdict words).
 class ReadingList extends StatelessWidget {
   const ReadingList(this.readings, {super.key});
   final List<Reading> readings;
@@ -678,14 +649,14 @@ class ReadingList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AtriumColors.of(context);
-    return AtriumCard(
+    return Padding(
       padding: EdgeInsets.zero,
       child: Column(
         children: [
           for (var i = 0; i < readings.length; i++) ...[
-            if (i > 0) Divider(height: 1, thickness: 0.5, indent: Space.l, endIndent: Space.l, color: t.hair),
+            if (i > 0) Divider(height: 1, thickness: 1, indent: 4, endIndent: 4, color: t.hair),
             Padding(
-              padding: const EdgeInsets.fromLTRB(Space.l, 14, Space.l, 14),
+              padding: const EdgeInsets.fromLTRB(4, 15, 4, 15),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

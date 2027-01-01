@@ -14,6 +14,7 @@ import 'package:hive_ce/hive_ce.dart';
 /// | settings  | the app's settings: mode, wear side, pads, reminders, ranges, theme, Labs, onboarding done, pod name |
 /// | profile   | the profile (name, age, height, weight)                                  |
 /// | metrics   | the last computed metrics, so the next launch opens with numbers         |
+/// | day       | what the person logged, reminders, workouts and the weekly goal (`day_store.dart`) |
 ///
 /// The pod's raw readings stay in `epochs.bin`, 16-byte rows appended as they sync: the exact log codec, read in one
 /// pass, and shared with native background sync, which reads and moves the cursor beside it (`spool.dart`). Values are
@@ -22,6 +23,7 @@ abstract final class LocalStore {
   static const String settings = 'settings';
   static const String profile = 'profile';
   static const String metrics = 'metrics';
+  static const String day = 'day';
 
   static bool _ready = false;
 
@@ -29,7 +31,7 @@ abstract final class LocalStore {
   static Future<void> init(String dir) async {
     if (_ready) return;
     Hive.init('$dir${Platform.pathSeparator}hive');
-    await Future.wait([Hive.openBox<Object?>(settings), Hive.openBox<Object?>(profile), Hive.openBox<Object?>(metrics)]);
+    await Future.wait([Hive.openBox<Object?>(settings), Hive.openBox<Object?>(profile), Hive.openBox<Object?>(metrics), Hive.openBox<Object?>(day)]);
     _ready = true;
   }
 

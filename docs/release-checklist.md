@@ -14,27 +14,93 @@ hold. Fill in a new table for each release; never edit an old one.
    (`firmware/tests/check_version.py`), because a mismatch would show a good update as failed. Record which signing key
    signed the image: development key or the production key (never commit the key).
 3. **App.** The version is `version:` in `app/android-ios/pubspec.yaml`, and the APK names on the release carry it.
+   Install the release APKs themselves and open them before publishing: a debug build can work where the shrunk release
+   build stops at start, as 0.1.2 did.
 4. **Tests.** Record each result with its date, and whether it was run on a host, in simulation or on real hardware.
    "Simulated" and "measured" are never mixed in one cell.
 5. **Open items.** Every open item in [open-items.md](open-items.md) that affects the release is listed by number.
 
-## Unreleased (since v0.1.3-evt)
+## Files added since v0.3.0-evt
+
+In the repository, not in a release yet. The boards in hand and all software are unchanged.
 
 | | |
 |---|---|
-| Hardware | (1) 14 November: charging case via holes 0.20 → 0.30 mm with the 0.45 mm pads unchanged, so the case builds as a standard JLC 2-layer board with no plugged-via or 4-wire-test surcharge; copper, mask, paste and silk Gerbers identical to v0.1.3-evt, drills and drill drawing changed. (2) 14 November: new `hardware/pod/islands-panel-1x2/`, the islands panel cut to 2 sets for a small EVT order. Silkscreen text unchanged. (3) 29 December: schematics of all four boards redrawn for reading, one topic per page (radio 3 pages, power 2, flex 1, case 5). Drawing only: no part, value, net or board changed |
-| Firmware | Pod, on main since v0.1.3-evt, version number still 0.1.1: LSM6DSV16BX motion sensor (17 November), debug port kept open on bench images and the green limit for the MAXM86161 (1 December), and on 29 December recovery from faults: a 15 s hardware watchdog, restart after a crash, and optical and motion sensors set up again when they go silent. No new release image yet |
-| App | On main since v0.1.3-evt (f833d13): OTA checked against the v0.1.3-evt release, demo runs the real update flow, onboarding redesign. Version still 0.1.2+3; no new APKs |
+| Rigid-flex pod board (`hardware/pod/rigid-flex/`) | Layout for the next build, for quotes. Checked on the files, 2027-01-01: EasyEDA DRC 0 errors, every net traced on the Gerber copper, parts and paste as on the built boards. Not made |
+| Flex holder (`mechanical/flex-holder/`) | For connecting the flex on today's boards. Checked in CAD, 2027-01-01. Not printed |
+| EasyEDA project | Exported again with the rigid-flex board in it |
+
+## v0.3.0-evt (EVT, 1 January 2027)
+
+A pod firmware release. The app and the charging-case firmware are the v0.2.0-evt files, byte for byte.
+
+| | |
+|---|---|
+| Hardware | The EVT boards of v0.2.0-evt, unchanged and in hand. Changed in the files since: Flex v0.2: film open over the solder lands, ends marked RADIO and POWER (O-60). Not made yet. Programming jig: nest clearance 0.20 mm instead of 0.10. New: FDM versions of the pod shell and base, and a moving 3D model. Pod and case assemblies re-exported with flex v0.2 and the metallic silver finish; part shapes unchanged. Drawings redrawn with more dimensions. Flex reference body: 0.1 mm shorter, as the released flex |
+| Firmware | Pod 0.3.0 (`atrium-pod-0.3.0.bin`, SHA-256 `3e71f4860f3749bfcde7572c6dc980c61126d9b111d695f7c5310fdf0fe3f575`; `atrium-pod-0.3.0-merged.hex`, SHA-256 `de9e3192123363fb46aed34661acd4e4544d460fc32c10ce5f8f2e7f2eae21be`), MCUboot **development** key, bench units only. New: the gyroscope as a raw stream, and research mode 12 with light, motion, gyroscope and bone vibration at once ([ble_gatt.md](ble_gatt.md) rev 19). Built from commit 4931572; the pod firmware source is the same at the tag. Case 0.1.2, unchanged |
+| App | 0.2.0, unchanged. Its update check offers 0.3.0 to a pod on 0.2.0. New beside it: live signals (`app/live-signals/`), a page that streams the raw signals to a computer, records them and passes them to your own program |
+| Built units | Pod and case boards; no complete pod yet |
+
+| Check | Where it ran | Result |
+|---|---|---|
+| Pod firmware unit tests | Host, 2027-01-01 | 200 of 200 pass, and 5 of 5 for the vibration bench rig |
+| Pod firmware in simulation | The released flash file on two nRF52832 models with models of the sensors and charger, 2027-01-01 | 14 scenes, 10 of them on both models: 24 of 24 runs as they must be |
+| Every raw signal at once | Renode, bench build of the same source that steps through the modes by itself, 2027-01-01 | 10 s of mode 12: 38,295 vibration samples, none lost; light, motion and gyroscope complete. With the motion chip silent or the bus stuck for 1 s, one marked gap, then everything carries on. Bluetooth itself was not simulated |
+| Radio island on its own | The released flash file on both models with no power island, 60 s, 2027-01-01 | Starts once, keeps running, light sensor reads. Shown in [getting started](getting-started-nordic.md#quick-start-the-radio-island-on-its-own) |
+| Taps | Both models, bench build of the same source, 2027-01-01 | 4 of 4 as they must be |
+| Update file | Host, 2027-01-01 | Version, checksum and signature read as the app and the bootloader read them; it holds the same code as the merged hex |
+| Live signals page | Chrome engine, host, 2027-01-01 | 8 of 8 tests on packets from the firmware's own code; tried with a stand-in pod on new and old pod software |
+| App with this firmware, Bluetooth, real sensors | Not run | Needs a pod (O-44, O-70) |
+
+Open items that affect this release: those of v0.2.0-evt, and O-65 to O-70 in [open-items.md](open-items.md).
+
+## The first boards (1 January 2027)
+
+What has been built so far, from the v0.2.0-evt files, and what has been tried on it.
+
+| | |
+|---|---|
+| Hardware built | Radio and power islands on the 1 × 2 panel, fabricated, assembled and X-rayed by JLCPCB; flex jumpers [v0.1](../legacy/flex-v0.1/) with the steel stiffener; charging-case boards, without their pogo pins. The differences from the files are listed in the [panel's README](../hardware/pod/islands-panel-1x2/README.md#as-built) |
+| Not built | A complete pod, a complete charging case, the Plinth |
+| Firmware to use | Pod 0.3.0 (`atrium-pod-0.3.0-merged.hex` from the release). Not 0.1.1. Case 0.1.2 (`atrium-case-0.1.2-evt.bin`) |
+
+| Check | Where it ran | Result |
+|---|---|---|
+| X-ray of an assembled panel | JLCPCB's report, reviewed 2027-01-01 | Every ball present. Some gaps are hidden behind other parts and need a meter check |
+| Flex against both islands | Host, on the fabricated Gerbers, 2027-01-01 | Every line joins the right pads; no opens, no shorts |
+| Flex v0.2 files | EasyEDA DRC and a shape comparison of every Gerber layer with v0.1, 2027-01-01 | 0 errors. Only the bottom film and the printed text differ; all 20 lands are open |
+| Flasher firmware (`firmware/flasher/`) | A real nRF52840 Dongle, 2027-01-01 | Runs; 1.813 V on a meter. OpenOCD connects to it |
+| Flex connected by hand through its closed film | Bench, 2027-01-01 | Failed: the solder does not join. Next: open the film over the holes ([section 3](build-assembly-test.md#3-pod-flex-to-islands)) |
+| First pod, boards assembled by JLCPCB, flex connected by hand | Bench, 2027-01-01 | Failed: no answer on SWD at 100, 400 or 1000 kHz. A photo shows the flex connected end for end. Nothing was erased or written |
+| Pogo-pin charging | Not run | Needs a pod with a cell and a chosen pin ([pogo-charging.md](pogo-charging.md)) |
+| Charging-case board | Not run | Meter check, flash and USB bring-up: [section 9](build-assembly-test.md#9-charging-case) |
+| Pod resistance, rails, flashing, Bluetooth, sensors | Not proven | Next, on a pod joined the right way round, in this order: [getting started](getting-started-nordic.md) |
+
+## v0.2.0-evt (EVT, 30 December 2026)
+
+| | |
+|---|---|
+| Hardware | The boards as ordered for EVT, changed since v0.1.3-evt: (1) motion sensor LSM6DSV16BX in place of the LSM6DSOX, same land (17 November); (2) landing pads with 0 mask expansion, part spacing of at least 0.22 mm and clear polarity dots on both islands (23 November); (3) charging case re-placed and re-routed, 0.30 mm via holes; (4) flex on JLC's 0.11 mm stack with a steel stiffener and four pin holes; (5) pod 5.45 mm high for the measured cell, skin pad 0.10 mm; (6) new 1 × 2 islands panel for a small order; (7) schematics redrawn for reading, no circuit change (29 December). Production files and the EasyEDA project at the commit tagged v0.2.0-evt |
+| Firmware | Pod 0.2.0 (`atrium-pod-0.2.0.bin`, SHA-256 `4eae0099a4c85502f0b60e63e51240cbdb8e9c9b200eb46a08749adc7af1893e`), MCUboot **development** key, bench units only: LSM6DSV16BX, 15 s watchdog, restart after a crash, silent sensors set up again, taps on the pod (#32, off by default). Case firmware 0.1.2 (`atrium-case-0.1.2-evt.bin`, SHA-256 `af91408dfb08942f9b1a8bf3da54fb67bc33662531d109614ae370db07915b14`): hardware watchdog, 6 MHz ADC clock, SWDIO pull-down. Both built from commit 0ac90a3; `firmware/` is the same at the tag. **Pod 0.1.1 does not support the motion sensor on these boards** |
+| App | 0.2.0 (version codes 2004 arm64 and 1004 armeabi-v7a; same signing key as 0.1.2, so it installs over it). New look, day log, reminders, workouts, study clips, tap settings, agents (a demo; to host a connector yourself, build from source). **Fixes the Android app stopping at start: the published 0.1.2 APKs do not open** (the release build had stripped a constructor WorkManager's database needs) |
 | Built units | None yet |
 
 | Check | Where it ran | Result |
 |---|---|---|
-| Board DRC | EasyEDA, 2026-11-14 | Case: only J1's own pads to its own slots, as before. 1 × 2 panel: 0 errors, proven live with a planted short |
-| Gerber check | Host, 2026-11-14 | Case: every copper, mask, paste and silk layer identical to v0.1.3-evt; holes 0.30 mm, hole edge to other-net copper ≥ 0.225 mm. 1 × 2 panel: identical to the 4 × 5 panel inside the frame opening on all copper, paste and silk layers and every drill file |
-| Renders | Not regenerated | The case renders are unchanged: only the 81 via holes grew by 0.1 mm |
-| Redrawn schematics | EasyEDA and host, 2026-12-29 | EasyEDA netlists equal before and after. Netlists rebuilt from the released SchDoc files match the boards' IPC-D-356A netlists on all 405 pins of 172 parts and pads. All 8 board documents in the project unchanged, so Gerbers, BOM, CPL and PcbDoc stay as they are |
-| Pod firmware unit tests | Host, 2026-12-29, address and undefined-behaviour checks on | 184 of 184 pass |
-| Pod firmware in simulation | The bench flash file on two nRF52832 models with models of the MAXM86161, LSM6DSV16BX and BQ21061, 2026-12-29 | 14 scenes, 10 of them on both models, all as they must be: worn, charging, lifted, low and empty cell, the case's pulses, each sensor silent or late, the I²C bus held for 3 s, a crash and a hang. The build before this change failed 6 of them. Bluetooth connection, pairing and update were not simulated, and nothing has run on hardware |
+| App unit tests and analysis | Host, 2026-12-30 | Demo build 322 pass, 2 skipped, real-pod build 317 pass, 7 skipped, no analyzer issues |
+| App release files on Android | Android 14 emulator, arm64, 2026-12-30 | The arm64 demo and pod APKs install over 0.1.2, open and show their pages with no errors; the demo also set a reminder. The 32-bit APKs were not run (the emulator has no 32-bit support) |
+| App on iPhone | iOS Simulator, 2026-12-30 | Main pages in light and dark, and the agent connector end to end, on development builds. No iOS file is on the release |
+| Agent connector | Host, 2026-12-30 | 13 of 13 tests. Not run on a public server or with a commercial agent |
+| Pod firmware unit tests | Host (`native_sim`, Twister), 2026-12-30 | 199 of 199 pass |
+| Pod firmware in simulation | The released flash file on two nRF52832 models with models of the sensors and charger, 2026-12-30 | 14 scenes, 10 of them on both models, all as they must be. Bluetooth connection, pairing, updates and taps were not simulated |
+| Case firmware unit tests | Host, 2026-12-30 | 54 of 54 pass |
+| Board DRC | EasyEDA, 2026-11-14 to 2026-11-23 | Islands, both panels and flex: 0 errors. Case: only J1's own pads to its own slots |
+| Redrawn schematics | EasyEDA and host, 2026-12-29 | Netlists equal before and after, and equal to the boards' IPC-D-356A netlists on all 405 pins of 172 parts and pads |
+| App with a real pod; firmware update end to end | Not run | Needs a built pod (O-44) |
+| Anything on real hardware | Not run | No units yet |
+
+Open items that affect this release: O-5, O-11 to O-21, O-25, O-28, O-32, O-34 to O-38, O-40, O-43 to O-47, O-51 and O-54 to O-64 in
+[open-items.md](open-items.md), and the build items in [build-assembly-test.md](build-assembly-test.md#12-open-items).
 
 ## v0.1.3-evt (EVT, 11 November 2026)
 

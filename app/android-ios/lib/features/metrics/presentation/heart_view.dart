@@ -6,6 +6,7 @@ import 'package:atrium/core/config.dart';
 import 'package:atrium/core/theme/tokens.dart';
 import 'package:atrium/core/widgets/components.dart';
 import 'package:atrium/core/widgets/graphics.dart';
+import 'package:atrium/core/widgets/light.dart';
 import 'package:atrium/core/widgets/scaffolds.dart';
 import 'package:atrium/features/insights/data/metrics_provider.dart';
 import 'package:atrium/features/insights/domain/metrics.dart';
@@ -33,16 +34,14 @@ class HeartView extends ConsumerWidget {
     final uh = d.usual[Metric.hrv]!;
     final pod = ref.watch(podStatusProvider);
     // Real builds: Heart Rate Measurement (0x2A37) while connected and on skin; demo: the prototype's 62 on EVT.
-    final live = kRealData
-        ? ref.watch(podSessionProvider.select((p) => p.liveBpm))
-        : (s.isEvt && pod.connected && !pod.offSkin && !pod.onPlinth ? 62 : null);
+    final live = kRealData ? ref.watch(podSessionProvider.select((p) => p.liveBpm)) : (s.isEvt && pod.connected && !pod.offSkin && !pod.onPlinth ? 62 : null);
     final low = lowestOf(d.hr24);
     return CoverPage(
-      image: 'heart',
+      light: Light.heart,
+      levels: lightLevels(Light.heart, d),
       title: 'Heart',
       subtitle: live != null ? 'Now' : 'Resting, last night',
       reading: CoverNumber('${live ?? d.last.rhr.round()}', 'bpm'),
-      alignment: const Alignment(0, -0.5),
       story: story(
         d,
         demo: 'Resting heart rate was ${d.last.rhr.round()} bpm, a little under your usual ${u.lo.round()}–${u.hi.round()}.',
@@ -53,7 +52,7 @@ class HeartView extends ConsumerWidget {
       children: [
         RangeSwitch(selected: range, onChanged: (r) => ref.read(appStateProvider.notifier).setRange('heart', r)),
         SectionHeader('Resting heart rate', trailing: u.mean > 0 ? 'Usual ${u.lo.round()}–${u.hi.round()}' : null),
-        AtriumCard(
+        ChartArea(
           child: AtriumChart(
             points: [for (final p in rhr.points) p.value],
             xLabels: rhr.xLabels,
@@ -69,7 +68,7 @@ class HeartView extends ConsumerWidget {
         ),
         if (!s.isEvt) ...[
           SectionHeader('HRV', trailing: d.last.hrv > 0 ? '${d.last.hrv.round()} ms last night' : null),
-          AtriumCard(
+          ChartArea(
             child: AtriumChart(
               points: [for (final p in hrv.points) p.value],
               xLabels: hrv.xLabels,
@@ -84,7 +83,7 @@ class HeartView extends ConsumerWidget {
           ),
         ],
         SectionHeader('Last 24 hours', trailing: low == null ? null : 'Lowest ${low.bpm} at ${clockLabel(low.minute)}'),
-        AtriumCard(child: Hr24Chart(data: d)),
+        ChartArea(child: Hr24Chart(data: d)),
       ],
     );
   }

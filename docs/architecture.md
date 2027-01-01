@@ -10,7 +10,7 @@ The pod envelope is 20.9 × 11 × 5.45 mm (about 1.10 cm³). The footprint was d
 
 | Item | Value |
 |---|---|
-| Envelope | 20.9 × 11 × 5.45 mm, stadium capsule |
+| Envelope | 20.9 × 11 × 5.45 mm, stadium shape: straight sides, round ends |
 | Z stack | 0.5 top wall + 0.165 swell gap + 4.1 cell (measured) + 0.065 cell tape + 0.1 stainless contact stiffener (JLC-bonded) + 0.14 flex (0.11 JLC 2-layer flex + 0.03 stiffener adhesive) + 0.03 bond + 0.35 base = 5.45 mm |
 | Base | 0.35 mm (thinned from 0.45 to make room for the stiffener) |
 | Cell | 400909, 30 mAh; measured 9.1 × 8.8 × 4.1 mm (vernier, 2026-11-17), tabs out of the 8.8 mm edge toward the power island |
@@ -41,7 +41,7 @@ A cell 0.165 mm over its measured 4.1 mm uses the whole swell gap (stack toleran
 - VLED cut-off voltage.
 - HRV timing: the firmware runs at 25 sps with parabolic beat timing; the bench confirms it against ECG (O-18).
 - Flex copper and polyimide thickness.
-- Skin pad material and thickness.
+- Skin pad material and supplier (0.10 mm). Early prototypes use pimple patches.
 
 ## Block diagram
 
@@ -50,7 +50,7 @@ A cell 0.165 mm over its measured 4.1 mm uses the whole swell gap (stack toleran
   POWER ISLAND (x 0.6–4.16)  <== 10 pads ==  [contact pads on flex bottom]  == 10 pads ==>  RADIO ISLAND (x 13.86–20.3)
   ------------------------                 VIN (centre)  GND_A  GND_B                    ---------------------------
   BQ21061 charger  (0x6B) <--VIN--------------'                                           nRF52832-CIAA  (VDD 1.8 V)
-    IN  <- VIN (+ESDA5 TVS)                SWDIO  SWDCLK ---------------------------->     SWD (47 R + ESD)
+    IN  <- VIN (+ESDA5 TVS)                SWDIO  SWDCLK ---------------------------->     SWD
     PMID = VSYS ---------------------------------------------------------------------->   TPS7A0218 -> VDD_1V8
     BAT  <-> CELL+  (400909)                                                              MAXM86161A VLED <- VSYS
     VDD 1.8 V -> own VIO (BQ_VDD)                                                         MAXM86161A (0x62) on I2C
@@ -87,7 +87,7 @@ A cell 0.165 mm over its measured 4.1 mm uses the whole swell gap (stack toleran
 | P0.03/AIN1 | D6 | TH1_SENSE | Skin NTC |
 | P0.02/AIN0 | C6 | TH4_SENSE | Top NTC (radio island top, beside R11) |
 | P0.28/AIN4 | A3 | VSYS_SENSE | 2.2 M / 1 M + 100 nF |
-| SWDIO / SWDCLK | G1 / F1 | to the flex pads | 47 R + ESD5V3U04 |
+| SWDIO / SWDCLK | G1 / F1 | to the flex pads | ESD5V3U04 (D12, D13) on the power island; no series resistors |
 | P0.21/nRESET | H1 | TP1 | Bench only |
 | ANT | D1 | 3.3 nH / 1.0 pF match, CPWG, pi-match, antenna | Nordic reference match |
 
