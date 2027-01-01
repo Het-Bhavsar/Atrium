@@ -8,7 +8,7 @@ Rigid-flex was decided on 1 January 2027. Nothing here has been measured on a po
 | **Custom cell, shorter pod** | Holds up, but the cell alone is not enough | A new flex with the charging contacts turned across the pod, and a stepped cell to keep the battery life |
 | **Muscle contacts (EMG) for jaw clenching** | Holds up; the pod already sits on the right muscle | Two or three skin contacts, a proper EMG chip and a new skin pad |
 | **Filtering for bone-conducted voice** | Plain filters are easy but do almost nothing for clarity | A noise remover and speech recogniser trained on real pod recordings |
-| **One rigid-flex board** | Planned for the next version | New layouts of both boards, and a factory that makes fine-pitch (HDI) rigid-flex |
+| **One rigid-flex board** | [Laid out](../../hardware/pod/rigid-flex/README.md), ready to quote | A factory that makes fine-pitch (HDI) rigid-flex, and a housing to match |
 
 ## 1. Custom cell
 
@@ -97,17 +97,22 @@ layers run through both rigid ends, with the gold charging contacts on the flex 
 
 - **No joining.** The factory places the parts and tests the whole board in one go, and it can only go together one way.
 - **Room.** The 10 joining pads on each board go away.
-- **To work out:** the layer stack and thickness against the pod's 5.45 mm height, the bends beside the rigid ends, the antenna
-  feed on the new stack, and price and minimum order from a factory that makes HDI rigid-flex.
+- **Laid out on 1 January 2027** with today's parts in today's places, and checked on the files
+  ([board, checks and factory notes](../../hardware/pod/rigid-flex/README.md)). The 5.45 mm height stays. The flex leaves the middle
+  of each board edge and bends down beside the cell.
+- **Length:** 23.0 mm with today's cell, because each board edge grows 0.80 mm to keep its holes away from the flex. Re-using the
+  space of the joining pads brings it to about 21.4 mm [EST]. The custom cell can take it lower.
+- **To work out:** the factory's answers on the stack and the bends, the antenna feed on that stack, and price and minimum order.
 - **Why not a plug-in flex connector?** A 10-way, 0.35 mm pitch board-to-board connector needs about 2.2 × 3.3 mm of board for
   its solder pads. The radio island has about 1.8 mm between its inner edge and the optical sensor, and bottom parts can be at most
   0.80 mm tall. It would mean a longer pod and two more parts on each joint; rigid-flex needs neither.
-- **Do it together with the custom cell:** turning the charging contacts needs a new flex anyway, so both changes share one layout.
+- **With the custom cell:** the shorter cell turns the charging contacts, which changes this board's flex. Settle the cell before a
+  bulk order, so both changes share one layout.
 
 ## Order of work
 
 1. EVT: record talking, clenching, chewing, walking and vehicle clips on several people; measure real battery current.
 2. Bench: muscle contacts 11 mm apart with an EMG evaluation board, next to the pod's motion signal.
 3. Simulate the antenna with a stepped cell, then ask cell makers for a drawing, a price and a minimum order.
-4. Ask rigid-flex factories for their layer stack, limits, price and minimum order.
+4. Send the [rigid-flex board](../../hardware/pod/rigid-flex/README.md) to factories for their stack, limits, price and minimum order.
 5. Decide the next pod's size, board, contacts and voice channel together, because they share the same space and battery.

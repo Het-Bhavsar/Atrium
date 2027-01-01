@@ -20,6 +20,16 @@ hold. Fill in a new table for each release; never edit an old one.
    "Simulated" and "measured" are never mixed in one cell.
 5. **Open items.** Every open item in [open-items.md](open-items.md) that affects the release is listed by number.
 
+## Files added since v0.3.0-evt
+
+In the repository, not in a release yet. The boards in hand and all software are unchanged.
+
+| | |
+|---|---|
+| Rigid-flex pod board (`hardware/pod/rigid-flex/`) | Layout for the next build, for quotes. Checked on the files, 2027-01-01: EasyEDA DRC 0 errors, every net traced on the Gerber copper, parts and paste as on the built boards. Not made |
+| Flex holder (`mechanical/flex-holder/`) | For connecting the flex on today's boards. Checked in CAD, 2027-01-01. Not printed |
+| EasyEDA project | Exported again with the rigid-flex board in it |
+
 ## v0.3.0-evt (EVT, 1 January 2027)
 
 A pod firmware release. The app and the charging-case firmware are the v0.2.0-evt files, byte for byte.

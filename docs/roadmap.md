@@ -5,9 +5,10 @@ Where Atrium goes after EVT, and where help is most useful. Items marked **help 
 ## EVT: build and measure
 
 - Done: the pod islands fabricated, assembled and X-rayed, and the flex jumpers and charging-case boards made. In hand since 1 January 2027.
-- Now: connect the flex by hand, with its film opened ([how](build-assembly-test.md#3-pod-flex-to-islands)), check the joints, first
-  power, first flash ([guide](getting-started-nordic.md)).
-- Order flex v0.2, which needs no scraping and has its ends marked (O-60).
+- Now: flash the radio island on its own ([guide](getting-started-nordic.md)). Print the
+  [flex holder](../mechanical/README.md#flex-holder), connect the flex in it ([how](build-assembly-test.md#3-pod-flex-to-islands)),
+  check the joints, then first power.
+- Get quotes for the [rigid-flex board](../hardware/pod/rigid-flex/README.md) of the next build, which arrives connected (O-71).
 - Print the jig, then the pod shell and base ([which file](../mechanical/README.md#which-file-to-print)).
 - Charge the first pods on two pogo pins ([how](pogo-charging.md)); pick the pin (O-67).
 - Next: meter, flash and power the charging-case board ([steps](build-assembly-test.md#9-charging-case)). Choose its four
@@ -32,8 +33,8 @@ Where Atrium goes after EVT, and where help is most useful. Items marked **help 
 
 Details in [`research/next-pod.md`](research/next-pod.md); none of it changes the EVT boards.
 
-- **Rigid-flex board.** The two boards and the flex made as one piece, so there is no flex to join by hand: it arrives
-  assembled and ready to fold into the pod ([more](research/next-pod.md#4-one-rigid-flex-board)).
+- **Rigid-flex board.** The two boards and the flex made as one piece, so it arrives connected and ready to fold into the pod.
+  Laid out and ready to quote ([files](../hardware/pod/rigid-flex/README.md)). Next: a factory, then a housing to match.
 - **Custom cell.** A stepped cell and charging contacts turned across the pod: about 18 mm long with today's 30 mAh on paper,
   or 17 mm with about 27 mAh. A smaller cell alone does not shorten the pod. This is the version to make in bulk, so decide it
   before paying for moulds ([cost](cost.md#the-smaller-pod-for-a-bulk-order)).

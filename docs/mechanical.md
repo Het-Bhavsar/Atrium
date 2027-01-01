@@ -260,6 +260,10 @@ The pod is worn **straight upright**: long axis vertical, in front of the ear, a
 
 See [flashing-and-test.md](flashing-and-test.md). A 44 × 30 × 12 mm block with a nest (21.3 × 11.4 mm, 0.20 mm clearance all round, 2.0 mm deep), 4 probe holes (VIN, GND, SWDIO, SWDCLK), an arrow for the window end and a cable channel. It also [charges the first pods](pogo-charging.md). CAD in `mechanical/programming-jig/`.
 
+## Flex holder
+
+A printed block that holds both islands and the flex in line while you connect them: see [`mechanical/README.md`](../mechanical/README.md#flex-holder). CAD in `mechanical/flex-holder/`.
+
 ## Retail packaging
 
 CAD in `mechanical/packaging/`.

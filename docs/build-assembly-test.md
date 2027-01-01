@@ -94,12 +94,17 @@ The table gives the apertures as designed, before the changes below.
 
 ## 3. Pod: flex to islands
 
+These steps are for the boards in hand. In the next build the islands and the flex are [one rigid-flex board](../hardware/pod/rigid-flex/README.md), and this section goes away.
+
 The flex has 10 landing pads at each end (JP1–10 power, JR1–10 radio) that solder to the matching pads on the island bottoms.
 - **At PCBA:** the island paste layers include the landing pads, so the islands should come back with solder on them. Check on arrival and tin any bare pad.
 - **Which flex you have:** the flexes in hand are **v0.1**, with closed film and no marks at the ends. **v0.2** (2027-01-01, not made yet) has the film open at both ends and RADIO and POWER printed on it. With v0.2, skip step 3.
 - **Join (EVT, by hand):**
   1. Cut the islands out of the panel first, never snap them: the two landings are 2.9 mm apart in the panel and 11.59 mm apart on the flat flex.
-  2. Put both islands, bottom side up, and the flat flex, top side down, in a fixture: a 3D-printed nest that holds the island edges, and two dowel-located clamp plates. The nest is not drawn yet (O-60).
+  2. Put both islands, bottom side up, and the flat flex, top side down, in the printed [flex holder](../mechanical/README.md#flex-holder). It holds both islands at the right distance and keeps the flex in line. The words on it say which end is which: small board at POWER, big board at RADIO, gold contacts facing up. The flex can't go in turned end for end. It does go in face down, so check that you can see the gold.
+
+     ![The flex holder with both islands and the flex in it, gold contacts up](images/flashing/flex_holder.png)
+
   3. **v0.1 only: open the film on the flex.** Its bottom film (coverlay) covers the 20 solder holes, so an iron can't touch metal through it. Soldering by hand through the closed film was tried on 1 January 2027 and the solder did not join (O-60). Lay the bare flex on a hard surface, contact side up. Under a microscope, scrape the film off the 20 round lands with a new scalpel tip, down to bright metal. Stay inside the lands: never in the bend zones, and at the power end a GND track runs between them.
 
      ![The 20 lands to open on the flex, and the bend zones to leave alone](images/flashing/flex_open_film.png)
@@ -271,7 +276,7 @@ There is no published factory procedure for PPG. A fixed grey target (or a simpl
 - **Hand tools:** fine-tip iron (0.2 mm conical, 1.2 mm chisel) with a 330 °C setting; hot-air station with a 3 mm nozzle; stereo microscope (10–40×); flat copper clip tweezers.
 - **Consumables:** tacky flux (no-clean), 0.3 mm SAC305 wire, Kapton tape, IPA.
 - **Programmers and meters:** Nordic nRF52840 Dongle for the pod; J-Link for RTT logs and production; WCH-LinkE for the case only; bench supply with a current limit; Nordic PPK2; a 0.1 mm thermocouple for the dummy-cell soldering trial; USB-C power meter.
-- **Jigs:** pod programming jig (`mechanical/programming-jig/`), which also [charges the first pods](pogo-charging.md), with spring pins of 0.3 N or less and a hold-down lid; flex-join nest (not drawn yet, O-60); printed shell nest.
+- **Jigs:** pod programming jig (`mechanical/programming-jig/`), which also [charges the first pods](pogo-charging.md), with spring pins of 0.3 N or less and a hold-down lid; [flex holder](../mechanical/README.md#flex-holder) for joining the islands; printed shell nest.
 - **Adhesives:** medical UV adhesive and lamp; thermal gel; the skin tape for the pads.
 
 ## 12. Open items

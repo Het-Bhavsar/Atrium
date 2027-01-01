@@ -37,6 +37,7 @@ the flex jumpers; and the charging-case board. The pod boards are in bring-up: s
 | Flex jumper | 2-layer polyimide, 0.11 mm finished (JLC 25 µm core), ENIG both sides, 0.10 mm stainless stiffener bonded by JLC (SUS430 requested), 4 pin holes; no parts. Now v0.2: film open at both ends, ends marked | `pod/flex-jumper/` |
 | Islands panel | Both islands, 4 × 5 sets (83 × 71 mm), tabs and mouse bites, for one PCB and PCBA order | `pod/islands-panel/` |
 | Islands panel, 1 × 2 | The same panel cut to 2 sets (26 × 35.6 mm): 2 pods per panel. **The first boards were made from it** | `pod/islands-panel-1x2/` |
+| **Rigid-flex pod board, next build** | Both islands and the flex as one board, so it arrives connected. 6-layer rigid-flex, 0.82 mm. Layout done, ready to quote; not made yet ([factory notes](pod/rigid-flex/README.md)) | `pod/rigid-flex/` |
 | Charging case | 2-layer FR-4, 0.8 mm. CH32V003, BQ24040 charger with cell-temperature cut-off, TPS61023 boost, SY6280 limit, USB-C | `case/charging-case/` |
 
 Each board folder has the same three parts:

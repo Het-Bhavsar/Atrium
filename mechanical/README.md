@@ -36,6 +36,7 @@ The enclosure parts of the Atrium EVT build, as drawings, solid models and meshe
 | `case/` | Tub, deck, lid, button and light pipe; the full assembly; the case PCB outline (DXF) |
 | `plinth/` | Plinth housing and the pod on the Plinth |
 | `programming-jig/` | Jig that holds a pod on its contacts, to flash it and to [charge the first pods](../docs/pogo-charging.md) |
+| `flex-holder/` | Holder for connecting the flex to the two boards: [how it works](#flex-holder) |
 | `packaging/` | Box, pulp tray and card insert |
 | `motion/` | One moving 3D model of everything: [see it move](#see-it-move) |
 | `renders/` | Product renders and sections |
@@ -66,6 +67,7 @@ forces or of printed parts, and it leaves out the spring pins.
 | Part | Filament printer (FDM) | Resin printer (SLA) |
 |---|---|---|
 | Programming and charging jig | `programming-jig/STL/programming_jig.stl` | Same file |
+| Flex holder | `flex-holder/STL/flex_holder.stl` | Same file |
 | Pod shell | `pod/STL/pod_shell_fdm.stl` | `pod/STL/pod_shell.stl` |
 | Pod base | `pod/STL/pod_base_fdm.stl` | `pod/STL/pod_base.stl` |
 | Case and Plinth | `case/STL/`, `plinth/STL/` | Same files |
@@ -79,6 +81,18 @@ forces or of printed parts, and it leaves out the spring pins.
   its skin side on the plate and no supports; fan at 100 % and at least 10 s a layer.
 - **Checked in CAD, 1 January 2027:** the FDM shell and base clear the boards, flex, optical module and cell, and each other. The
   snap itself is not confirmed on a print yet.
+
+## Flex holder
+
+Holds the two pod boards and the flex in line while you connect them. Gold contacts face up, and POWER and RADIO are written at the
+ends, so each board and the flex have one place to go.
+
+<p align="center"><img src="../docs/images/flashing/flex_holder.png" alt="Flex holder with both boards and the flex in place" width="60%"></p>
+
+- **Print:** PLA or PETG, 0.4 mm nozzle, 0.12 mm layers, flat side down, no supports.
+- **Use:** boards in first, bottom side up, then the flex. Full steps in [section 3](../docs/build-assembly-test.md#3-pod-flex-to-islands).
+- **Checked in CAD, 1 January 2027,** with both routed boards and every part on them: nothing touches, and a flex turned end for
+  end doesn't go in. A face-down flex does, so check that you can see the gold. Not printed yet.
 
 ## Size and finish
 
