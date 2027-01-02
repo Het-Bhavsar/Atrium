@@ -32,19 +32,43 @@ static const struct bt_data sd[] = {
 	BT_DATA(BT_DATA_NAME_COMPLETE, CONFIG_BT_DEVICE_NAME, sizeof(CONFIG_BT_DEVICE_NAME) - 1),
 };
 
-static uint16_t adv_units(enum pod_mode m)
+/* Advertising is started and stopped only in adv_fn, on the system work queue. Everything else
+ * asks for it: two threads restarting it at once left it off (first pod, 2027-01-02). */
+static atomic_t adv_wanted;
+static atomic_t adv_ms; /* the interval it runs at, 0 = off */
+static void adv_fn(struct k_work *w);
+static K_WORK_DELAYABLE_DEFINE(adv_work, adv_fn);
+
+static void adv_kick(void)
 {
-	/* 2 s docked or off the body, 1 s otherwise (ble_policy.h) */
-	return BT_GAP_MS_TO_ADV_INTERVAL(ble_adv_interval_ms(m));
+	(void)k_work_reschedule(&adv_work, K_NO_WAIT);
 }
 
-static int adv_start(void)
+static void adv_fn(struct k_work *w)
 {
-	struct bt_le_adv_param p = BT_LE_ADV_PARAM_INIT(BT_LE_ADV_OPT_CONN, adv_units(cur_mode),
-						       adv_units(cur_mode) + 16, NULL);
+	/* fast while a new phone may pair, then by mode (ble_policy.h) */
+	uint16_t want = ble_adv_interval_ms(cur_mode,
+					    ble_pairing_open(k_uptime_get(), pair_until_ms));
+
+	ARG_UNUSED(w);
+	if (!atomic_get(&adv_wanted) ||
+	    !ble_adv_restart(conn != NULL, (uint16_t)atomic_get(&adv_ms), want)) {
+		return;
+	}
+	struct bt_le_adv_param p = BT_LE_ADV_PARAM_INIT(BT_LE_ADV_OPT_CONN,
+						       BT_GAP_MS_TO_ADV_INTERVAL(want),
+						       BT_GAP_MS_TO_ADV_INTERVAL(want) + 16, NULL);
 
 	(void)bt_le_adv_stop();
-	return bt_le_adv_start(&p, ad, ARRAY_SIZE(ad), sd, ARRAY_SIZE(sd));
+	/* set first: a phone may connect, and clear it, before the start call returns */
+	atomic_set(&adv_ms, want);
+	int ret = bt_le_adv_start(&p, ad, ARRAY_SIZE(ad), sd, ARRAY_SIZE(sd));
+
+	if (ret) {
+		atomic_set(&adv_ms, 0);
+		LOG_WRN("advertising %d, again in %d ms", ret, BLE_ADV_RETRY_MS);
+		(void)k_work_reschedule(&adv_work, K_MSEC(BLE_ADV_RETRY_MS));
+	}
 }
 
 static void conn_params_for_mode(void)
@@ -77,6 +101,7 @@ static K_WORK_DELAYABLE_DEFINE(unenc_work, unenc_fn);
 
 static void connected(struct bt_conn *c, uint8_t err)
 {
+	atomic_set(&adv_ms, 0); /* the stack stops advertising for a connection, or an attempt */
 	if (err) {
 		LOG_WRN("connect failed 0x%02x", err);
 		return;
@@ -110,6 +135,7 @@ static void disconnected(struct bt_conn *c, uint8_t reason)
 {
 	ARG_UNUSED(reason);
 	(void)k_work_cancel_delayable(&unenc_work);
+	atomic_set(&adv_ms, 0);
 	if (conn == c) {
 		bt_conn_unref(conn);
 		conn = NULL;
@@ -118,9 +144,11 @@ static void disconnected(struct bt_conn *c, uint8_t reason)
 	gatt_atrium_disconnected();
 }
 
+/* A connection slot is free: after a link ends, and also after advertising itself is stopped or
+ * fails to start. Schedule, not reschedule: a retry that already waits its second keeps waiting. */
 static void recycled(void)
 {
-	(void)adv_start();
+	(void)k_work_schedule(&adv_work, K_NO_WAIT);
 }
 
 BT_CONN_CB_DEFINE(conn_cb) = {
@@ -163,9 +191,19 @@ static struct bt_conn_auth_cb auth_cb = {
 	.pairing_accept = pairing_accept,
 };
 
+/* The window has closed: back to the mode's advertising interval */
+static void pair_end_fn(struct k_work *w)
+{
+	ARG_UNUSED(w);
+	adv_kick();
+}
+static K_WORK_DELAYABLE_DEFINE(pair_end_work, pair_end_fn);
+
 void ble_pairing_window(uint32_t seconds)
 {
 	pair_until_ms = k_uptime_get() + (int64_t)seconds * 1000;
+	adv_kick();
+	(void)k_work_reschedule(&pair_end_work, K_MSEC((int64_t)seconds * 1000 + 10));
 	LOG_INF("pairing open %u s", seconds);
 }
 
@@ -188,9 +226,10 @@ int ble_init(const struct ble_handlers *h)
 	return 0;
 }
 
-int ble_start(void)
+void ble_start(void)
 {
-	return adv_start();
+	atomic_set(&adv_wanted, 1);
+	adv_kick();
 }
 
 void ble_set_mode(enum pod_mode mode)
@@ -209,7 +248,7 @@ void ble_set_mode(enum pod_mode mode)
 			(void)bt_conn_le_phy_update(conn, BT_CONN_LE_PHY_PARAM_2M);
 		}
 	} else {
-		(void)adv_start();
+		adv_kick();
 	}
 }
 

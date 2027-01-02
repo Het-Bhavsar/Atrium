@@ -24,7 +24,7 @@ struct ble_handlers {
 };
 
 int ble_init(const struct ble_handlers *h);
-int ble_start(void);
+void ble_start(void);
 
 /* Accept new pairings for the next `seconds` (pair on lift). Bonded phones reconnect at any
  * time. */

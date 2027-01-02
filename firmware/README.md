@@ -126,7 +126,7 @@ From the EVT baseline netlist (`hardware/design-data/netlist/atrium_nets.yaml`) 
 | Settings and bonds (NVS) | 0x76000 | 8 KB, the two-sector minimum |
 | Log | 0x78000 | 32 KB, 8 pages |
 
-RAM use is 58.8 KB of 64 KB. Both figures are 0.3.0's.
+RAM use is 58.9 KB of 64 KB. Both figures are 0.3.1's.
 
 **Fitting 220 KB.** With logging the first release was 252 KB. The release image turns logging off (32.5 KB), GATT robust caching, LE ping, controller privacy and the coded PHY (the nRF52832 has none) off, and uses the small printf, which took it to 213.8 KB (0.3.0: 184.7 KB). MCUboot fits 32 KB only with ECDSA P-256: the default RSA-2048 is 2.1 KB over and Ed25519 5.5 KB over, and serial recovery is 1.3 KB over (there is no UART for it anyway).
 
@@ -171,7 +171,7 @@ nrfutil device program --firmware build/atrium_pod_merged.hex --options chip_era
 - There is no upload below 3.60 V (VSYS) off the dock.
 - A new image confirms itself once it is healthy after 60 s. If it is still unhealthy at 300 s, it reboots, and MCUboot restores the previous image.
 - Signing key. `fw.sh build` signs with MCUboot's public development key unless `ATRIUM_SIGNING_KEY` names your own ECDSA P-256 key (`imgtool keygen -k atrium-ecdsa-p256.pem -t ecdsa-p256`): `ATRIUM_SIGNING_KEY=$HOME/keys/atrium-ecdsa-p256.pem firmware/tests/fw.sh build`. The key goes into MCUboot as the trusted public key and signs the app, so a pod flashed with a production build accepts only updates signed with that key. Keep the key outside the repository (`*.pem` is ignored) and in a folder Docker can share.
-- Version. `src/VERSION` sets the image version (0.3.0) that MCUboot and MCUmgr report; bump it with every release. The DIS Firmware Revision adds the commit (`0.3.0+<commit>`). A signing version set by hand must match `VERSION`, or the build stops; `fw.sh build` then checks the signed image with `tests/check_version.py`.
+- Version. `src/VERSION` sets the image version (0.3.1) that MCUboot and MCUmgr report; bump it with every release. The DIS Firmware Revision adds the commit (`0.3.1+<commit>`). A signing version set by hand must match `VERSION`, or the build stops; `fw.sh build` then checks the signed image with `tests/check_version.py`.
 
 ## Power and charge logic
 
@@ -192,7 +192,7 @@ All of it is plain C in `src/power/`, stepped once a second by `src/main.c`.
 | Battery % (no gauge) | Coulomb count from the mode budgets, and ICHG while charging. Pulled towards the open-circuit voltage (VSYS + I × R) at light load, off the Plinth only (VSYS is 4.5 V on it). Snaps to 100 % on charge done | `test_soc_est.c` |
 | LED headroom | VLED = VSYS. Below green-min-mv plus the pulse sag (15 mA × 2 Ω = 30 mV), green becomes IR at the same current in the same slot (full, which already has IR, drops its green slot) and the log marks the pulse as from IR. 50 mV hysteresis. Always green on the Plinth | `test_headroom.c` |
 | Wear detection (#18) | Port of the ML reference models. Off-body when any of these holds:<br>- dark (DC below 0.15 of the active LED's on-skin reference) for 4 s;<br>- no pulse for 60 s while still and cool (TH1 below 30 °C or falling 0.1 °C/min);<br>- no pulse for 300 s below 32 °C.<br>Worn again when lit for 2 s and then a pulse within 15 s. One reference per LED, learned in the first pulse-present minute while worn, both cleared on the dock and at off-body. Without a reference for the active LED, the dark path is skipped and a pulse alone puts the pod back on. The worn state carries over the green-to-IR swap. Thresholds are the same for both LEDs and [ASSUMED] | `test_wear.c`, `test_ml_vectors.c` |
-| Pair on lift | /PG rising opens 60 s for new pairings; the pod advertises throughout (every 1 s worn, every 2 s on the Plinth and off the body), so bonded phones reconnect at any time | `test_ble_policy.c` (the window and the link rules); the link itself needs a phone |
+| Pair on lift | /PG rising opens 60 s for new pairings; the pod advertises throughout (every 100 ms in those 60 s, then every 1 s worn, every 2 s on the Plinth and off the body), so bonded phones reconnect at any time | `test_ble_policy.c` (the window and the link rules); the link itself needs a phone |
 | Docked idle | Optics unpowered (LDO_EN low), IMU off, NTCs at 1 Hz on the Plinth, advertising every 2 s | `test_modes.c` |
 | Modes | The ML data contract: green at 25 Hz, accelerometer at 12.5 Hz (15 Hz on the LSM6DSV16BX, which has no 12.5 Hz; the motion windows keep their length in seconds), lite optics 30 s in every 120 s. Each LED at most once (MAXM86161A) | `test_modes.c`, `test_maxm86161.c` |
 | Research modes | Mode 6 / 7 (depth study, research only): green, IR, red and direct ambient (tag 0x04) at 100 / 200 Hz; modes 8 / 9 sample at 200 Hz and average 4 / 8 on the module (SMP_AVE) to 50 / 25 Hz; accelerometer at 120 Hz; connection interval 30 ms in modes 6 / 7 and 100 ms in modes 8 / 9. One connection only, never stored; docked idle on the Plinth, full below the green limit. In modes 6 / 7 the 25 Hz filters get means of 4 / 8 samples, in mode 8 means of 2 (`docs/ble_gatt.md` 4.3) | `test_modes.c`, `test_power_sm.c`, `test_maxm86161.c`, `test_gatt_encode.c` |

@@ -78,7 +78,8 @@ Revs 4 to 9 described earlier boards and log formats (a fuel gauge, external fla
 
 | State | Interval | Payload |
 |---|---|---|
-| Worn, not connected (full, smart, lite, sleep, research modes) | 1 s [ASSUMED] | Flags and the Power service UUID (0x0100); name `Atrium` in the scan response |
+| Pairing window open: 60 s after power-up and after a lift (firmware 0.3.1) | 100 ms, in every mode | Flags and the Power service UUID (0x0100); name `Atrium` in the scan response |
+| Worn, not connected (full, smart, lite, sleep, research modes) | 1 s [ASSUMED] | Same as above |
 | Docked idle (on the Plinth), off-body | 2 s | Same as above. Counted in the docked-idle and off-body budgets (`firmware/src/power/modes.c`; `ble_adv_interval_ms` in `ble_policy.h`) |
 | Power-off (cut-off), ship mode | none | The pod is off until the next Plinth |
 

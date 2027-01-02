@@ -259,7 +259,7 @@ int main(void)
 	if (ret) {
 		LOG_ERR("log %d", ret);
 	}
-	(void)ble_start();
+	ble_start();
 	ble_pairing_window(PAIR_WINDOW_S);
 #if defined(CONFIG_MCUMGR_GRP_IMG_UPLOAD_CHECK_HOOK)
 	mgmt_callback_register(&dfu_cb);

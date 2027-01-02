@@ -2,7 +2,7 @@
 
 How the first pods and charging cases are fabricated, assembled, flashed and debugged, step by step, with the checks and simulations behind each step.
 
-**Status, 2 January 2027.** The pod islands are fabricated, assembled and X-rayed, and the flexes are made: steps 1 and 2 of the build order are done for the pod. The charging-case boards are in hand too. The first pod is connected, powered at 5 V and running firmware 0.3.0 on the bench, without a cell. Next: Bluetooth, the sensor readings, then the cell. No case is assembled yet. Every `[VERIFY]` is still to be closed on these first boards.
+**Status, 2 January 2027.** The pod islands are fabricated, assembled and X-rayed, and the flexes are made: steps 1 and 2 of the build order are done for the pod. The charging-case boards are in hand too. The first pod is connected, powered at 5 V and running on the bench, without a cell, and a phone sees it. Next: a wireless update, the sensor readings, then the cell. No case is assembled yet. Every `[VERIFY]` is still to be closed on these first boards.
 
 To flash a pod with a Nordic USB dongle, follow [getting started with the Nordic dongle](getting-started-nordic.md).
 

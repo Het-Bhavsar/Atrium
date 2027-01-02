@@ -75,11 +75,11 @@ We're at the EVT stage, our first engineering build. Follow along, or come and h
 | | |
 |---|---|
 | **Pod boards** | Made, assembled and X-rayed |
-| **First pod** | Powered, [loaded with its software](docs/getting-started-nordic.md) and running. Its light, motion and charging chips all answer. Next: connect it to a phone |
+| **First pod** | Powered, [loaded with its software](docs/getting-started-nordic.md) and running. Its light, motion and charging chips all answer, and a phone sees it over Bluetooth. Next: its first wireless update and live signals |
 | **Charging** | First pods charge on [two spring pins in a printed holder](docs/pogo-charging.md) |
 | **Charging case** | Board made, bring-up next |
 | **Plastic parts** | Designed and [checked in 3D](mechanical/README.md#see-it-move). Ready to print at home |
-| **Pod software** | Version 0.3.0, running on the first pod |
+| **Pod software** | Version 0.3.1, running on the first pod |
 | **Next build** | Both boards and the flex as [one piece](hardware/pod/rigid-flex/README.md), so a pod arrives connected. Ready to quote |
 | **App** | Android and iPhone. [Try it now](#get-the-app) with sample data |
 

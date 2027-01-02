@@ -1,6 +1,6 @@
 # Open items
 
-The engineering questions still open on the EVT pod and charging case, with where each one is closed. Status as of 2 January 2027: the first pod runs firmware 0.3.0 on the bench, and the charging-case boards are made, so the items marked "first pods" are next; close each item with its source (datasheet section or measurement).
+The engineering questions still open on the EVT pod and charging case, with where each one is closed. Status as of 2 January 2027: the first pod runs on the bench and a phone sees it over Bluetooth, and the charging-case boards are made, so the items marked "first pods" are next; close each item with its source (datasheet section or measurement).
 
 Build-specific items (B-1 to B-10) are in [build-assembly-test.md](build-assembly-test.md). `[VERIFY]` in any doc marks a value that is not yet confirmed.
 

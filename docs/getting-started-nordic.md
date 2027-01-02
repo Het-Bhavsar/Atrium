@@ -4,7 +4,7 @@ From a bare islands panel to a pod that runs firmware, using Nordic's USB dongle
 end before you start.
 
 **Status, January 2027 (EVT).** The flasher runs on a real dongle and reads 1.813 V on a meter. On 2 January 2027 it
-programmed the first pod with firmware 0.3.0, and the pod runs. Next: the pod on a phone.
+programmed the first pod. It runs, and a phone and a computer see it as "Atrium". Next: its first wireless update.
 
 ![Wiring: the five flex contacts, the bench supply and the dongle](images/flashing/nordic_dongle_setup.png)
 
@@ -199,7 +199,7 @@ Every run ends with **DONE** or **STOP**. Keep the supply on from erase to finis
 again, and you then start step 3 over.
 
 4. Look for **Atrium** in the app (the `pod` APK) or in nRF Connect. The pod accepts a new phone for 60 seconds after it
-   boots.
+   boots, so start the scan first, then switch the 5 V off and on.
 
 ## If it says STOP
 
