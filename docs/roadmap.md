@@ -5,9 +5,11 @@ Where Atrium goes after EVT, and where help is most useful. Items marked **help 
 ## EVT: build and measure
 
 - Done: the pod islands fabricated, assembled and X-rayed, and the flex jumpers and charging-case boards made. In hand since 1 January 2027.
-- Now: flash the radio island on its own ([guide](getting-started-nordic.md)). Print the
-  [flex holder](../mechanical/README.md#flex-holder), connect the flex in it ([how](build-assembly-test.md#3-pod-flex-to-islands)),
-  check the joints, then first power.
+- Done: the first pod connected, powered and flashed with firmware 0.3.0 ([guide](getting-started-nordic.md)). It runs, and its
+  light, motion and charging chips answer (2 January 2027).
+- Now: the first pod on a phone, one update over Bluetooth (O-44), then the live raw signals (O-70).
+- For the next pods: print the [flex holder](../mechanical/README.md#flex-holder) and connect the flex in it
+  ([how](build-assembly-test.md#3-pod-flex-to-islands)).
 - Get quotes for the [rigid-flex board](../hardware/pod/rigid-flex/README.md) of the next build, which arrives connected (O-71).
 - Print the jig, then the pod shell and base ([which file](../mechanical/README.md#which-file-to-print)).
 - Charge the first pods on two pogo pins ([how](pogo-charging.md)); pick the pin (O-67).

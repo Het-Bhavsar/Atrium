@@ -2,7 +2,7 @@
 
 How the first pods and charging cases are fabricated, assembled, flashed and debugged, step by step, with the checks and simulations behind each step.
 
-**Status, 1 January 2027.** The pod islands are fabricated, assembled and X-rayed, and the flexes are made: steps 1 and 2 of the build order are done for the pod. The charging-case boards are in hand too. Flex soldering and bring-up are under way. No pod has been flashed yet, and no case is assembled. Every `[VERIFY]` is still to be closed on these first boards.
+**Status, 2 January 2027.** The pod islands are fabricated, assembled and X-rayed, and the flexes are made: steps 1 and 2 of the build order are done for the pod. The charging-case boards are in hand too. The first pod is connected, powered at 5 V and running firmware 0.3.0 on the bench, without a cell. Next: Bluetooth, the sensor readings, then the cell. No case is assembled yet. Every `[VERIFY]` is still to be closed on these first boards.
 
 To flash a pod with a Nordic USB dongle, follow [getting started with the Nordic dongle](getting-started-nordic.md).
 
@@ -133,6 +133,7 @@ The flex has 10 landing pads at each end (JP1–10 power, JR1–10 radio) that s
 ## 4. Pod: bring-up before the cell (bench harness)
 
 1. Before power, measure resistance to GND from VIN, VSYS, VDD_1V8 and VDD_IMU. Each should read > 1 kΩ.
+   Also check that TP1 (the chip's reset pin) does not beep to GND or to SWDIO.
    The rails have no test pads: probe the capacitors listed under [Probe points](flashing-and-test.md#probe-points).
 2. **Connect** VIN, GND, SWDIO and SWDCLK at the flex's gold contacts: thin wires on a bench-only pod, the spring-pin jig for any other ([flashing-and-test.md](flashing-and-test.md)).
    - **Supply:** VIN = 5 V with a 50 mA limit. Both islands must be on the flex: VIN feeds the power island, which feeds the radio.

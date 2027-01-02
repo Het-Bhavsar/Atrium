@@ -1,7 +1,7 @@
 # Pod islands panel, 1 × 2 (small EVT run)
 
 **Built.** The first Atrium boards were made from this panel, assembled and X-rayed by JLCPCB, and have been in hand since
-1 January 2027. No pod has been programmed yet.
+1 January 2027. The first pod runs firmware 0.3.0 (2 January 2027).
 
 ![An assembled 1 × 2 panel: two power islands above two radio islands](../../../docs/images/photos/first_panel_2027-01-01.jpg)
 

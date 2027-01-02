@@ -64,7 +64,7 @@ We're at the EVT stage, our first engineering build. Follow along, or come and h
 
 ## Status
 
-**EVT, January 2027.** The boards are made, and we're bringing up the first pods.
+**EVT, January 2027.** The first pod is running its software on the bench.
 
 <p align="center">
   <img src="docs/images/photos/pod_in_palm_2027-01-01.jpg" alt="The inside of an Atrium pod in the palm of a hand, about 2 cm long: two small boards joined by an orange flex" width="39%">
@@ -75,11 +75,11 @@ We're at the EVT stage, our first engineering build. Follow along, or come and h
 | | |
 |---|---|
 | **Pod boards** | Made, assembled and X-rayed |
-| **First pods** | In assembly. Next: [first power and first software](docs/getting-started-nordic.md) |
+| **First pod** | Powered, [loaded with its software](docs/getting-started-nordic.md) and running. Its light, motion and charging chips all answer. Next: connect it to a phone |
 | **Charging** | First pods charge on [two spring pins in a printed holder](docs/pogo-charging.md) |
 | **Charging case** | Board made, bring-up next |
 | **Plastic parts** | Designed and [checked in 3D](mechanical/README.md#see-it-move). Ready to print at home |
-| **Pod software** | Version 0.3.0, tested in simulators, ready to load |
+| **Pod software** | Version 0.3.0, running on the first pod |
 | **Next build** | Both boards and the flex as [one piece](hardware/pod/rigid-flex/README.md), so a pod arrives connected. Ready to quote |
 | **App** | Android and iPhone. [Try it now](#get-the-app) with sample data |
 

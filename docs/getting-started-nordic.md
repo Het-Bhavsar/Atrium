@@ -3,8 +3,8 @@
 From a bare islands panel to a pod that runs firmware, using Nordic's USB dongle as the programmer. Read it once to the
 end before you start.
 
-**Status, January 2027 (EVT).** The flasher runs on a real dongle and reads 1.813 V on a meter. The first pods are in assembly and get
-programmed next; this page is updated as they come up.
+**Status, January 2027 (EVT).** The flasher runs on a real dongle and reads 1.813 V on a meter. On 2 January 2027 it
+programmed the first pod with firmware 0.3.0, and the pod runs. Next: the pod on a phone.
 
 ![Wiring: the five flex contacts, the bench supply and the dongle](images/flashing/nordic_dongle_setup.png)
 

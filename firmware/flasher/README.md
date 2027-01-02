@@ -41,7 +41,7 @@ cc tests/test_volts.c -o /tmp/test_volts && /tmp/test_volts
 | Voltage rules | All pass |
 | Firmware in a simulator (Renode), seven voltage cases | All pass. The simulator has no USB hardware |
 | Firmware on a real dongle | Runs; 1.811–1.814 V by its own reading, 1.813 V on a meter; OpenOCD connects to it |
-| Programming a real pod | Not done yet |
+| Programming a real pod | Done on 2 January 2027: erased, firmware 0.3.0 written and verified, and the pod runs |
 
 ## Build
 

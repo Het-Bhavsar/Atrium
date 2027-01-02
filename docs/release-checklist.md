@@ -39,10 +39,11 @@ A pod firmware release. The app and the charging-case firmware are the v0.2.0-ev
 | Hardware | The EVT boards of v0.2.0-evt, unchanged and in hand. Changed in the files since: Flex v0.2: film open over the solder lands, ends marked RADIO and POWER (O-60). Not made yet. Programming jig: nest clearance 0.20 mm instead of 0.10. New: FDM versions of the pod shell and base, and a moving 3D model. Pod and case assemblies re-exported with flex v0.2 and the metallic silver finish; part shapes unchanged. Drawings redrawn with more dimensions. Flex reference body: 0.1 mm shorter, as the released flex |
 | Firmware | Pod 0.3.0 (`atrium-pod-0.3.0.bin`, SHA-256 `3e71f4860f3749bfcde7572c6dc980c61126d9b111d695f7c5310fdf0fe3f575`; `atrium-pod-0.3.0-merged.hex`, SHA-256 `de9e3192123363fb46aed34661acd4e4544d460fc32c10ce5f8f2e7f2eae21be`), MCUboot **development** key, bench units only. New: the gyroscope as a raw stream, and research mode 12 with light, motion, gyroscope and bone vibration at once ([ble_gatt.md](ble_gatt.md) rev 19). Built from commit 4931572; the pod firmware source is the same at the tag. Case 0.1.2, unchanged |
 | App | 0.2.0, unchanged. Its update check offers 0.3.0 to a pod on 0.2.0. New beside it: live signals (`app/live-signals/`), a page that streams the raw signals to a computer, records them and passes them to your own program |
-| Built units | Pod and case boards; no complete pod yet |
+| Built units | One pod on the bench, without cell or housing; case boards |
 
 | Check | Where it ran | Result |
 |---|---|---|
+| The released flash file on a real pod | Bench, 5 V on VIN, no cell, 2027-01-02 | Written and verified. Runs for the minute watched with no restart or fault. Light, motion and charger chips answer; both temperature sensors read 33 °C |
 | Pod firmware unit tests | Host, 2027-01-01 | 200 of 200 pass, and 5 of 5 for the vibration bench rig |
 | Pod firmware in simulation | The released flash file on two nRF52832 models with models of the sensors and charger, 2027-01-01 | 14 scenes, 10 of them on both models: 24 of 24 runs as they must be |
 | Every raw signal at once | Renode, bench build of the same source that steps through the modes by itself, 2027-01-01 | 10 s of mode 12: 38,295 vibration samples, none lost; light, motion and gyroscope complete. With the motion chip silent or the bus stuck for 1 s, one marked gap, then everything carries on. Bluetooth itself was not simulated |
@@ -50,7 +51,7 @@ A pod firmware release. The app and the charging-case firmware are the v0.2.0-ev
 | Taps | Both models, bench build of the same source, 2027-01-01 | 4 of 4 as they must be |
 | Update file | Host, 2027-01-01 | Version, checksum and signature read as the app and the bootloader read them; it holds the same code as the merged hex |
 | Live signals page | Chrome engine, host, 2027-01-01 | 8 of 8 tests on packets from the firmware's own code; tried with a stand-in pod on new and old pod software |
-| App with this firmware, Bluetooth, real sensors | Not run | Needs a pod (O-44, O-70) |
+| App with this firmware, Bluetooth, real sensor readings | Not run | Next, on the first pod (O-44, O-70) |
 
 Open items that affect this release: those of v0.2.0-evt, and O-65 to O-70 in [open-items.md](open-items.md).
 
@@ -74,7 +75,8 @@ What has been built so far, from the v0.2.0-evt files, and what has been tried o
 | First pod, boards assembled by JLCPCB, flex connected by hand | Bench, 2027-01-01 | Failed: no answer on SWD at 100, 400 or 1000 kHz. A photo shows the flex connected end for end. Nothing was erased or written |
 | Pogo-pin charging | Not run | Needs a pod with a cell and a chosen pin ([pogo-charging.md](pogo-charging.md)) |
 | Charging-case board | Not run | Meter check, flash and USB bring-up: [section 9](build-assembly-test.md#9-charging-case) |
-| Pod resistance, rails, flashing, Bluetooth, sensors | Not proven | Next, on a pod joined the right way round, in this order: [getting started](getting-started-nordic.md) |
+| Flashing a complete pod (both islands and the flex) | Bench, 2027-01-02 | Firmware 0.3.0 written, verified and running |
+| Bluetooth, sensor readings, cell and charging | Not run | Next, on the same pod |
 
 ## v0.2.0-evt (EVT, 30 December 2026)
 
