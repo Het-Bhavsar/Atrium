@@ -78,7 +78,8 @@ What has been built so far, from the v0.2.0-evt files, and what has been tried o
 | Charging-case board | Not run | Meter check, flash and USB bring-up: [section 9](build-assembly-test.md#9-charging-case) |
 | Flashing a complete pod (both islands and the flex) | Bench, 2027-01-02 | Firmware 0.3.0 written, verified and running |
 | Radio of the same pod | Bench, 2027-01-02, firmware 0.3.1 | Seen by a phone and by a computer as "Atrium". As a receiver it heard nearby devices on all three advertising channels, the strongest at -49 dBm; its 32 MHz crystal is within 3 ppm |
-| Connecting, wireless update, sensor readings, cell and charging | Not run | Next, on the same pod |
+| Light and motion on the same pod | Bench, 2027-01-02, a bench build of 0.3.1 that keeps the sensors on while 5 V is connected | Fingertip, 39 s: a clear pulse on green, infrared and red, 89 to 90 a minute on each. The pod's own estimate read 83 to 91. Light 25 and motion 15 samples a second, none lost; gravity reads 1 g. Not compared with a reference meter |
+| Connecting, wireless update, cell and charging | Not run | Next, on the same pod |
 
 ## v0.2.0-evt (EVT, 30 December 2026)
 
