@@ -27,7 +27,7 @@ In the repository, not in a release yet. The boards in hand, the app and the cas
 | | |
 |---|---|
 | Pod firmware 0.3.1 | Bluetooth announcements are started from one place, so they stay on when the pod powers up on 5 V, where 0.3.0 could go silent. For the 60 s in which a new phone can pair, the pod announces every 100 ms, so it is found at once. Tests, 2027-01-02: 202 of 202 unit tests, 26 of 26 simulator runs, and on the first pod: seen by a phone and a computer |
-| Pod firmware 0.3.2 | The Bluetooth link runs at its fastest (15 to 30 ms) while an update arrives, also on the charger, where the normal interval is 2 s. Tests, 2027-01-02: 203 of 203 unit tests, 26 of 26 simulator runs. The speed on a pod is not measured yet |
+| Pod firmware 0.3.2 | The Bluetooth link runs at its fastest (15 to 30 ms) while an update arrives, also on the charger, where the normal interval is 2 s. Tests, 2027-01-02: 203 of 203 unit tests, 26 of 26 simulator runs. Loaded on the first pod over the wires, read back and running. The update speed is not measured yet |
 | Rigid-flex pod board (`hardware/pod/rigid-flex/`) | Layout for the next build, for quotes. Checked on the files, 2027-01-01: EasyEDA DRC 0 errors, every net traced on the Gerber copper, parts and paste as on the built boards. Not made |
 | Flex holder (`mechanical/flex-holder/`) | For connecting the flex on today's boards. Checked in CAD, 2027-01-01. Not printed |
 | EasyEDA project | Exported again with the rigid-flex board in it |
