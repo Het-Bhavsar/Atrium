@@ -4,7 +4,7 @@ From a bare islands panel to a pod that runs firmware, using Nordic's USB dongle
 end before you start.
 
 **Status, January 2027 (EVT).** The flasher runs on a real dongle and reads 1.813 V on a meter. On 2 January 2027 it
-programmed the first pod. It runs, and a phone and a computer see it as "Atrium". Next: its first wireless update.
+programmed the first pod. It runs, and a phone and a computer see it as "Atrium". It has also taken its first wireless update from a phone.
 
 ![Wiring: the five flex contacts, the bench supply and the dongle](images/flashing/nordic_dongle_setup.png)
 

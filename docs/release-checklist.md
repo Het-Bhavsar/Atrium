@@ -27,6 +27,7 @@ In the repository, not in a release yet. The boards in hand, the app and the cas
 | | |
 |---|---|
 | Pod firmware 0.3.1 | Bluetooth announcements are started from one place, so they stay on when the pod powers up on 5 V, where 0.3.0 could go silent. For the 60 s in which a new phone can pair, the pod announces every 100 ms, so it is found at once. Tests, 2027-01-02: 202 of 202 unit tests, 26 of 26 simulator runs, and on the first pod: seen by a phone and a computer |
+| Pod firmware 0.3.2 | The Bluetooth link runs at its fastest (15 to 30 ms) while an update arrives, also on the charger, where the normal interval is 2 s. Tests, 2027-01-02: 203 of 203 unit tests, 26 of 26 simulator runs. The speed on a pod is not measured yet |
 | Rigid-flex pod board (`hardware/pod/rigid-flex/`) | Layout for the next build, for quotes. Checked on the files, 2027-01-01: EasyEDA DRC 0 errors, every net traced on the Gerber copper, parts and paste as on the built boards. Not made |
 | Flex holder (`mechanical/flex-holder/`) | For connecting the flex on today's boards. Checked in CAD, 2027-01-01. Not printed |
 | EasyEDA project | Exported again with the rigid-flex board in it |
@@ -79,7 +80,8 @@ What has been built so far, from the v0.2.0-evt files, and what has been tried o
 | Flashing a complete pod (both islands and the flex) | Bench, 2027-01-02 | Firmware 0.3.0 written, verified and running |
 | Radio of the same pod | Bench, 2027-01-02, firmware 0.3.1 | Seen by a phone and by a computer as "Atrium". As a receiver it heard nearby devices on all three advertising channels, the strongest at -49 dBm; its 32 MHz crystal is within 3 ppm |
 | Light and motion on the same pod | Bench, 2027-01-02, a bench build of 0.3.1 that keeps the sensors on while 5 V is connected | Fingertip, 39 s: a clear pulse on green, infrared and red, 89 to 90 a minute on each. The pod's own estimate read 83 to 91. Light 25 and motion 15 samples a second, none lost; gravity reads 1 g. Not compared with a reference meter |
-| Connecting, wireless update, cell and charging | Not run | Next, on the same pod |
+| Connecting and wireless update on the same pod | Bench, 2027-01-02, from a phone with nRF Connect Device Manager, to firmware 0.3.1 | Paired and updated. The upload of 181 KB took about 8 minutes, the swap and restart about 10 s. Read back over the wires: every byte of the image is right, and it is confirmed. The phone reconnected without pairing again, and the pod announces itself once the phone leaves. The app confirmed the image; the pod's own confirmation after 60 s has not been exercised on hardware. Not yet run with the Atrium app |
+| Cell and charging | Not run | Next, on the same pod |
 
 ## v0.2.0-evt (EVT, 30 December 2026)
 

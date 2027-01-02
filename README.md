@@ -75,7 +75,7 @@ We're at the EVT stage, our first engineering build. Follow along, or come and h
 | | |
 |---|---|
 | **Pod boards** | Made, assembled and X-rayed |
-| **First pod** | Powered, [loaded with its software](docs/getting-started-nordic.md) and running. It reads a pulse from a fingertip, and a phone sees it over Bluetooth. Next: its first wireless update and live signals |
+| **First pod** | Powered, [loaded with its software](docs/getting-started-nordic.md) and running. It reads a pulse from a fingertip, and it takes new software from a phone over Bluetooth. Next: live signals, then its battery |
 | **Charging** | First pods charge on [two spring pins in a printed holder](docs/pogo-charging.md) |
 | **Charging case** | Board made, bring-up next |
 | **Plastic parts** | Designed and [checked in 3D](mechanical/README.md#see-it-move). Ready to print at home |

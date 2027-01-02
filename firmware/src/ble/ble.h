@@ -32,6 +32,9 @@ void ble_pairing_window(uint32_t seconds);
 void ble_set_mode(enum pod_mode mode);
 /* A log read runs: a 15-30 ms interval until it ends, then the mode's again. */
 void ble_fast_link(bool on);
+
+/* Call for every piece of a firmware upload: keeps the link at its fastest until the pieces stop. */
+void ble_dfu_piece(void);
 struct bt_conn *ble_conn(void);
 
 /* Called once a second from the main loop. */

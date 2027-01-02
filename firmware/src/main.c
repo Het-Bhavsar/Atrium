@@ -114,6 +114,7 @@ static enum mgmt_cb_return dfu_guard(uint32_t event, enum mgmt_cb_return prev, i
 		*rc = MGMT_ERR_EBUSY;
 		return MGMT_CB_ERROR_RC;
 	}
+	ble_dfu_piece();
 	return MGMT_CB_OK;
 }
 

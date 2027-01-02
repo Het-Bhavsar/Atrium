@@ -6,9 +6,9 @@ Where Atrium goes after EVT, and where help is most useful. Items marked **help 
 
 - Done: the pod islands fabricated, assembled and X-rayed, and the flex jumpers and charging-case boards made. In hand since 1 January 2027.
 - Done: the first pod connected, powered and flashed ([guide](getting-started-nordic.md)). It runs, its light, motion
-  and charging chips answer, a phone sees it, and it reads a clear
-  pulse from a fingertip (2 January 2027).
-- Now: one update over Bluetooth (O-44), then the live raw signals (O-70).
+  and charging chips answer, it reads a clear
+  pulse from a fingertip, and it took a software update from a phone over Bluetooth (2 January 2027).
+- Now: the live raw signals (O-70), the update from the Atrium app (O-44), then the cell.
 - For the next pods: print the [flex holder](../mechanical/README.md#flex-holder) and connect the flex in it
   ([how](build-assembly-test.md#3-pod-flex-to-islands)).
 - Get quotes for the [rigid-flex board](../hardware/pod/rigid-flex/README.md) of the next build, which arrives connected (O-71).

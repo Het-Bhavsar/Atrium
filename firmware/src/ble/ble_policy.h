@@ -17,6 +17,8 @@
  *    window is open, every 100 ms, so a new phone finds the pod at once: a phone listens only
  *    part of the time, and at 2 s it can miss the pod for half a minute (first pod, 2027-01-02).
  *    That minute costs about 3 uAh [ASSUMED 15 uC per event], once per lift.
+ *  - Connected, the link keeps the mode's interval, except while a log read or a firmware upload
+ *    runs: then 15 to 30 ms. At the docked interval of 2 s an upload could take most of an hour.
  */
 #ifndef ATRIUM_BLE_POLICY_H_
 #define ATRIUM_BLE_POLICY_H_
@@ -32,6 +34,20 @@
 #define BLE_ADV_IDLE_MS     2000
 #define BLE_ADV_PAIR_MS     100
 #define BLE_ADV_RETRY_MS    1000
+#define BLE_CI_FAST_MIN_MS  15
+#define BLE_CI_FAST_MAX_MS  30
+#define BLE_CI_MAX_MS       4000
+
+/* who needs the shortest interval phones accept now */
+#define BLE_FAST_LOG 0x1u /* a log read runs */
+#define BLE_FAST_DFU 0x2u /* a firmware upload runs */
+#define BLE_DFU_IDLE_S 10 /* no new piece for this long: the upload has ended or stopped */
+
+struct ble_link {
+	uint16_t min_ms;
+	uint16_t max_ms;
+	uint16_t timeout_10ms; /* supervision timeout */
+};
 
 static inline bool ble_link_secure(uint8_t level, bool sc, uint8_t key_size)
 {
@@ -58,6 +74,19 @@ static inline uint16_t ble_adv_interval_ms(enum pod_mode m, bool pairing_open)
 static inline bool ble_adv_restart(bool connected, uint16_t running_ms, uint16_t want_ms)
 {
 	return !connected && running_ms != want_ms;
+}
+
+/* What to ask the phone for. fast holds the BLE_FAST_ bits. The timeout must exceed
+ * (1 + latency) * 2 * interval: 6 x the interval, 4 to 32 s. */
+static inline struct ble_link ble_link_want(uint16_t mode_ci_ms, uint32_t fast)
+{
+	if (fast != 0) {
+		return (struct ble_link){BLE_CI_FAST_MIN_MS, BLE_CI_FAST_MAX_MS, 400};
+	}
+	uint16_t ci = mode_ci_ms < BLE_CI_MAX_MS ? mode_ci_ms : BLE_CI_MAX_MS;
+	uint32_t t = (uint32_t)mode_ci_ms * 6 / 10;
+
+	return (struct ble_link){ci, ci, (uint16_t)(t < 400 ? 400 : t > 3200 ? 3200 : t)};
 }
 
 #endif /* ATRIUM_BLE_POLICY_H_ */

@@ -80,3 +80,26 @@ ZTEST(ble_policy, test_adv_restart)
 	zassert_false(ble_adv_restart(false, BLE_ADV_MS, BLE_ADV_MS), "already as wanted");
 	zassert_false(ble_adv_restart(true, 0, BLE_ADV_MS), "a phone is connected");
 }
+
+/* A firmware upload or a log read gets a fast link in every mode, also docked, where the mode's own
+ * interval is 2 s; the mode's interval is back once neither runs */
+ZTEST(ble_policy, test_link_fast)
+{
+	for (int m = 0; m < MODE_COUNT; m++) {
+		uint16_t ci = mode_get(m)->ci_ms;
+
+		for (uint32_t f = 1; f <= (BLE_FAST_LOG | BLE_FAST_DFU); f++) {
+			struct ble_link l = ble_link_want(ci, f);
+
+			zassert_equal(l.min_ms, 15, "%s", mode_get(m)->name);
+			zassert_equal(l.max_ms, 30, "%s", mode_get(m)->name);
+		}
+		struct ble_link s = ble_link_want(ci, 0);
+
+		zassert_equal(s.min_ms, ci, "%s", mode_get(m)->name);
+		zassert_equal(s.max_ms, ci, "%s", mode_get(m)->name);
+		zassert_true(s.timeout_10ms * 10 > 2 * ci, "%s: timeout", mode_get(m)->name);
+		zassert_true(s.timeout_10ms <= 3200, "%s: over 32 s", mode_get(m)->name);
+	}
+	zassert_equal(ble_link_want(mode_get(MODE_DOCKED_IDLE)->ci_ms, 0).max_ms, 2000);
+}

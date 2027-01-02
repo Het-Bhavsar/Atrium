@@ -20,8 +20,7 @@ LOG_MODULE_REGISTER(ble, CONFIG_ATRIUM_LOG_LEVEL);
 static struct bt_conn *conn;
 static int64_t pair_until_ms;
 static enum pod_mode cur_mode = MODE_SMART;
-/* a log read runs: the shortest interval phones accept, back to the mode's when it ends */
-static bool fast_link;
+static atomic_t fast_link; /* BLE_FAST_ bits: who needs the shortest interval now */
 
 static const struct bt_data ad[] = {
 	BT_DATA_BYTES(BT_DATA_FLAGS, (BT_LE_AD_GENERAL | BT_LE_AD_NO_BREDR)),
@@ -78,14 +77,43 @@ static void conn_params_for_mode(void)
 	if (!conn || !m) {
 		return;
 	}
-	uint16_t ci = BT_GAP_MS_TO_CONN_INTERVAL(MIN(m->ci_ms, 4000));
-	/* supervision timeout must exceed (1 + latency) * 2 * CI: 6 x CI, 10 ms units */
-	uint16_t timeout = (uint16_t)MIN(3200, MAX(400, m->ci_ms * 6 / 10));
-	struct bt_le_conn_param p = BT_LE_CONN_PARAM_INIT(ci, ci, 0, timeout);
-	/* 15 to 30 ms, no latency, 4 s timeout: inside Apple's accessory rules [VERIFY on iOS] */
-	struct bt_le_conn_param f = BT_LE_CONN_PARAM_INIT(12, 24, 0, 400);
+	/* the fast one, 15 to 30 ms and 4 s: inside Apple's accessory rules [VERIFY on iOS] */
+	struct ble_link l = ble_link_want(m->ci_ms, (uint32_t)atomic_get(&fast_link));
+	struct bt_le_conn_param p = BT_LE_CONN_PARAM_INIT(BT_GAP_MS_TO_CONN_INTERVAL(l.min_ms),
+							  BT_GAP_MS_TO_CONN_INTERVAL(l.max_ms), 0,
+							  l.timeout_10ms);
 
-	(void)bt_conn_le_param_update(conn, fast_link ? &f : &p);
+	(void)bt_conn_le_param_update(conn, &p);
+}
+
+static void params_fn(struct k_work *w)
+{
+	ARG_UNUSED(w);
+	conn_params_for_mode();
+}
+static K_WORK_DEFINE(params_work, params_fn);
+
+static void fast_set(atomic_val_t who, bool on)
+{
+	atomic_val_t old = on ? atomic_or(&fast_link, who) : atomic_and(&fast_link, ~who);
+
+	if ((old != 0) != (atomic_get(&fast_link) != 0)) {
+		(void)k_work_submit(&params_work);
+	}
+}
+
+static void dfu_idle_fn(struct k_work *w)
+{
+	ARG_UNUSED(w);
+	fast_set(BLE_FAST_DFU, false);
+}
+static K_WORK_DELAYABLE_DEFINE(dfu_idle_work, dfu_idle_fn);
+
+/* A piece of a firmware upload came in: fast until the pieces stop */
+void ble_dfu_piece(void)
+{
+	fast_set(BLE_FAST_DFU, true);
+	(void)k_work_reschedule(&dfu_idle_work, K_SECONDS(BLE_DFU_IDLE_S));
 }
 
 /* A link not encrypted in time is dropped, so a stranger cannot hold the one connection */
@@ -139,7 +167,8 @@ static void disconnected(struct bt_conn *c, uint8_t reason)
 	if (conn == c) {
 		bt_conn_unref(conn);
 		conn = NULL;
-		fast_link = false;
+		atomic_clear(&fast_link);
+		(void)k_work_cancel_delayable(&dfu_idle_work);
 	}
 	gatt_atrium_disconnected();
 }
@@ -254,11 +283,7 @@ void ble_set_mode(enum pod_mode mode)
 
 void ble_fast_link(bool on)
 {
-	if (on == fast_link) {
-		return;
-	}
-	fast_link = on;
-	conn_params_for_mode();
+	fast_set(BLE_FAST_LOG, on);
 }
 
 struct bt_conn *ble_conn(void)
